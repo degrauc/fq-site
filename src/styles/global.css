@@ -27,6 +27,9 @@
   --color-quimica: #c94a28;        /* Química = Coral */
   --color-quimica-clara: #f2a58c;
   --color-quimica-suave: #fdeee8;
+  --color-matematica: #6d45cf;     /* Matemática A = Violeta (em breve) */
+  --color-matematica-clara: #b9a3f0;
+  --color-matematica-suave: #f1ecfc;
 
   /* Jogo */
   --color-estrela: #f4b13e;        /* estrelas; dificuldade "médio" */
@@ -58,7 +61,7 @@ h1, h2, h3 {
 }
 
 /*
-  Cor da disciplina: põe .cor-fisica ou .cor-quimica num elemento
+  Cor da disciplina: põe .cor-fisica, .cor-quimica ou .cor-matematica num elemento
   e, lá dentro, usa bg-(--cor), text-(--cor), bg-(--cor-suave), etc.
 */
 .cor-fisica {
@@ -70,4 +73,9 @@ h1, h2, h3 {
   --cor: var(--color-quimica);
   --cor-clara: var(--color-quimica-clara);
   --cor-suave: var(--color-quimica-suave);
+}
+.cor-matematica {
+  --cor: var(--color-matematica);
+  --cor-clara: var(--color-matematica-clara);
+  --cor-suave: var(--color-matematica-suave);
 }
