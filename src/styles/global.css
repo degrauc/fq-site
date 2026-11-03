@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/*
+  Cores e fontes do site, num só sítio.
+  Para mudar a cor de destaque, basta alterar --color-pista aqui.
+*/
+@theme {
+  --color-papel: #f6f1e7;      /* fundo: papel de processo */
+  --color-papel-escuro: #ebe3d2;
+  --color-tinta: #1d1b2f;      /* texto principal */
+  --color-tinta-suave: #55526b;
+  --color-pista: #7dd3fc;      /* amarelo "fita de cena do crime" */
+  --color-carimbo: #d6402b;    /* vermelho carimbo */
+  --color-quimica: #2f7d6d;    /* verde laboratório */
+
+  --font-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-texto: "Inter", system-ui, sans-serif;
+  --font-maquina: "Special Elite", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
+  font-family: var(--font-texto);
+}

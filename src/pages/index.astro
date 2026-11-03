@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+---
+
+<Base>
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 max-md:px-5">
+    <a href="/" class="font-titulo text-xl font-extrabold">🕵️ Detetive FQ</a>
+    <nav class="flex gap-8 text-sm font-medium max-md:hidden">
+      <a href="#caso" class="hover:underline">Caso de demonstração</a>
+      <a href="#email" class="hover:underline">Caso da semana</a>
+      <a href="#passe-exame" class="hover:underline">Passe Exame</a>
+    </nav>
+  </header>
+
+  <main>
+    <Hero />
+
+    <!-- Secções seguintes: serão construídas nos próximos passos -->
+    <section id="caso" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
+      <h2 class="font-titulo text-4xl font-extrabold">Caso de demonstração</h2>
+      <p class="mt-2 text-tinta-suave">Em construção.</p>
+    </section>
+
+    <section id="email" class="bg-tinta py-20 text-papel">
+      <div class="mx-auto max-w-6xl px-8 max-md:px-5">
+        <h2 class="font-titulo text-4xl font-extrabold">Recebe o caso da semana</h2>
+        <p class="mt-2 opacity-70">Em construção.</p>
+      </div>
+    </section>
+
+    <section id="passe-exame" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
+      <h2 class="font-titulo text-4xl font-extrabold">Passe Exame — em breve</h2>
+      <p class="mt-2 text-tinta-suave">Em construção.</p>
+    </section>
+  </main>
+
+  <footer class="border-t border-tinta/10 py-8 text-center text-sm text-tinta-suave">
+    Detetive FQ · Feito em Portugal para alunos de Física e Química A
+  </footer>
+</Base>

@@ -1,0 +1,51 @@
+# FQ em Jogo (provisional name)
+
+Gamified practice for **Física e Química A** (Portuguese secondary school, 10.º and 11.º ano).
+Students solve short real-world challenges ("desafios") step by step; the site tracks their
+strengths and weaknesses per skill ("competência") and recommends the next challenge.
+
+The user is not a full-time programmer: explain what you do and why, in plain language.
+The user writes to you in English. All site text is **European Portuguese (pt-PT)**.
+
+## Audience and goals
+- Users: students aged 15–17. Payers: parents.
+- MVP goals: do students enjoy it and come back, and is there intention to pay?
+- The innovation is **personalisation**: exercises chosen from each student's strengths and weaknesses.
+
+## Decisions made
+- **Website, not an app.** Opens in the browser, nothing to install.
+- **Desktop-first.** Base Tailwind classes target desktop; use `max-md:` variants to adapt for small screens. Must still work on phones.
+- **No detective/Murdle theme.** No case files, stamps, typewriter fonts, "caso", "pistas" or "detetive". The unit is a "desafio" made of "passos" (steps).
+- **Game mechanics:** steps that unlock, instant feedback per step, hints that cost stars (⭐⭐⭐), final explanation, weekly streak.
+- **Profile (MVP = option A):** stored in the student's browser (localStorage), no accounts, no database, no personal data on servers. Store progress in a fixed, stable format so it can later move to a database.
+- **Phase B (near future):** real accounts + database (likely Supabase, EU region) and live AI personalisation. Do not build this yet, but don't make choices that block it.
+- **AI now:** only for drafting challenges at authoring time. Every challenge has `revisto: false` until a person who knows the subject reviews it; only `revisto: true` challenges are published.
+- **Recommendations in the MVP use simple, explainable rules**, not AI.
+- **Planned services:** Brevo (email, double opt-in), Umami Cloud (cookieless analytics). Not set up yet.
+- **Privacy:** users are minors. No tracking cookies, minimal data, privacy page required.
+
+## Stack
+Astro + Tailwind CSS v4, deploy on Vercel. Colours and fonts are tokens in
+`src/styles/global.css` (`@theme`); use the token classes (e.g. `bg-pista`, `font-titulo`),
+not hard-coded colours, so a restyle there updates every component.
+
+Start the dev server with `npx astro dev --background` (see AGENTS.md).
+
+## Parallel sessions: who edits what
+Two Claude Code sessions may run at the same time. Stay within your area; ask before touching the other.
+
+- **Aesthetics session:** `src/styles/global.css`, `src/layouts/Base.astro`, `src/components/Hero.astro`, `src/pages/index.astro`, `public/`.
+- **Logic & content session:** `src/content/`, `src/data/`, `src/lib/`, and new components/pages for the game and profile (e.g. `Desafio`, `MapaCompetencias`, `perfil.astro`, `desafios/[id].astro`).
+
+Commit work with git in small steps so changes can be undone.
+
+## Planned structure
+```
+src/content/desafios/     challenges, one .md per challenge
+src/content/config.ts     schema every challenge must follow
+src/data/competencias.json  skill map from the Aprendizagens Essenciais
+src/lib/progresso.ts      save answers in the browser
+src/lib/mestria.ts        0–100% score per skill
+src/lib/recomendacao.ts   pick the next challenge
+src/pages/perfil.astro    "O meu perfil": strengths, weaknesses, streak, recommendations
+```

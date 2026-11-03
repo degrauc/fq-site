@@ -1,0 +1,61 @@
+---
+// Topo da página: frase-chave + "processo" do caso de demonstração.
+// Desenhado primeiro para computador (duas colunas);
+// as classes "max-md:" ajustam para ecrãs pequenos.
+---
+
+<section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-16 px-8 py-20 max-md:grid-cols-1 max-md:gap-10 max-md:px-5 max-md:py-12">
+  <div>
+    <p class="font-maquina text-sm tracking-widest text-carimbo uppercase">
+      Física e Química A · 10.º e 11.º ano
+    </p>
+
+    <h1 class="mt-4 font-titulo text-6xl leading-[1.05] font-extrabold max-md:text-4xl">
+      Resolve o caso usando
+      <span class="relative isolate whitespace-nowrap">
+        <span class="absolute inset-x-0 bottom-1 -z-10 h-4 bg-pista"></span>
+        Física e Química.
+      </span>
+    </h1>
+
+    <p class="mt-6 max-w-lg text-lg text-tinta-suave">
+      Tu és o detetive. Cada caso esconde um culpado, e a única forma de o
+      apanhar é usar o que aprendes nas aulas: energia, forças, reações,
+      soluções…
+    </p>
+
+    <div class="mt-10 flex flex-wrap gap-4">
+      <a
+        href="#caso"
+        class="rounded-lg bg-tinta px-6 py-3 font-semibold text-papel shadow-[4px_4px_0_var(--color-pista)] transition hover:-translate-y-0.5"
+      >
+        Abrir o caso de demonstração
+      </a>
+      <a
+        href="#email"
+        class="rounded-lg border-2 border-tinta px-6 py-3 font-semibold transition hover:bg-tinta hover:text-papel"
+      >
+        Recebe o caso da semana
+      </a>
+    </div>
+  </div>
+
+  <!-- "Processo" decorativo -->
+  <div class="relative rotate-1 rounded-sm border border-tinta/15 bg-white p-8 shadow-xl max-md:rotate-0">
+    <span class="absolute -top-3 right-8 rotate-6 rounded-sm border-2 border-carimbo px-3 py-1 font-maquina text-sm text-carimbo uppercase">
+      Confidencial
+    </span>
+    <p class="font-maquina text-sm text-tinta-suave">Processo n.º 001</p>
+    <h2 class="mt-1 font-titulo text-2xl font-extrabold">O Gelo Que Não Derreteu</h2>
+
+    <ul class="mt-6 space-y-3 font-maquina text-[15px]">
+      <li class="rounded bg-papel px-4 py-3">🔍 Pista 1: o copo tinha 200 g de água a 20 °C…</li>
+      <li class="rounded bg-papel px-4 py-3">🔍 Pista 2: o cubo de gelo pesava 50 g…</li>
+      <li class="rounded bg-papel-escuro px-4 py-3 text-tinta-suave blur-[2px] select-none">🔍 Pista 3: ████████ ███ ██████</li>
+    </ul>
+
+    <p class="mt-6 border-t border-dashed border-tinta/20 pt-4 font-semibold">
+      Quem mentiu sobre a hora a que chegou?
+    </p>
+  </div>
+</section>
