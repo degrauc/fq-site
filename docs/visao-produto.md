@@ -9,7 +9,7 @@
 Exercícios gamificados de **Física e Química A** (10.º e 11.º ano, ensino secundário português), resolvidos passo a passo, que **diagnosticam os pontos fortes e fracos de cada aluno e escolhem o exercício seguinte** a partir disso.
 
 - **Equipa:** a autora do projeto (não é programadora a tempo inteiro) e o D, cofundador.
-- **Nome:** "Degrau CT" (decidido a 3 nov. 2026, ver registo de decisões; antes era "FQ em Jogo").
+- **Nome:** "deGRAU °C", domínio degrauc.com (decidido a 3 nov. 2026, ver registo de decisões; antes "FQ em Jogo", depois brevemente "Degrau CT").
 
 ## 2. Para quem
 
@@ -131,3 +131,4 @@ Validar três hipóteses, **antes** de investir em contas, base de dados ou paga
 | 2026-11-03 | Escolher um nome que não esteja ligado a uma disciplina antes de publicar (nome por decidir) | Mudar de nome depois de haver links partilhados por professores e alunos custa caro | Equipa |
 | 2026-11-03 | Nome: **Degrau CT**, por agora | "Degrau" evoca o passo a passo; "CT" (Ciências e Tecnologias) diz para quem é. Risco conhecido: prende a marca ao curso de CT (a Matemática A também é de Socioeconómicas, e Português é de todos); a rever se o produto crescer para lá de Ciências | Equipa |
 | 2026-11-03 | O site mostra as disciplinas por onde escolher: FQ (a funcionar) e Matemática A ("em breve"). Biologia e Geologia ainda não aparece | Mostrar ao aluno que a plataforma vai além de FQ; os cliques em Matemática A medem o interesse por uma segunda disciplina | Equipa |
+| 2026-11-03 | Nome final: **deGRAU °C**, domínio **degrauc.com** (substitui "Degrau CT") | Jogo de palavras: "degrau" (o passo a passo) e "grau" (graus Celsius em Física, graus de ângulos e de polinómios em Matemática). Deixa de ter a sigla de um curso no nome. Escreve-se com o símbolo de grau (°, U+00B0), não com o ordinal (º). Em 3 nov. 2026 o domínio .com estava livre | Equipa |
