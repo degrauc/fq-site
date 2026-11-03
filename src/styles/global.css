@@ -20,10 +20,23 @@
   --color-primaria-clara: #7fcbe9;
   --color-primaria-suave: #e6f5fb;
 
+  /* Disciplinas: cada componente tem a sua cor (fundo forte aceita texto branco) */
+  --color-fisica: #0b77ad;         /* Física = Azul Piscina */
+  --color-fisica-clara: #7fcbe9;
+  --color-fisica-suave: #e6f5fb;
+  --color-quimica: #c94a28;        /* Química = Coral */
+  --color-quimica-clara: #f2a58c;
+  --color-quimica-suave: #fdeee8;
+
   /* Jogo */
-  --color-estrela: #f4b13e;        /* estrelas */
+  --color-estrela: #f4b13e;        /* estrelas; dificuldade "médio" */
   --color-treinar: #f0a03a;        /* competência a treinar */
   --color-treinar-texto: #a65f00;  /* texto sobre "a treinar" */
+  --color-certo: #1a8a5a;          /* resposta certa; dificuldade "fácil" */
+  --color-certo-suave: #e5f5ec;
+  --color-errado: #d9661a;         /* resposta errada; dificuldade "difícil" */
+  --color-errado-suave: #fdf0e6;
+  --color-errado-texto: #a2470b;
 
   --font-titulo: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;  /* alta e estreita: usar em tamanhos grandes */
   --font-texto: "Onest", system-ui, sans-serif;
