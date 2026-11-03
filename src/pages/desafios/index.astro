@@ -62,31 +62,8 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
       </button>
     </div>
 
-    <!-- Disciplina: só Física e Química A tem desafios; Matemática A vem a caminho.
-         Não mexe nos filtros nem no endereço (a estrutura com várias disciplinas ainda não foi decidida). -->
-    <div class="mt-8 flex flex-wrap items-center gap-2.5" role="group" aria-label="Disciplina">
-      <span class="mr-1 text-sm font-semibold text-tinta-suave">Disciplina</span>
-      <span aria-current="true" class="flex items-center gap-2.5 rounded-full bg-tinta py-2 pr-4 pl-2 text-sm font-bold text-white">
-        <span class="flex" aria-hidden="true">
-          <span class="size-5 rounded-full bg-fisica ring-2 ring-tinta"></span>
-          <span class="-ml-1.5 size-5 rounded-full bg-quimica ring-2 ring-tinta"></span>
-        </span>
-        Física e Química A
-      </span>
-      <button
-        type="button"
-        data-interesse
-        data-umami-event="interesse-matematica-a"
-        class="cor-matematica group flex items-center gap-2 rounded-full border border-(--cor-clara) bg-(--cor-suave) py-2 pr-2 pl-4 text-sm font-semibold text-(--cor) transition hover:border-(--cor)"
-      >
-        Matemática A
-        <span class="rounded-full bg-(--cor) px-2 py-0.5 text-[11px] font-bold text-white group-data-clicado:hidden">Em breve</span>
-        <span class="hidden rounded-full bg-(--cor) px-2 py-0.5 text-[11px] font-bold text-white group-data-clicado:inline" aria-live="polite">Está a caminho!</span>
-      </button>
-    </div>
-
-    <!-- 1. Blocos grandes -->
-    <div class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-md:grid-cols-2">
+    <!-- 1. Blocos grandes (a disciplina escolhe-se no menu do topo) -->
+    <div class="mt-10 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-md:grid-cols-2">
       <button type="button" data-bloco data-ano="" data-componente="" class="bloco bloco-tudo">
         <span class="icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
@@ -169,13 +146,6 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
   </main>
   <Rodape />
 </Base>
-
-<script>
-  // Matemática A ainda não tem desafios: o clique só mostra uma mensagem.
-  document.querySelectorAll<HTMLElement>('[data-interesse]').forEach((b) =>
-    b.addEventListener('click', () => b.setAttribute('data-clicado', '')),
-  );
-</script>
 
 <style>
   @reference "../../styles/global.css";
