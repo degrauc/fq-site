@@ -1,7 +1,7 @@
 // Formatação simples para os textos curtos dos desafios (enunciados, dicas, mensagens).
 // Aceita **negrito** e *itálico*. Tudo o resto é texto normal (HTML não é interpretado).
 
-function escapar(t: string): string {
+export function escapar(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 

@@ -1,0 +1,224 @@
+---
+// "O meu perfil": pontos fortes, pontos a treinar, erros frequentes e recomendações.
+// Tudo é calculado no browser do aluno, a partir do progresso guardado lá
+// (src/lib/progresso.ts). Nada é enviado para nenhum servidor.
+import Base from '../layouts/Base.astro';
+import { getDesafios, competenciasDe } from '../lib/desafios';
+import { competencias } from '../lib/competencias';
+import conceitos from '../data/conceitos.json';
+import type { DesafioInfo } from '../lib/recomendacao';
+
+const desafios: DesafioInfo[] = (await getDesafios()).map((d) => ({
+  id: d.id,
+  titulo: d.data.titulo,
+  resumo: d.data.resumo,
+  dificuldade: d.data.dificuldade,
+  minutos: d.data.minutos,
+  competencias: competenciasDe(d),
+  conceitos: [...new Set(d.data.passos.flatMap((p) => p.erros.map((e) => e.conceito_errado)))],
+}));
+
+const dadosCliente = JSON.stringify({
+  desafios,
+  competencias: competencias.map(({ id, nome, tema, ano, componente }) => ({ id, nome, tema, ano, componente })),
+  conceitos,
+}).replace(/</g, '\\u003c');
+
+const titulo = 'font-titulo text-4xl font-extrabold';
+const cartao = 'rounded-3xl border border-linha bg-cartao p-5';
+---
+
+<Base titulo="O meu perfil · FQ em Jogo">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 text-sm font-semibold max-md:px-5">
+    <a href="/" class="flex items-center gap-2 font-titulo text-lg font-extrabold">
+      <img src="/favicon.svg" alt="" class="size-6" /> FQ em Jogo
+    </a>
+    <a href="/desafios" class="text-tinta-suave hover:text-tinta">Desafios</a>
+  </nav>
+
+  <main class="mx-auto max-w-6xl px-8 pt-4 pb-24 max-md:px-5">
+    <h1 class="font-titulo text-6xl font-extrabold max-md:text-5xl">O meu perfil</h1>
+    <p class="mt-2 flex items-center gap-1.5 text-tinta-suave">
+      <svg class="size-4 text-primaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      Guardado só neste browser. Sem conta, sem dados pessoais.
+    </p>
+
+    <!-- Antes do primeiro exercício -->
+    <section data-vazio hidden class="mt-10 grid gap-6">
+      <div class="rounded-3xl border border-dashed border-linha-forte bg-cartao p-10 text-center">
+        <p class="font-titulo text-4xl font-extrabold">O teu perfil começa no primeiro exercício</p>
+        <p class="mx-auto mt-3 max-w-xl text-lg text-tinta-suave">
+          À medida que resolves desafios, mostramos aqui as tuas competências fortes, as que precisas de treinar e os erros que mais repetes.
+        </p>
+      </div>
+      <div>
+        <h2 class={titulo}>Para começar</h2>
+        <div data-recomendacoes-vazio class="mt-5 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1"></div>
+      </div>
+    </section>
+
+    <!-- Com progresso -->
+    <div data-conteudo hidden>
+      <dl class="mt-10 grid grid-cols-4 gap-3 max-lg:grid-cols-2">
+        <div class={cartao}><dt class="text-sm font-semibold text-tinta-suave">Exercícios concluídos</dt><dd data-stat="concluidos" class="mt-1 font-titulo text-5xl font-extrabold"></dd></div>
+        <div class={cartao}><dt class="text-sm font-semibold text-tinta-suave">Estrelas</dt><dd class="mt-1 flex items-baseline gap-1.5 font-titulo text-5xl font-extrabold"><span data-stat="estrelas"></span><span class="text-3xl text-estrela">★</span></dd></div>
+        <div class={cartao}><dt class="text-sm font-semibold text-tinta-suave">Passos certos à primeira</dt><dd data-stat="primeira" class="mt-1 font-titulo text-5xl font-extrabold"></dd></div>
+        <div class={cartao}><dt class="text-sm font-semibold text-tinta-suave">Competências exploradas</dt><dd class="mt-1 font-titulo text-5xl font-extrabold"><span data-stat="exploradas"></span><span class="ml-1 font-texto text-base font-medium text-tinta-suave">de {competencias.length}</span></dd></div>
+      </dl>
+
+      <div class="mt-12 grid grid-cols-[1.7fr_1fr] items-start gap-10 max-lg:grid-cols-1">
+        <div class="grid gap-12">
+          <section>
+            <h2 class={titulo}>Recomendado para ti</h2>
+            <div data-recomendacoes class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1"></div>
+          </section>
+
+          <section>
+            <h2 class={titulo}>As tuas competências</h2>
+            <p class="mt-1 text-tinta-suave">Só aparecem as que já treinaste.</p>
+            <div data-competencias class="mt-5 grid gap-4"></div>
+          </section>
+        </div>
+
+        <aside class="grid gap-4">
+          <section class={cartao}>
+            <h2 class="font-titulo text-2xl font-extrabold">💪 Pontos fortes</h2>
+            <ul data-fortes class="mt-3 grid gap-3"></ul>
+          </section>
+          <section class={cartao}>
+            <h2 class="font-titulo text-2xl font-extrabold">🎯 A treinar</h2>
+            <ul data-treinar class="mt-3 grid gap-3"></ul>
+          </section>
+          <section class={cartao}>
+            <h2 class="font-titulo text-2xl font-extrabold">🔁 Erros que repetes</h2>
+            <ul data-erros class="mt-3 grid gap-2"></ul>
+          </section>
+
+          <details class="rounded-3xl bg-trilho/60 p-5 text-sm text-tinta-suave">
+            <summary class="cursor-pointer font-semibold text-tinta">Como calculamos as percentagens?</summary>
+            <ul class="mt-3 grid list-disc gap-1.5 pl-5">
+              <li>Cada passo resolvido à primeira e sem dicas vale 100%.</li>
+              <li>Cada resposta errada tira 25% e cada dica tira 15% (mínimo 20%).</li>
+              <li>Um passo começado e não resolvido vale 0%.</li>
+              <li>Os passos mais recentes contam mais: assim, quando melhoras, o perfil acompanha-te.</li>
+              <li>75% ou mais: dominada. Entre 40% e 75%: a caminho. Menos de 40%: a treinar.</li>
+            </ul>
+          </details>
+
+          <button type="button" data-apagar class="justify-self-start text-sm font-semibold text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
+            Apagar o meu progresso
+          </button>
+        </aside>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script type="application/json" id="dados-perfil" set:html={dadosCliente} />
+
+<script>
+  import { lerProgresso, apagarProgresso } from '../lib/progresso';
+  import { calcularMestria, errosFrequentes, aPrimeira, type Mestria } from '../lib/mestria';
+  import { recomendar, type DesafioInfo, type Recomendacao } from '../lib/recomendacao';
+  import { escapar as e } from '../lib/texto';
+
+  interface Comp { id: string; nome: string; tema: string; ano: number; componente: string }
+  const dados = JSON.parse(document.getElementById('dados-perfil')!.textContent!) as {
+    desafios: DesafioInfo[];
+    competencias: Comp[];
+    conceitos: Record<string, string>;
+  };
+  const porId = new Map(dados.competencias.map((c) => [c.id, c]));
+  const nomeCompetencia = (id: string) => porId.get(id)?.nome ?? id;
+  const nomeConceito = (id: string) => dados.conceitos[id] ?? id.replace(/-/g, ' ');
+  const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!;
+
+  const progresso = lerProgresso();
+  const mestria = calcularMestria(progresso.tentativas);
+  const erros = errosFrequentes(progresso.tentativas);
+  const recomendacoes = recomendar(dados.desafios, mestria, erros, progresso.concluidos, nomeCompetencia, nomeConceito, 4);
+
+  // Cartão de recomendação: o primeiro em destaque.
+  const cartaoRecomendacao = (r: Recomendacao, destaque: boolean) => `
+    <a href="/desafios/${e(r.desafio.id)}" class="group grid content-start gap-2 rounded-3xl p-5 transition hover:-translate-y-1 ${
+      destaque
+        ? 'col-span-full bg-primaria text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]'
+        : 'border border-linha bg-cartao shadow-[0_2px_10px_rgb(21_32_58/0.06)] hover:border-primaria'
+    }">
+      <span class="text-xs font-semibold ${destaque ? 'opacity-85' : 'text-primaria'}">${e(r.motivo)}</span>
+      <span class="font-titulo ${destaque ? 'text-4xl' : 'text-[28px]'} leading-tight font-extrabold">${e(r.desafio.titulo)}</span>
+      <span class="${destaque ? 'opacity-90' : 'text-tinta-suave'}">${e(r.desafio.resumo)}</span>
+      <span class="mt-2 inline-flex w-fit items-center gap-2 rounded-full ${destaque ? 'bg-white text-tinta' : 'bg-primaria-suave text-primaria'} px-4 py-2 text-sm font-bold">
+        Começar · ${r.desafio.minutos} min <span aria-hidden="true">→</span>
+      </span>
+    </a>`;
+
+  const etiqueta: Record<Mestria['nivel'], string> = {
+    dominada: '<span class="rounded-full bg-primaria-suave px-2 py-0.5 text-xs font-semibold text-primaria">Dominada</span>',
+    'a-caminho': '<span class="rounded-full bg-trilho px-2 py-0.5 text-xs font-semibold text-tinta-suave">A caminho</span>',
+    'a-treinar': '<span class="rounded-full bg-treinar/15 px-2 py-0.5 text-xs font-semibold text-treinar-texto">A treinar</span>',
+  };
+  const barra = (m: Mestria) => `
+    <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
+      <i class="block h-full rounded-full ${m.nivel === 'a-treinar' ? 'bg-treinar' : 'bg-linear-to-r from-primaria-clara to-primaria'}" style="width:${Math.max(m.valor, 3)}%"></i>
+    </span>`;
+  const linhaCompetencia = (m: Mestria, comPassos = false) => `
+    <li class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 text-sm">
+      <span class="font-medium">${e(nomeCompetencia(m.competencia))}</span>
+      <span class="font-formula text-xs tabular-nums ${m.nivel === 'a-treinar' ? 'text-treinar-texto' : 'text-tinta-suave'}">${m.valor}%</span>
+      ${barra(m)}
+      ${comPassos ? `<span class="col-span-full flex items-center gap-2 text-xs text-tinta-suave">${etiqueta[m.nivel]} ${m.passos} ${m.passos === 1 ? 'passo' : 'passos'}</span>` : ''}
+    </li>`;
+
+  if (progresso.tentativas.length === 0) {
+    $('[data-vazio]').hidden = false;
+    $('[data-recomendacoes-vazio]').innerHTML = recomendacoes.slice(0, 3).map((r) => cartaoRecomendacao(r, false)).join('');
+  } else {
+    $('[data-conteudo]').hidden = false;
+
+    const concluidos = Object.values(progresso.concluidos);
+    $('[data-stat="concluidos"]').textContent = String(concluidos.length);
+    $('[data-stat="estrelas"]').textContent = String(concluidos.reduce((s, c) => s + c.estrelas, 0));
+    const primeira = aPrimeira(progresso.tentativas);
+    $('[data-stat="primeira"]').textContent = primeira === null ? '–' : `${primeira}%`;
+    $('[data-stat="exploradas"]').textContent = String(mestria.size);
+
+    $('[data-recomendacoes]').innerHTML = recomendacoes.map((r, i) => cartaoRecomendacao(r, i === 0)).join('');
+
+    const lista = [...mestria.values()];
+    const fortes = lista.filter((m) => m.valor >= 60).sort((a, b) => b.valor - a.valor).slice(0, 3);
+    const treinar = lista.filter((m) => m.valor < 75).sort((a, b) => a.valor - b.valor).slice(0, 3);
+    const vazio = (t: string) => `<li class="text-sm text-tinta-suave">${t}</li>`;
+    $('[data-fortes]').innerHTML = fortes.length ? fortes.map((m) => linhaCompetencia(m)).join('') : vazio('Ainda nenhum. Continua!');
+    $('[data-treinar]').innerHTML = treinar.length ? treinar.map((m) => linhaCompetencia(m)).join('') : vazio('Nada a treinar por agora. Excelente!');
+    $('[data-erros]').innerHTML = erros.length
+      ? erros.slice(0, 5).map((x) => `
+          <li class="flex items-center justify-between gap-3 text-sm">
+            <span>${e(nomeConceito(x.conceito))}</span>
+            <span class="shrink-0 rounded-full bg-treinar/15 px-2 py-0.5 font-formula text-xs font-semibold text-treinar-texto">${x.vezes}×</span>
+          </li>`).join('')
+      : vazio('Nenhum erro repetido. Boa!');
+
+    // Competências treinadas, agrupadas por tema, pela ordem do programa.
+    const temas = new Map<string, { titulo: string; itens: Mestria[] }>();
+    for (const c of dados.competencias) {
+      const m = mestria.get(c.id);
+      if (!m) continue;
+      const chave = `${c.ano}|${c.tema}`;
+      const titulo = `${c.ano}.º ${c.componente === 'fisica' ? 'Física' : 'Química'} · ${c.tema}`;
+      temas.set(chave, { titulo, itens: [...(temas.get(chave)?.itens ?? []), m] });
+    }
+    $('[data-competencias]').innerHTML = [...temas.values()].map((t) => `
+      <section class="rounded-3xl border border-linha bg-cartao p-5">
+        <h3 class="text-sm font-semibold text-primaria">${e(t.titulo)}</h3>
+        <ul class="mt-3 grid gap-4">${t.itens.map((m) => linhaCompetencia(m, true)).join('')}</ul>
+      </section>`).join('');
+  }
+
+  $('[data-apagar]')?.addEventListener('click', () => {
+    if (confirm('Apagar todo o teu progresso neste browser? Não é possível desfazer.')) {
+      apagarProgresso();
+      location.reload();
+    }
+  });
+</script>

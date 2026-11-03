@@ -55,6 +55,14 @@ export function registarTentativa(t: Omit<Tentativa, 'quando'>) {
   guardar(p);
 }
 
+export function apagarProgresso() {
+  try {
+    localStorage.removeItem(CHAVE);
+  } catch {
+    /* sem armazenamento disponível */
+  }
+}
+
 export function registarConclusao(desafio: string, estrelas: number) {
   const p = lerProgresso();
   const anterior = p.concluidos[desafio];

@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { idsCompetencias } from './lib/competencias';
+import conceitos from './data/conceitos.json';
 
 const competencia = z
   .string()
@@ -40,7 +41,9 @@ const erro = z.object({
     diferentes: z.array(z.string()).optional(), // associar: estes itens não têm todos a mesma resposta
   }),
   mensagem: z.string(),
-  conceito_errado: z.string(),
+  conceito_errado: z.string().refine((id) => id in conceitos, {
+    message: 'Este conceito não existe em src/data/conceitos.json (acrescenta-o lá, com um nome legível)',
+  }),
 });
 
 const opcao = z.object({ id: z.string(), texto: z.string() });

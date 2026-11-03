@@ -20,7 +20,10 @@ const { Content } = await render(desafio);
     <a href="/" class="flex items-center gap-2 font-titulo text-lg font-extrabold">
       <img src="/favicon.svg" alt="" class="size-6" /> FQ em Jogo
     </a>
-    <a href="/desafios" class="text-tinta-suave hover:text-tinta">← Todos os desafios</a>
+    <div class="flex gap-6">
+      <a href="/desafios" class="text-tinta-suave hover:text-tinta">← Todos os desafios</a>
+      <a href="/perfil" class="text-tinta-suave hover:text-tinta">O meu perfil</a>
+    </div>
   </nav>
   <Desafio desafio={desafio}>
     <Content />

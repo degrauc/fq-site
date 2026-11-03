@@ -1,0 +1,16 @@
+{
+  "tamanho-orbital-nivel": "Tamanho das orbitais e nível n",
+  "orientacao-orbitais-p": "Orientação das orbitais p",
+  "forma-orbitais": "Forma das orbitais s e p",
+  "degenerescencia": "Orbitais degeneradas têm a mesma energia",
+  "energia-distancia-nucleo": "Energia de remoção e distância ao núcleo",
+  "energia-subniveis": "Energia dos subníveis (2s e 2p)",
+  "maximizacao-desemparelhados": "Distribuir eletrões por orbitais degeneradas",
+  "principio-construcao": "Ordem de preenchimento das orbitais",
+  "principio-pauli": "Máximo de dois eletrões por orbital",
+  "conversao-unidades": "Conversão de unidades (g → kg, J → kJ)",
+  "massa-errada-balanco": "Escolher a massa certa num balanço energético",
+  "comparar-energias-balanco": "Comparar energias num balanço energético",
+  "agua-fusao-aquece": "A água do gelo derretido também aquece",
+  "esquece-mudanca-fase": "Contar a energia da mudança de fase"
+}
