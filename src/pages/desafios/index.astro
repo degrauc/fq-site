@@ -1,8 +1,10 @@
 ---
-// Painel de desafios: o aluno filtra por ano e componente, escolhe um capítulo
-// (subtema das Aprendizagens Essenciais) ou pede um exercício aleatório.
-// Os filtros ficam no endereço (?ano=11&componente=quimica&capitulo=...),
-// por isso o "voltar" do browser funciona e os links podem ser partilhados.
+// Painel de desafios, em três degraus (menos escolhas de cada vez):
+//   1. o aluno escolhe um bloco grande: 10.º/11.º × Física/Química (ou Tudo);
+//   2. aparecem os capítulos desse bloco que têm exercícios, como cartões;
+//   3. os exercícios do capítulo escolhido.
+// Os capítulos ainda sem exercícios ficam recolhidos em "Em breve".
+// Os filtros ficam no endereço (?ano=11&componente=quimica&capitulo=...).
 import Base from '../../layouts/Base.astro';
 import CartaoDesafio from '../../components/desafio/CartaoDesafio.astro';
 import { getDesafios, arrumacaoDe } from '../../lib/desafios';
@@ -10,13 +12,26 @@ import { capitulos } from '../../lib/competencias';
 
 const desafios = await getDesafios();
 const arrumacao = desafios.map(arrumacaoDe);
-const contar = (subtemaId: string) => arrumacao.filter((a) => a.subtemas.includes(subtemaId)).length;
+const contar = (subtemas: string[]) =>
+  arrumacao.filter((a) => a.subtemas.some((s) => subtemas.includes(s))).length;
 
-const filtros = [
-  { nome: 'Ano', chave: 'ano', opcoes: [['', 'Todos'], ['10', '10.º'], ['11', '11.º']] },
-  { nome: 'Componente', chave: 'componente', opcoes: [['', 'Todas'], ['fisica', 'Física'], ['quimica', 'Química']] },
-];
-const nomeComponente = { fisica: 'Física', quimica: 'Química' };
+const nomeComponente = { fisica: 'Física', quimica: 'Química' } as const;
+
+// Todos os subtemas, com o ano/componente/tema a que pertencem.
+const subtemas = capitulos.flatMap((t) =>
+  t.subtemas.map((s) => ({ ...s, ano: t.ano, componente: t.componente, tema: t.tema, n: contar([s.id]) })),
+);
+const comExercicios = subtemas.filter((s) => s.n > 0);
+const emBreve = subtemas.filter((s) => s.n === 0);
+
+// Os quatro blocos grandes.
+const blocos = ([10, 11] as const).flatMap((ano) =>
+  (['fisica', 'quimica'] as const).map((componente) => ({
+    ano,
+    componente,
+    n: contar(subtemas.filter((s) => s.ano === ano && s.componente === componente).map((s) => s.id)),
+  })),
+);
 ---
 
 <Base titulo="Desafios · FQ em Jogo">
@@ -30,7 +45,7 @@ const nomeComponente = { fisica: 'Física', quimica: 'Química' };
     <div class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
       <div>
         <h1 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Desafios</h1>
-        <p class="mt-2 text-lg text-tinta-suave">Escolhe o que estás a estudar, ou deixa a sorte escolher.</p>
+        <p class="mt-2 text-lg text-tinta-suave">O que estás a estudar?</p>
       </div>
       <button
         type="button"
@@ -49,86 +64,108 @@ const nomeComponente = { fisica: 'Física', quimica: 'Química' };
       </button>
     </div>
 
-    <div class="mt-10 grid grid-cols-[300px_1fr] items-start gap-10 max-lg:grid-cols-1">
-      <!-- Filtros e capítulos -->
-      <aside class="sticky top-6 grid max-h-[calc(100vh-3rem)] gap-6 overflow-y-auto rounded-3xl border border-linha bg-cartao p-5 max-lg:static max-lg:max-h-none">
-        {filtros.map((f) => (
-          <div>
-            <p class="mb-2 text-xs font-semibold tracking-wider text-tinta-suave uppercase">{f.nome}</p>
-            <div class="grid grid-flow-col gap-1 rounded-full bg-trilho p-1">
-              {f.opcoes.map(([valor, texto]) => (
-                <button
-                  type="button"
-                  data-filtro={f.chave}
-                  data-valor={valor}
-                  class="rounded-full px-3 py-1.5 text-sm font-semibold text-tinta-suave transition hover:text-tinta aria-pressed:bg-cartao aria-pressed:text-tinta aria-pressed:shadow-sm"
-                >
-                  {texto}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-
-        <div>
-          <p class="mb-2 text-xs font-semibold tracking-wider text-tinta-suave uppercase">Capítulos</p>
-          <div class="grid gap-4">
-            {capitulos.map((t) => (
-              <div data-tema data-ano={t.ano} data-componente={t.componente}>
-                <p class="mb-1 text-[13px] font-semibold">
-                  {t.tema} <span class="font-medium text-tinta-suave">· {t.ano}.º {nomeComponente[t.componente]}</span>
-                </p>
-                <ul class="grid">
-                  {t.subtemas.map((s) => {
-                    const n = contar(s.id);
-                    return (
-                      <li>
-                        <button
-                          type="button"
-                          data-capitulo={s.id}
-                          data-nome={s.nome}
-                          disabled={n === 0}
-                          class="flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-1.5 text-left text-sm transition hover:bg-primaria-suave disabled:pointer-events-none disabled:text-tinta-suave/60 aria-pressed:bg-primaria aria-pressed:text-white"
-                        >
-                          <span>{s.nome}</span>
-                          <span class="shrink-0 text-xs font-semibold tabular-nums opacity-80">{n > 0 ? n : 'em breve'}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </aside>
-
-      <!-- Resultados -->
-      <section aria-live="polite">
-        <div class="flex flex-wrap items-center gap-3">
-          <p data-contagem class="font-semibold"></p>
-          <button
-            type="button"
-            data-limpar-capitulo
-            hidden
-            class="flex items-center gap-1.5 rounded-full bg-primaria-suave px-3 py-1 text-sm font-semibold text-primaria hover:bg-primaria hover:text-white"
-          >
-            <span data-capitulo-nome></span> <span aria-hidden="true">×</span><span class="sr-only">(limpar capítulo)</span>
-          </button>
-        </div>
-
-        <ul class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
-          {desafios.map((d) => <li data-cartao><CartaoDesafio desafio={d} /></li>)}
-        </ul>
-
-        <div data-vazio hidden class="mt-5 rounded-3xl border border-dashed border-linha-forte p-10 text-center">
-          <p class="font-titulo text-3xl font-extrabold">Ainda não há exercícios aqui</p>
-          <p class="mt-2 text-tinta-suave">Estamos a escrevê-los. Entretanto, experimenta outro capítulo ou um exercício aleatório.</p>
-        </div>
-      </section>
+    <!-- 1. Blocos grandes -->
+    <div class="mt-10 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-md:grid-cols-2">
+      <button type="button" data-bloco data-ano="" data-componente="" class="bloco">
+        <span class="icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
+        </span>
+        <span class="font-titulo text-3xl leading-none font-extrabold">Tudo</span>
+        <span class="text-sm opacity-75">{desafios.length === 1 ? '1 exercício' : `${desafios.length} exercícios`}</span>
+      </button>
+      {blocos.map((b) => (
+        <button type="button" data-bloco data-ano={b.ano} data-componente={b.componente} class="bloco">
+          <span class="icone" aria-hidden="true">
+            {b.componente === 'fisica' ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /><circle cx="19.6" cy="9.3" r="1.1" fill="currentColor" stroke="none" /></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.3 18a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-9.3V3.5" /><path d="M7.6 14.5h8.8" /></svg>
+            )}
+          </span>
+          <span class="font-titulo text-3xl leading-none font-extrabold">{b.ano}.º {nomeComponente[b.componente]}</span>
+          <span class="text-sm opacity-75">{b.n === 0 ? 'Em breve' : b.n === 1 ? '1 exercício' : `${b.n} exercícios`}</span>
+        </button>
+      ))}
     </div>
+
+    <!-- 2. Capítulos com exercícios -->
+    <h2 class="mt-14 font-titulo text-4xl font-extrabold">Capítulos</h2>
+    <div class="mt-5 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+      {comExercicios.map((s) => (
+        <button
+          type="button"
+          data-capitulo={s.id}
+          data-nome={s.nome}
+          data-ano={s.ano}
+          data-componente={s.componente}
+          class="group flex flex-col gap-2 rounded-3xl border border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-primaria hover:shadow-[0_10px_24px_rgb(11_119_173/0.15)] active:scale-[.98] aria-pressed:border-primaria aria-pressed:ring-2 aria-pressed:ring-primaria"
+        >
+          <span class="text-xs font-semibold text-primaria">{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
+          <span class="font-titulo text-[28px] leading-tight font-extrabold">{s.nome}</span>
+          <span class="mt-auto flex items-center justify-between gap-3 pt-3">
+            <span class="text-sm text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primaria-suave text-primaria transition group-hover:bg-primaria group-hover:text-white" aria-hidden="true">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+          </span>
+          <span class="h-1.5 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-primaria transition-[width] duration-500"></i></span>
+        </button>
+      ))}
+    </div>
+    <p data-sem-capitulos hidden class="mt-5 rounded-3xl border border-dashed border-linha-forte p-8 text-center text-tinta-suave">
+      Ainda não há exercícios deste bloco. Estamos a escrevê-los!
+    </p>
+
+    <details class="group/breve mt-5 text-sm text-tinta-suave">
+      <summary class="w-fit cursor-pointer list-none font-medium hover:text-tinta">
+        <span data-n-breve></span> capítulos em breve <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
+      </summary>
+      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+        {emBreve.map((s) => (
+          <li data-breve data-ano={s.ano} data-componente={s.componente}>{s.nome}</li>
+        ))}
+      </ul>
+    </details>
+
+    <!-- 3. Exercícios -->
+    <section id="exercicios" class="mt-14 scroll-mt-6" aria-live="polite">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="font-titulo text-4xl font-extrabold">Exercícios</h2>
+        <span data-contagem class="rounded-full bg-trilho px-3 py-1 text-sm font-semibold text-tinta-suave"></span>
+        <button
+          type="button"
+          data-limpar-capitulo
+          hidden
+          class="flex items-center gap-1.5 rounded-full bg-primaria-suave px-3 py-1 text-sm font-semibold text-primaria hover:bg-primaria hover:text-white"
+        >
+          <span data-capitulo-nome></span> <span aria-hidden="true">×</span><span class="sr-only">(ver todos os capítulos)</span>
+        </button>
+      </div>
+      <ul class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+        {desafios.map((d) => <li data-cartao><CartaoDesafio desafio={d} /></li>)}
+      </ul>
+    </section>
   </main>
 </Base>
+
+<style>
+  @reference "../../styles/global.css";
+  .bloco {
+    @apply flex flex-col items-start gap-2 rounded-3xl border-2 border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-primaria hover:shadow-[0_10px_24px_rgb(11_119_173/0.15)] active:scale-[.98];
+  }
+  .bloco[aria-pressed='true'] {
+    @apply border-primaria bg-primaria text-white shadow-[0_10px_24px_rgb(11_119_173/0.3)];
+  }
+  .icone {
+    @apply mb-2 grid size-11 place-items-center rounded-2xl bg-primaria-suave text-primaria;
+  }
+  .bloco[aria-pressed='true'] .icone {
+    @apply bg-white/20 text-white;
+  }
+  .icone svg {
+    @apply size-6;
+  }
+</style>
 
 <script>
   import { lerProgresso } from '../../lib/progresso';
@@ -140,41 +177,63 @@ const nomeComponente = { fisica: 'Física', quimica: 'Química' };
     componente: url.searchParams.get('componente') ?? '',
     capitulo: url.searchParams.get('capitulo') ?? '',
   };
+  const { concluidos } = lerProgresso();
 
-  const temas = [...document.querySelectorAll<HTMLElement>('[data-tema]')];
+  const blocos = [...document.querySelectorAll<HTMLElement>('[data-bloco]')];
+  const capitulos = [...document.querySelectorAll<HTMLElement>('[data-capitulo]')];
   const cartoes = [...document.querySelectorAll<HTMLElement>('[data-cartao]')];
-  const botoesCapitulo = [...document.querySelectorAll<HTMLButtonElement>('[data-capitulo]')];
+  const dadosCartao = (li: HTMLElement) => li.querySelector<HTMLAnchorElement>('[data-desafio-id]')!;
 
-  const combina = (filtro: string, valor: string) => filtro === '' || filtro === valor;
+  const noBloco = (el: HTMLElement) =>
+    (estado.ano === '' || el.dataset.ano === estado.ano) &&
+    (estado.componente === '' || el.dataset.componente === estado.componente);
+
+  // Progresso de cada capítulo: quantos dos seus exercícios já foram feitos.
+  capitulos.forEach((cap) => {
+    const doCapitulo = cartoes.map(dadosCartao).filter((a) => a.dataset.subtemas!.split(' ').includes(cap.dataset.capitulo!));
+    const feitos = doCapitulo.filter((a) => concluidos[a.dataset.desafioId!]).length;
+    if (feitos > 0) {
+      cap.querySelector('[data-texto-progresso]')!.textContent = `${feitos} de ${doCapitulo.length} feitos`;
+      cap.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(feitos / doCapitulo.length) * 100}%`;
+    }
+  });
 
   function aplicar() {
-    document.querySelectorAll<HTMLElement>('[data-filtro]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(estado[b.dataset.filtro as keyof Estado] === b.dataset.valor));
-    });
+    blocos.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.ano === estado.ano && b.dataset.componente === estado.componente)),
+    );
 
-    // Capítulos dos filtros escolhidos; se o capítulo ativo deixar de aparecer, é limpo.
-    temas.forEach((t) => {
-      t.hidden = !(combina(estado.ano, t.dataset.ano!) && combina(estado.componente, t.dataset.componente!));
+    let capVisiveis = 0;
+    capitulos.forEach((c) => {
+      c.hidden = !noBloco(c);
+      if (!c.hidden) capVisiveis++;
     });
-    const ativo = botoesCapitulo.find((b) => b.dataset.capitulo === estado.capitulo);
-    if (!ativo || ativo.closest<HTMLElement>('[data-tema]')!.hidden) estado.capitulo = '';
-    botoesCapitulo.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.capitulo === estado.capitulo)));
+    const ativo = capitulos.find((c) => c.dataset.capitulo === estado.capitulo && !c.hidden);
+    if (!ativo) estado.capitulo = '';
+    capitulos.forEach((c) => c.setAttribute('aria-pressed', String(c === ativo)));
+    document.querySelector<HTMLElement>('[data-sem-capitulos]')!.hidden = capVisiveis > 0;
+
+    let breve = 0;
+    document.querySelectorAll<HTMLElement>('[data-breve]').forEach((li) => {
+      li.hidden = !noBloco(li);
+      if (!li.hidden) breve++;
+    });
+    document.querySelector('[data-n-breve]')!.textContent = String(breve);
+    document.querySelector<HTMLElement>('details')!.hidden = breve === 0;
 
     let visiveis = 0;
     cartoes.forEach((li) => {
-      const c = li.querySelector<HTMLElement>('[data-desafio-id]')!.dataset;
+      const c = dadosCartao(li).dataset;
       const ok =
-        combina(estado.ano, c.ano!) &&
+        (estado.ano === '' || c.ano === estado.ano) &&
         (estado.componente === '' || c.componentes!.split(' ').includes(estado.componente)) &&
         (estado.capitulo === '' || c.subtemas!.split(' ').includes(estado.capitulo));
       li.hidden = !ok;
       if (ok) visiveis++;
     });
-
-    document.querySelector('[data-contagem]')!.textContent = visiveis === 1 ? '1 exercício' : `${visiveis} exercícios`;
-    document.querySelector<HTMLElement>('[data-vazio]')!.hidden = visiveis > 0;
+    document.querySelector('[data-contagem]')!.textContent = String(visiveis);
     const limpar = document.querySelector<HTMLElement>('[data-limpar-capitulo]')!;
-    limpar.hidden = estado.capitulo === '';
+    limpar.hidden = !ativo;
     limpar.querySelector('[data-capitulo-nome]')!.textContent = ativo?.dataset.nome ?? '';
 
     const novo = new URL(location.href);
@@ -182,16 +241,18 @@ const nomeComponente = { fisica: 'Física', quimica: 'Química' };
     history.replaceState(null, '', novo);
   }
 
-  document.querySelectorAll<HTMLElement>('[data-filtro]').forEach((b) =>
+  blocos.forEach((b) =>
     b.addEventListener('click', () => {
-      estado[b.dataset.filtro as 'ano' | 'componente'] = b.dataset.valor!;
+      estado.ano = b.dataset.ano!;
+      estado.componente = b.dataset.componente!;
       aplicar();
     }),
   );
-  botoesCapitulo.forEach((b) =>
-    b.addEventListener('click', () => {
-      estado.capitulo = estado.capitulo === b.dataset.capitulo ? '' : b.dataset.capitulo!;
+  capitulos.forEach((c) =>
+    c.addEventListener('click', () => {
+      estado.capitulo = estado.capitulo === c.dataset.capitulo ? '' : c.dataset.capitulo!;
       aplicar();
+      if (estado.capitulo) document.getElementById('exercicios')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }),
   );
   document.querySelector('[data-limpar-capitulo]')!.addEventListener('click', () => {
@@ -199,12 +260,10 @@ const nomeComponente = { fisica: 'Física', quimica: 'Química' };
     aplicar();
   });
 
-  // Aleatório: dentro dos filtros atuais, de preferência um que ainda não fez.
+  // Aleatório: dentro do que está a ser mostrado, de preferência um que ainda não fez.
   document.querySelector('[data-aleatorio]')!.addEventListener('click', () => {
-    const { concluidos } = lerProgresso();
-    const links = (lista: HTMLElement[]) => lista.map((li) => li.querySelector<HTMLAnchorElement>('[data-desafio-id]')!);
-    let candidatos = links(cartoes.filter((li) => !li.hidden));
-    if (candidatos.length === 0) candidatos = links(cartoes);
+    let candidatos = cartoes.filter((li) => !li.hidden).map(dadosCartao);
+    if (candidatos.length === 0) candidatos = cartoes.map(dadosCartao);
     const porFazer = candidatos.filter((a) => !concluidos[a.dataset.desafioId!]);
     const lista = porFazer.length ? porFazer : candidatos;
     if (lista.length) location.href = lista[Math.floor(Math.random() * lista.length)].href;
