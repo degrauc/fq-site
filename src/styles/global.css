@@ -56,3 +56,18 @@ body {
 h1, h2, h3 {
   text-wrap: balance;
 }
+
+/*
+  Cor da disciplina: põe .cor-fisica ou .cor-quimica num elemento
+  e, lá dentro, usa bg-(--cor), text-(--cor), bg-(--cor-suave), etc.
+*/
+.cor-fisica {
+  --cor: var(--color-fisica);
+  --cor-clara: var(--color-fisica-clara);
+  --cor-suave: var(--color-fisica-suave);
+}
+.cor-quimica {
+  --cor: var(--color-quimica);
+  --cor-clara: var(--color-quimica-clara);
+  --cor-suave: var(--color-quimica-suave);
+}

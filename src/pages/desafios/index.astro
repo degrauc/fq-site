@@ -36,7 +36,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 
 <Base titulo="Desafios · FQ em Jogo">
   <nav class="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 text-sm font-semibold max-md:px-5">
-    <a href="/" class="flex items-center gap-2 font-titulo text-lg font-extrabold">
+    <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight">
       <img src="/favicon.svg" alt="" class="size-6" /> FQ em Jogo
     </a>
     <a href="/perfil" class="rounded-full bg-tinta px-4 py-2 text-white">O meu perfil</a>
@@ -51,7 +51,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
       <button
         type="button"
         data-aleatorio
-        class="flex shrink-0 items-center gap-2.5 rounded-full bg-primaria px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgb(11_119_173/0.25)] transition hover:-translate-y-0.5 active:scale-[.97]"
+        class="flex shrink-0 items-center gap-2.5 rounded-full bg-tinta px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgb(21_32_58/0.2)] transition hover:-translate-y-0.5 active:scale-[.97]"
       >
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
@@ -67,7 +67,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 
     <!-- 1. Blocos grandes -->
     <div class="mt-10 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-md:grid-cols-2">
-      <button type="button" data-bloco data-ano="" data-componente="" class="bloco">
+      <button type="button" data-bloco data-ano="" data-componente="" class="bloco bloco-tudo">
         <span class="icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
         </span>
@@ -75,7 +75,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
         <span class="text-sm opacity-75">{desafios.length === 1 ? '1 exercício' : `${desafios.length} exercícios`}</span>
       </button>
       {blocos.map((b) => (
-        <button type="button" data-bloco data-ano={b.ano} data-componente={b.componente} class="bloco">
+        <button type="button" data-bloco data-ano={b.ano} data-componente={b.componente} class={`bloco cor-${b.componente}`}>
           <span class="icone" aria-hidden="true">
             {b.componente === 'fisica' ? (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /><circle cx="19.6" cy="9.3" r="1.1" fill="currentColor" stroke="none" /></svg>
@@ -99,17 +99,17 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
           data-nome={s.nome}
           data-ano={s.ano}
           data-componente={s.componente}
-          class="group flex flex-col gap-2 rounded-3xl border border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-primaria hover:shadow-[0_10px_24px_rgb(11_119_173/0.15)] active:scale-[.98] aria-pressed:border-primaria aria-pressed:ring-2 aria-pressed:ring-primaria"
+          class={`cor-${s.componente} group flex flex-col gap-2 rounded-3xl border border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-(--cor) hover:shadow-[0_10px_24px_rgb(21_32_58/0.1)] active:scale-[.98] aria-pressed:border-(--cor) aria-pressed:ring-2 aria-pressed:ring-(--cor)`}
         >
-          <span class="text-xs font-semibold text-primaria">{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
-          <span class="font-titulo text-[28px] leading-tight font-extrabold">{s.nome}</span>
+          <span class="self-start rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor)">{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
+          <span class="font-titulo text-[28px] leading-[1.02] font-extrabold">{s.nome}</span>
           <span class="mt-auto flex items-center justify-between gap-3 pt-3">
             <span class="text-sm text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
-            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primaria-suave text-primaria transition group-hover:bg-primaria group-hover:text-white" aria-hidden="true">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-(--cor) text-white transition group-hover:translate-x-0.5" aria-hidden="true">
               <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </span>
           </span>
-          <span class="h-1.5 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-primaria transition-[width] duration-500"></i></span>
+          <span class="h-1.5 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-(--cor) transition-[width] duration-500"></i></span>
         </button>
       ))}
     </div>
@@ -142,7 +142,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
           <span data-capitulo-nome></span> <span aria-hidden="true">×</span><span class="sr-only">(ver todos os capítulos)</span>
         </button>
       </div>
-      <ul class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+      <ul class="mt-5 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
         {desafios.map((d) => <li data-cartao><CartaoDesafio desafio={d} /></li>)}
       </ul>
     </section>
@@ -151,14 +151,20 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 
 <style>
   @reference "../../styles/global.css";
+  /* Cada bloco tem a cor da sua disciplina (.cor-fisica / .cor-quimica); "Tudo" é neutro. */
   .bloco {
-    @apply flex flex-col items-start gap-2 rounded-3xl border-2 border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-primaria hover:shadow-[0_10px_24px_rgb(11_119_173/0.15)] active:scale-[.98];
+    @apply flex flex-col items-start gap-2 rounded-3xl border-2 border-transparent bg-(--cor-suave) p-5 text-left transition hover:-translate-y-1 hover:border-(--cor) active:scale-[.98];
+  }
+  .bloco-tudo {
+    --cor: var(--color-tinta);
+    --cor-suave: var(--color-cartao);
+    @apply border-linha;
   }
   .bloco[aria-pressed='true'] {
-    @apply border-primaria bg-primaria text-white shadow-[0_10px_24px_rgb(11_119_173/0.3)];
+    @apply border-(--cor) bg-(--cor) text-white shadow-[0_10px_24px_rgb(21_32_58/0.18)];
   }
   .icone {
-    @apply mb-2 grid size-11 place-items-center rounded-2xl bg-primaria-suave text-primaria;
+    @apply mb-2 grid size-11 place-items-center rounded-2xl bg-(--cor) text-white;
   }
   .bloco[aria-pressed='true'] .icone {
     @apply bg-white/20 text-white;

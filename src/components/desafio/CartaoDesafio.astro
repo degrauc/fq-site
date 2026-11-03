@@ -1,6 +1,7 @@
 ---
 // Cartão com o resumo de um desafio (usado na página principal e em /desafios).
 // Mostra as estrelas já ganhas, lidas do progresso guardado no browser.
+// A cor vem da disciplina (Física azul, Química coral): ver .cor-* em global.css.
 import { competenciasDe, arrumacaoDe, type Desafio } from '../../lib/desafios';
 import { getCompetencia } from '../../lib/competencias';
 
@@ -9,7 +10,10 @@ interface Props {
 }
 const { desafio: d } = Astro.props;
 const nivel = ['', 'Fácil', 'Médio', 'Difícil'];
+const corNivel = ['', 'bg-certo', 'bg-estrela', 'bg-errado'];
 const { componentes, subtemas } = arrumacaoDe(d);
+const disciplina = componentes[0] ?? 'fisica';
+const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
 ---
 
 <a
@@ -18,20 +22,43 @@ const { componentes, subtemas } = arrumacaoDe(d);
   data-ano={d.data.ano}
   data-componentes={componentes.join(' ')}
   data-subtemas={subtemas.join(' ')}
-  class="group grid h-full content-start gap-3 rounded-3xl border border-linha bg-cartao p-6 transition hover:-translate-y-0.5 hover:border-linha-forte"
+  class={`cor-${disciplina} group grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-3xl border border-linha bg-cartao transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgb(21_32_58/0.1)]`}
 >
-  <div class="flex items-center justify-between gap-3 text-sm font-semibold">
-    <span class="text-primaria">{d.data.ano}.º ano · {nivel[d.data.dificuldade]} · {d.data.minutos} min</span>
-    <span data-ganhas class="text-estrela"></span>
+  <!-- Capa com a cor da disciplina -->
+  <div class="relative flex h-28 items-start justify-between overflow-hidden bg-(--cor-suave) px-4 py-3.5">
+    <span class="z-10 rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-white">{nomeDisciplina} · {d.data.ano}.º</span>
+    <span data-ganhas class="z-10 rounded-full bg-white px-2.5 py-0.5 text-base text-estrela empty:hidden"></span>
+    <svg
+      class="absolute -right-4 -bottom-7 size-32 text-(--cor-clara) transition duration-300 group-hover:-rotate-6"
+      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+    >
+      {disciplina === 'fisica' ? (
+        <><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /><circle cx="19.6" cy="9.3" r="1.1" fill="currentColor" stroke="none" /></>
+      ) : (
+        <><path d="M9.5 3.5h5M10.5 3.5v5.2L5.3 18a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-9.3V3.5" /><path d="M7.6 14.5h8.8" /></>
+      )}
+    </svg>
   </div>
-  <h3 class="font-titulo text-3xl font-extrabold">{d.data.titulo}</h3>
-  <p class="text-tinta-suave">{d.data.resumo}</p>
-  <ul class="mt-1 flex flex-wrap gap-1.5">
-    {competenciasDe(d).map((id) => (
-      <li class="rounded-full bg-primaria-suave px-2.5 py-1 text-xs font-medium text-primaria">{getCompetencia(id)?.nome}</li>
-    ))}
-  </ul>
-  {!d.data.revisto && <p class="text-xs font-semibold text-treinar-texto">Rascunho por rever</p>}
+
+  <div class="grid content-start gap-2.5 p-5">
+    <div class="flex items-center gap-3 text-sm font-medium text-tinta-suave">
+      <span class="flex items-center gap-1.5 font-semibold text-tinta">
+        <span class="flex gap-1" aria-hidden="true">
+          {[1, 2, 3].map((i) => <i class:list={['size-[7px] rounded-full', i <= d.data.dificuldade ? corNivel[d.data.dificuldade] : 'bg-trilho']}></i>)}
+        </span>
+        {nivel[d.data.dificuldade]}
+      </span>
+      <span>{d.data.minutos} min</span>
+    </div>
+    <h3 class="font-titulo text-3xl leading-[1.02] font-extrabold">{d.data.titulo}</h3>
+    <p class="text-tinta-suave">{d.data.resumo}</p>
+    <ul class="mt-1 flex flex-wrap gap-1.5">
+      {competenciasDe(d).map((id) => (
+        <li class="rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-medium text-(--cor)">{getCompetencia(id)?.nome}</li>
+      ))}
+    </ul>
+    {!d.data.revisto && <p class="text-xs font-semibold text-treinar-texto">Rascunho por rever</p>}
+  </div>
 </a>
 
 <script>
