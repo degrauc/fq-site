@@ -1,4 +1,4 @@
-# FQ em Jogo (provisional name)
+# Degrau CT
 
 Gamified practice for **Física e Química A** (Portuguese secondary school, 10.º and 11.º ano).
 Students solve short real-world challenges ("desafios") step by step; the site tracks their

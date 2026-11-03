@@ -8,9 +8,13 @@ const { ativo = 'inicio' } = Astro.props;
 ---
 
 <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
-  <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+  <!-- Logótipo: escada de três degraus + "Degrau" + etiqueta "CT" -->
+  <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight" aria-label="Degrau CT, página inicial">
     <img src="/favicon.svg" alt="" class="size-[30px]" />
-    FQ em Jogo
+    <span class="flex items-center gap-1.5">
+      Degrau
+      <span class="rounded-md bg-tinta px-1.5 py-0.5 text-[11px] leading-none font-bold tracking-wide text-white">CT</span>
+    </span>
   </a>
   <nav class="flex items-center gap-7 text-sm font-medium text-tinta-suave max-md:gap-4">
     <a
