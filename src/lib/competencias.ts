@@ -14,7 +14,32 @@ export interface Competencia {
   componente: Componente;
   tema: string;
   subtema: string;
+  subtemaId: string; // por ex. "10-fisica-energia-e-movimentos" (usado nos endereços)
 }
+
+// "Energia e movimentos" → "energia-e-movimentos"
+function slug(t: string): string {
+  return t
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+const idSubtema = (ano: number, componente: string, subtema: string) => `${ano}-${componente}-${slug(subtema)}`;
+
+// A estrutura de capítulos (tema → subtemas), pela ordem do documento oficial.
+export const capitulos = dados.temas.map((tema) => ({
+  ano: tema.ano as 10 | 11,
+  componente: tema.componente as Componente,
+  tema: tema.tema,
+  subtemas: tema.subtemas.map((sub) => ({
+    id: idSubtema(tema.ano, tema.componente, sub.subtema),
+    nome: sub.subtema,
+    competencias: sub.competencias.map((c) => c.id),
+  })),
+}));
 
 // O JSON está organizado como o documento oficial (tema → subtema → competências).
 // Aqui "achatamos" tudo numa lista, guardando o tema e o subtema em cada competência.
@@ -27,6 +52,7 @@ export const competencias: Competencia[] = dados.temas.flatMap((tema) =>
       componente: tema.componente as Componente,
       tema: tema.tema,
       subtema: sub.subtema,
+      subtemaId: idSubtema(tema.ano, tema.componente, sub.subtema),
     })),
   ),
 );

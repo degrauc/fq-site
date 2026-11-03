@@ -1,7 +1,7 @@
 ---
 // Cartão com o resumo de um desafio (usado na página principal e em /desafios).
 // Mostra as estrelas já ganhas, lidas do progresso guardado no browser.
-import { competenciasDe, type Desafio } from '../../lib/desafios';
+import { competenciasDe, arrumacaoDe, type Desafio } from '../../lib/desafios';
 import { getCompetencia } from '../../lib/competencias';
 
 interface Props {
@@ -9,11 +9,15 @@ interface Props {
 }
 const { desafio: d } = Astro.props;
 const nivel = ['', 'Fácil', 'Médio', 'Difícil'];
+const { componentes, subtemas } = arrumacaoDe(d);
 ---
 
 <a
   href={`/desafios/${d.id}`}
   data-desafio-id={d.id}
+  data-ano={d.data.ano}
+  data-componentes={componentes.join(' ')}
+  data-subtemas={subtemas.join(' ')}
   class="group grid h-full content-start gap-3 rounded-3xl border border-linha bg-cartao p-6 transition hover:-translate-y-0.5 hover:border-linha-forte"
 >
   <div class="flex items-center justify-between gap-3 text-sm font-semibold">
