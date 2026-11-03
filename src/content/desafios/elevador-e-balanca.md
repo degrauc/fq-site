@@ -34,6 +34,7 @@ passos:
       - "Sobre a Marta atuam duas forças: o peso (para baixo) e a força normal (para cima)."
       - "Pela 2.ª lei de Newton: N − P = m × a."
     sucesso: "Certo: N = m (g + a) = 60 × 12 = 720 N. A Marta sente-se mais pesada."
+    resolucao: "Com o sentido positivo para cima: N − P = m × a, logo N = m (g + a) = 60 × (10 + 2,0) = 720 N."
 
   - tipo: escolha
     titulo: "A meio da viagem"
@@ -52,6 +53,7 @@ passos:
         mensagem: "Sem aceleração, a resultante é nula: a força normal equilibra exatamente o peso."
         conceito_errado: movimento-implica-forca
     sucesso: "Isso mesmo. A subir ou parado, com velocidade constante a balança marca o peso."
+    resolucao: "Com velocidade constante, a aceleração é nula. Pela 1.ª lei de Newton, a resultante é nula: N = P = 60 × 10 = 600 N."
 
   - tipo: numero
     titulo: "O elevador trava no último andar"
@@ -69,6 +71,7 @@ passos:
       - "Calcula primeiro a aceleração: a = Δv / Δt."
       - "a = (0 − 3,0) / 1,5 = −2,0 m s⁻²: aponta para baixo. Depois usa N − P = m × a."
     sucesso: "Certo: N = 60 × (10 − 2,0) = 480 N. A Marta sente-se mais leve."
+    resolucao: "a = Δv ÷ Δt = (0 − 3,0) ÷ 1,5 = −2,0 m s⁻² (aponta para baixo). N = m (g + a) = 60 × (10 − 2,0) = 480 N."
 ---
 
 A balança não mede o peso: mede a **força normal**. Pela 2.ª lei de Newton, com o sentido positivo para cima:

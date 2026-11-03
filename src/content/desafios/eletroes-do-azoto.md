@@ -30,6 +30,7 @@ passos:
     dicas:
       - "Os eletrões ocupam as orbitais por ordem crescente de energia: 1s, 2s, 2p…"
     sucesso: "Certo! 2 + 2 + 3 = 7 eletrões."
+    resolucao: "As orbitais preenchem-se por ordem crescente de energia: 1s (2 eletrões), 2s (2 eletrões) e os 3 restantes nas 2p. Configuração: 1s² 2s² 2p³."
 
   - tipo: escolha
     titulo: "Os três eletrões 2p"
@@ -50,6 +51,7 @@ passos:
     dicas:
       - "Em orbitais com a mesma energia, o número de eletrões desemparelhados é o maior possível."
     sucesso: "Isso mesmo: um eletrão em cada orbital 2p."
+    resolucao: "As três orbitais 2p têm a mesma energia. Os eletrões ocupam-nas primeiro um a um, para haver o maior número possível de eletrões desemparelhados: [↑] [↑] [↑]."
 
   - tipo: numero
     titulo: "E o oxigénio?"
@@ -70,6 +72,7 @@ passos:
       - "A configuração do oxigénio é 1s² 2s² 2p⁴."
       - "Distribui os 4 eletrões 2p pelas três orbitais: primeiro um em cada, depois emparelha."
     sucesso: "Certo: [↑↓] [↑] [↑], dois eletrões desemparelhados."
+    resolucao: "O oxigénio é 1s² 2s² 2p⁴. Os 4 eletrões 2p ficam [↑↓] [↑] [↑]: há 2 eletrões desemparelhados."
 ---
 
 O azoto tem configuração **1s² 2s² 2p³**. Os eletrões ocupam primeiro as orbitais de menor energia (Princípio da Construção), cada orbital tem no máximo dois eletrões (Princípio de Exclusão de Pauli) e, em orbitais com a mesma energia, o número de eletrões desemparelhados é o maior possível.

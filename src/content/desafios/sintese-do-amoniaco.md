@@ -33,6 +33,7 @@ passos:
     dicas:
       - "Lê a equação em quantidade de matéria: 3 mol de H₂ dão 2 mol de NH₃."
     sucesso: "Certo: 6,0 × 2/3 = 4,0 mol."
+    resolucao: "Pela equação, 3 mol de H₂ dão 2 mol de NH₃. n(NH₃) = 6,0 × 2/3 = 4,0 mol."
 
   - tipo: numero
     titulo: "O rendimento"
@@ -49,6 +50,7 @@ passos:
     dicas:
       - "η = (quantidade obtida ÷ quantidade prevista) × 100"
     sucesso: "Certo: 2,4 ÷ 4,0 × 100 = 60%."
+    resolucao: "η = (quantidade obtida ÷ quantidade prevista) × 100 = (2,4 ÷ 4,0) × 100 = 60%."
 
   - tipo: associar
     titulo: "Perturbar o equilíbrio"
@@ -82,6 +84,7 @@ passos:
       - "Le Châtelier: o sistema reage de forma a contrariar a perturbação."
       - "Conta as moléculas de gás de cada lado da equação: 1 + 3 = 4 contra 2."
     sucesso: "Muito bem!"
+    resolucao: "Pressão: sentido direto (4 mol de gás → 2 mol). Temperatura: sentido inverso (a reação direta é exotérmica). Retirar NH₃: sentido direto (o sistema repõe-no). Catalisador: não desloca o equilíbrio."
 
   - tipo: escolha
     titulo: "O compromisso da fábrica"
@@ -100,6 +103,7 @@ passos:
         mensagem: "Um catalisador não se gasta na reação. A questão é a rapidez: a temperatura baixa a reação seria demasiado lenta."
         conceito_errado: catalisador-equilibrio
     sucesso: "Exatamente: é preferível obter menos NH₃ por ciclo, mas muito mais depressa."
+    resolucao: "Uma temperatura baixa dá mais NH₃ no equilíbrio, mas a reação fica demasiado lenta. Cerca de 450 °C, com catalisador, é um compromisso entre rendimento e rapidez."
 ---
 
 Pela equação, **3 mol de H₂ dão 2 mol de NH₃**: com 6,0 mol de H₂ formam-se, no máximo, 4,0 mol de NH₃. Obtendo-se 2,4 mol, o rendimento é **60%**.

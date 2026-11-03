@@ -85,6 +85,19 @@ export function verificarPasso(passo: Passo, resposta: Resposta): Resultado {
 }
 
 // Estrelas: começa com 3, cada dica custa uma, mínimo 1.
-export function calcularEstrelas(dicasUsadas: number): number {
+// Ver a resolução de um passo deixa o desafio com 0 estrelas (concluído com ajuda).
+export function calcularEstrelas(dicasUsadas: number, resolucoesVistas = 0): number {
+  if (resolucoesVistas > 0) return 0;
   return Math.max(1, 3 - dicasUsadas);
+}
+
+// A resposta certa de um passo, em texto (para quando o aluno vê a resolução).
+export function textoDaResposta(passo: Passo): string {
+  if (passo.tipo === 'escolha') return passo.opcoes.find((o) => o.id === passo.resposta)?.texto ?? '';
+  if (passo.tipo === 'numero') {
+    const { valor, unidade } = passo.resposta;
+    return `${String(valor).replace('.', ',')}${unidade ? ` ${unidade}` : ''}`;
+  }
+  const nomeOpcao = (id: string) => passo.opcoes.find((o) => o.id === id)?.texto ?? id;
+  return passo.itens.map((it) => `${it.rotulo} → ${nomeOpcao(passo.resposta[it.id])}`).join('; ');
 }

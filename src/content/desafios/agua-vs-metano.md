@@ -34,6 +34,7 @@ passos:
       - "Os pares de eletrões (ligantes e não ligantes) afastam-se o mais possível uns dos outros."
       - "A geometria da molécula descreve a posição dos átomos, não a dos pares não ligantes."
     sucesso: "Certo! Ângulo de cerca de 104,5°."
+    resolucao: "À volta do oxigénio há 4 pares de eletrões (2 ligantes e 2 não ligantes), que se afastam o mais possível. A geometria da molécula descreve só a posição dos átomos: a água é angular (cerca de 104,5°)."
 
   - tipo: associar
     titulo: "Polar ou apolar?"
@@ -58,6 +59,7 @@ passos:
     dicas:
       - "Uma molécula com ligações polares pode ser apolar, se for simétrica."
     sucesso: "Muito bem!"
+    resolucao: "H₂O é angular: os efeitos das duas ligações O–H não se anulam, logo é polar. CH₄ (tetraédrica) e CO₂ (linear) são simétricas: os efeitos das ligações anulam-se e são apolares."
 
   - tipo: escolha
     titulo: "Então, porque é que a água ferve tão tarde?"
@@ -78,6 +80,7 @@ passos:
     dicas:
       - "Ferver é vencer as forças *entre* moléculas, não as ligações *dentro* das moléculas."
     sucesso: "Exatamente."
+    resolucao: "Ferver é separar as moléculas umas das outras. Entre moléculas de água há ligações de hidrogénio, muito mais fortes do que as forças de Van der Waals entre moléculas de metano. As ligações covalentes não se partem."
 ---
 
 A água e o metano têm massas molares quase iguais, por isso a diferença tem de estar nas **forças entre as moléculas**.

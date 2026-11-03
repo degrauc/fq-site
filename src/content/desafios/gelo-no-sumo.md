@@ -31,6 +31,7 @@ passos:
       - "A energia para fundir uma massa *m* de gelo é E = *m* × ΔH(fusão)."
       - "50 g = 0,050 kg. No fim, converte J para kJ (divide por 1000)."
     sucesso: "Certo: 0,050 kg × 3,34 × 10⁵ J kg⁻¹ = 1,67 × 10⁴ J."
+    resolucao: "E = m × ΔH(fusão) = 0,050 kg × 3,34 × 10⁵ J kg⁻¹ = 1,67 × 10⁴ J = 16,7 kJ."
 
   - tipo: numero
     titulo: "O sumo arrefece"
@@ -51,6 +52,7 @@ passos:
       - "E = *m* × *c* × ΔT"
       - "0,250 kg × 4,18 × 10³ J kg⁻¹ °C⁻¹ × 25 °C"
     sucesso: "Certo: 0,250 × 4,18 × 10³ × 25 ≈ 2,61 × 10⁴ J."
+    resolucao: "E = m × c × ΔT = 0,250 kg × 4,18 × 10³ J kg⁻¹ °C⁻¹ × 25 °C ≈ 2,61 × 10⁴ J = 26,1 kJ."
 
   - tipo: escolha
     titulo: "Derrete todo?"
@@ -69,6 +71,7 @@ passos:
         mensagem: "Não precisas da temperatura final. Basta comparar a energia que o sumo pode ceder até 0 °C com a energia para fundir o gelo."
         conceito_errado: comparar-energias-balanco
     sucesso: "Isso mesmo. E ainda sobra energia, por isso a temperatura final fica acima de 0 °C."
+    resolucao: "Até chegar a 0 °C, o sumo pode ceder 26,1 kJ, e só são precisos 16,7 kJ para fundir todo o gelo. Por isso o gelo derrete todo e ainda sobra energia."
 
   - tipo: numero
     titulo: "A temperatura final"
@@ -86,6 +89,7 @@ passos:
       - "Energia cedida pelo sumo = energia para fundir o gelo + energia para aquecer a água de fusão de 0 °C até *T*."
       - "0,250 × 4180 × (25 − *T*) = 0,050 × 3,34 × 10⁵ + 0,050 × 4180 × *T*"
     sucesso: "Certo! Cerca de 7,5 °C."
+    resolucao: "Energia cedida pelo sumo = energia para fundir o gelo + energia para aquecer a água de fusão: 0,250 × 4180 × (25 − T) = 0,050 × 3,34 × 10⁵ + 0,050 × 4180 × T. Fica 26 125 − 1045 T = 16 700 + 209 T, logo T = 9425 ÷ 1254 ≈ 7,5 °C."
 ---
 
 O sumo cede energia ao arrefecer, e essa energia vai para duas coisas:

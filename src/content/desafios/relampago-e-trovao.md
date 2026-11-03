@@ -33,6 +33,7 @@ passos:
         mensagem: "O som precisa de um meio material para se propagar: é uma onda mecânica. No vazio não há som."
         conceito_errado: som-onda-mecanica
     sucesso: "Certo! É uma onda de pressão."
+    resolucao: "O som é uma onda de pressão: precisa de um meio material para se propagar (onda mecânica) e as partículas oscilam na direção de propagação (onda longitudinal)."
 
   - tipo: numero
     titulo: "A que distância caiu o raio?"
@@ -50,6 +51,7 @@ passos:
       - "Como a luz chega quase instantaneamente, os 6,0 s são o tempo que o som demora a chegar."
       - "d = v × t"
     sucesso: "Certo: 340 × 6,0 = 2040 m ≈ 2,0 km."
+    resolucao: "A luz chega quase instantaneamente, por isso o som demora 6,0 s a chegar. d = v × t = 340 × 6,0 = 2040 m ≈ 2,04 km."
 
   - tipo: numero
     titulo: "O comprimento de onda do ribombar"
@@ -66,6 +68,7 @@ passos:
     dicas:
       - "v = λ × f"
     sucesso: "Certo: λ = 340 ÷ 50 = 6,8 m."
+    resolucao: "v = λ × f, logo λ = v ÷ f = 340 ÷ 50 = 6,8 m."
 
   - tipo: escolha
     titulo: "O som entra num lago"
@@ -90,6 +93,7 @@ passos:
     dicas:
       - "Quando uma onda muda de meio, a frequência fica igual. O que muda?"
     sucesso: "Exatamente: λ = 1500 ÷ 50 = 30 m."
+    resolucao: "A frequência é imposta pela fonte e não muda: continua 50 Hz. Na água, v = 1500 m s⁻¹, logo λ = 1500 ÷ 50 = 30 m. O comprimento de onda aumenta."
 ---
 
 O som é uma **onda mecânica longitudinal**: precisa de um meio e as partículas oscilam na direção de propagação.

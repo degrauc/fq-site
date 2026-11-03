@@ -3,7 +3,7 @@
 // Regras (simples de explicar a alunos, pais e professores):
 // - cada passo resolvido vale 100% se for à primeira e sem dicas;
 //   cada resposta errada tira 25% e cada dica tira 15% (mínimo 20%);
-// - um passo começado e não resolvido vale 0%;
+// - um passo começado e não resolvido, ou em que se viu a resolução, vale 0%;
 // - os passos mais recentes contam mais (cada passo anterior pesa 85% do seguinte).
 import type { Tentativa } from './progresso';
 
@@ -29,7 +29,10 @@ function resolucoes(tentativas: Tentativa[]): Resolucao[] {
   for (const t of tentativas) {
     const chave = `${t.desafio}|${t.passo}`;
     const atual = abertas.get(chave) ?? { competencia: t.competencia, erros: 0 };
-    if (t.correto) {
+    if (t.resolucao_vista) {
+      feitas.push({ competencia: t.competencia, pontos: 0 });
+      abertas.delete(chave);
+    } else if (t.correto) {
       feitas.push({ competencia: t.competencia, pontos: Math.max(0.2, 1 - 0.25 * atual.erros - 0.15 * t.dicas) });
       abertas.delete(chave);
     } else {

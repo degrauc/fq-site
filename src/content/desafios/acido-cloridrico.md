@@ -41,6 +41,7 @@ passos:
     dicas:
       - "Segue o protão (H⁺): quem o perde e quem o ganha?"
     sucesso: "Muito bem! Os pares conjugados são HCl/Cl⁻ e H₃O⁺/H₂O."
+    resolucao: "O HCl cede um protão (é o ácido) e a H₂O aceita-o (é a base). O H₃O⁺ é o ácido conjugado da água e o Cl⁻ é a base conjugada do HCl."
 
   - tipo: numero
     titulo: "O pH da solução"
@@ -58,6 +59,7 @@ passos:
       - "Como o ácido é forte, [H₃O⁺] = 0,010 mol dm⁻³."
       - "pH = −log[H₃O⁺]"
     sucesso: "Certo: pH = −log(0,010) = 2,0."
+    resolucao: "O HCl é um ácido forte, por isso [H₃O⁺] = 0,010 mol dm⁻³. pH = −log(0,010) = 2,0."
 
   - tipo: numero
     titulo: "Diluir 10 vezes"
@@ -74,6 +76,7 @@ passos:
     dicas:
       - "O volume aumentou 10 vezes, por isso a concentração ficou 10 vezes menor."
     sucesso: "Certo: [H₃O⁺] = 0,0010 mol dm⁻³, pH = 3,0."
+    resolucao: "O volume aumenta 10 vezes, por isso [H₃O⁺] = 0,010 ÷ 10 = 0,0010 mol dm⁻³ e pH = −log(0,0010) = 3,0."
 
   - tipo: escolha
     titulo: "E os iões OH⁻?"
@@ -98,6 +101,7 @@ passos:
     dicas:
       - "[OH⁻] = Kw ÷ [H₃O⁺]"
     sucesso: "Certo: 1,0 × 10⁻¹⁴ ÷ 1,0 × 10⁻² = 1,0 × 10⁻¹² mol dm⁻³."
+    resolucao: "[OH⁻] = Kw ÷ [H₃O⁺] = 1,0 × 10⁻¹⁴ ÷ 1,0 × 10⁻² = 1,0 × 10⁻¹² mol dm⁻³."
 ---
 
 Na reação HCl + H₂O → H₃O⁺ + Cl⁻, o **HCl cede um protão** (ácido) e a **água recebe-o** (base). Os pares conjugados são **HCl/Cl⁻** e **H₃O⁺/H₂O**.

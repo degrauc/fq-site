@@ -12,6 +12,7 @@ export interface Tentativa {
   correto: boolean;
   dicas: number; // dicas já vistas neste passo quando respondeu
   conceitos_errados: string[];
+  resolucao_vista?: boolean; // o aluno desistiu e viu a resolução deste passo
   quando: string; // data e hora (ISO)
 }
 

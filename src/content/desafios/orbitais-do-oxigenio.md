@@ -40,6 +40,7 @@ passos:
         mensagem: "As orbitais s são esféricas; as p têm dois lóbulos ao longo de um eixo."
         conceito_errado: forma-orbitais
     sucesso: "Muito bem! Agora, as energias de remoção."
+    resolucao: "As orbitais s são esféricas: a mais pequena é a 1s (Fig. B) e a maior é a 2s (Fig. D). As orbitais p têm dois lóbulos ao longo de um eixo: Fig. A → 2p (eixo y), Fig. C → 2p (eixo z), Fig. E → 2p (eixo x)."
 
   - tipo: associar
     titulo: "Energia de remoção eletrónica"
@@ -83,6 +84,7 @@ passos:
       - "Quanto mais perto do núcleo, maior a energia de remoção."
       - "O oxigénio tem 4 eletrões 2p e há três orbitais 2p. Fica alguma vazia?"
     sucesso: "Muito bem! Cinco orbitais ocupadas, mas apenas três valores de energia."
+    resolucao: "Os eletrões 1s, os mais próximos do núcleo, são os mais difíceis de remover: 52,6 MJ mol⁻¹. Seguem-se os 2s: 3,12 MJ mol⁻¹. As três orbitais 2p são degeneradas (têm a mesma energia), por isso partilham o valor mais baixo: 1,31 MJ mol⁻¹. Nenhuma fica vazia: os 4 eletrões 2p distribuem-se pelas três."
 
 revelacao:
   titulo: "O espetro fotoeletrónico do oxigénio"

@@ -57,6 +57,7 @@ const passoComum = {
   dicas: z.array(z.string()).default([]),
   erros: z.array(erro).default([]),
   sucesso: z.string().optional(), // mensagem quando acerta
+  resolucao: z.string().optional(), // explicação mostrada no botão "Ver resolução"
 };
 
 const passo = z.discriminatedUnion('tipo', [
