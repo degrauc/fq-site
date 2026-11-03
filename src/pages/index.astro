@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Rodape from '../components/Rodape.astro';
 import Hero from '../components/Hero.astro';
+import ExemploPerfil from '../components/ExemploPerfil.astro';
 import CartaoDesafio from '../components/desafio/CartaoDesafio.astro';
 import { getDesafios } from '../lib/desafios';
 
@@ -56,6 +57,19 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
           </li>
         ))}
       </ol>
+    </section>
+
+    <section class="mx-auto grid max-w-6xl grid-cols-[1fr_1.1fr] items-center gap-14 px-8 pb-20 max-lg:grid-cols-1 max-lg:gap-8 max-md:px-5 max-md:pb-12">
+      <div>
+        <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Feito à tua medida</h2>
+        <p class="mt-4 max-w-md text-lg text-tinta-suave">
+          O site percebe em que és forte e onde precisas de treino, e recomenda o próximo desafio, sempre com o motivo.
+        </p>
+        <a href="/perfil" class="mt-6 inline-flex rounded-full border border-linha-forte bg-cartao px-5 py-2.5 font-semibold transition hover:border-tinta">
+          Ver o meu perfil →
+        </a>
+      </div>
+      <ExemploPerfil />
     </section>
 
     <section id="desafio" class="mx-auto max-w-6xl scroll-mt-6 px-8 py-20 max-md:px-5">

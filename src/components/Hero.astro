@@ -1,31 +1,26 @@
 ---
-// Topo da página: frase-chave + pré-visualização do perfil (dados de exemplo).
-// Desenhado primeiro para computador (duas colunas);
-// as classes "max-md:" ajustam para ecrãs pequenos.
+// Topo da página: frase-chave + as disciplinas por onde escolher.
+// Física e Química A está disponível; Matemática A aparece como "Em breve"
+// (o clique fica pronto a ser contado pelo Umami: data-umami-event).
+// Desenhado primeiro para computador; as classes "max-*:" ajustam para ecrãs pequenos.
+import { getDesafios } from '../lib/desafios';
 
-// Dados de exemplo, só para mostrar como fica o perfil.
-// A cor de cada barra vem da disciplina (ver .cor-* em global.css).
-const competencias = [
-  { nome: 'Energia e calor', disciplina: 'fisica', mestria: 82, treinar: false },
-  { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: false },
-  { nome: 'pH e ácido-base', disciplina: 'quimica', mestria: 38, treinar: true },
-];
-const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
+const n = (await getDesafios()).length;
 ---
 
-<section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-14 px-8 pt-14 pb-20 max-md:grid-cols-1 max-md:gap-10 max-md:px-5 max-md:pt-8 max-md:pb-12">
+<section class="mx-auto grid max-w-6xl grid-cols-[1fr_1.1fr] items-center gap-14 px-8 pt-12 pb-20 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:pt-6 max-md:pb-12">
   <div>
     <p class="inline-flex rounded-full border border-linha bg-cartao px-3 py-1 text-[13px] font-semibold text-primaria">
-      Física e Química A · 10.º e 11.º ano
+      Ensino secundário · Ciências e Tecnologias
     </p>
 
     <h1 class="mt-5 font-titulo text-[84px] leading-[0.92] font-extrabold max-md:text-[52px]">
-      Física e Química <span class="text-primaria">para TI.</span>
+      Ciências e Tecnologias, <span class="text-primaria">um degrau de cada vez.</span>
     </h1>
 
     <p class="mt-5 max-w-lg text-lg text-tinta-suave">
-      Desafios curtos do mundo real, resolvidos passo a passo. O site percebe
-      onde és forte e onde precisas de treino, e escolhe o próximo desafio por ti.
+      Desafios curtos do mundo real, resolvidos passo a passo, com resposta a cada passo.
+      Começa por Física e Química A. A Matemática A vem a caminho.
     </p>
 
     <div class="mt-8 flex flex-wrap gap-3">
@@ -33,7 +28,7 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
         href="#desafio"
         class="rounded-full bg-primaria px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgb(11_119_173/0.25)] transition hover:-translate-y-0.5"
       >
-        Começar um desafio
+        Experimentar um desafio
       </a>
       <a
         href="#como-funciona"
@@ -55,74 +50,73 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
     </ul>
   </div>
 
-  <!-- Pré-visualização do perfil (exemplo) -->
-  <div class="grid grid-cols-[1.35fr_1fr] gap-3 max-sm:grid-cols-1" aria-label="Exemplo de perfil de um aluno">
-    <!-- Desafio recomendado -->
-    <div class="cor-fisica relative col-span-full grid gap-2 overflow-hidden rounded-3xl bg-(--cor) p-5 text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]">
-      <span class="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full border-[22px] border-white/10"></span>
-      <div class="relative flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold tracking-wider uppercase opacity-85">Recomendado para ti · Física</span>
-        <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-tinta">
-          <svg class="size-3.5 text-estrela" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
-          +3
-        </span>
-      </div>
-      <h2 class="font-titulo text-[30px] leading-[1.05] font-extrabold">O gelo no sumo de laranja</h2>
-      <p class="font-formula text-[13px] opacity-90">Q = m × L = 0,050 kg × 334 kJ/kg</p>
-      <div class="flex items-center gap-3 text-xs">
-        <span>Passo 2 de 3</span>
-        <span class="flex flex-1 gap-1">
-          <i class="h-1.5 flex-1 rounded-full bg-white"></i>
-          <i class="h-1.5 flex-1 rounded-full bg-white"></i>
-          <i class="h-1.5 flex-1 rounded-full bg-white/30"></i>
-        </span>
-      </div>
-    </div>
-
-    <!-- Pontos fortes e fracos -->
-    <div class="rounded-3xl border border-linha bg-cartao p-4">
-      <p class="flex justify-between gap-2 text-[13px] font-semibold text-tinta-suave">
-        <span>O teu perfil</span><span class="font-medium">exemplo</span>
-      </p>
-      {competencias.map((c) => (
-        <div class={`cor-${c.disciplina} mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm`}>
-          <span>{c.nome}</span>
-          <span class:list={['font-formula text-xs tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
-            {c.mestria}%{c.treinar && ' · a treinar'}
+  <!-- As disciplinas -->
+  <div>
+    <p class="mb-3 text-sm font-semibold text-tinta-suave">Escolhe a disciplina</p>
+    <div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+      <!-- Física e Química A: disponível -->
+      <a
+        href="/desafios"
+        class="group relative flex min-h-[340px] flex-col overflow-hidden rounded-3xl border border-linha bg-cartao p-6 shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-linha-forte hover:shadow-[0_14px_32px_rgb(21_32_58/0.12)] max-sm:min-h-0"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <span class="flex" aria-hidden="true">
+            <span class="grid size-12 place-items-center rounded-2xl bg-fisica text-white ring-4 ring-cartao">
+              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /><circle cx="19.6" cy="9.3" r="1.1" fill="currentColor" stroke="none" /></svg>
+            </span>
+            <span class="-ml-2 grid size-12 place-items-center rounded-2xl bg-quimica text-white ring-4 ring-cartao">
+              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.3 18a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-9.3V3.5" /><path d="M7.6 14.5h8.8" /></svg>
+            </span>
           </span>
-          <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
-            <i
-              class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-linear-to-r from-(--cor-clara) to-(--cor)']}
-              style={`width: ${c.mestria}%`}
-            ></i>
+          <span class="flex items-center gap-1.5 rounded-full bg-certo-suave px-2.5 py-1 text-xs font-bold text-certo">
+            <span class="size-1.5 rounded-full bg-certo"></span> Disponível
           </span>
         </div>
-      ))}
-    </div>
+        <h2 class="mt-auto pt-10 font-titulo text-5xl leading-[0.95] font-extrabold">Física e Química A</h2>
+        <p class="mt-2 text-tinta-suave">10.º e 11.º ano · {n === 1 ? '1 desafio' : `${n} desafios`}</p>
+        <span class="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-tinta px-5 py-2.5 text-sm font-bold text-white transition-all group-hover:gap-3">
+          Ver desafios <span aria-hidden="true">→</span>
+        </span>
+      </a>
 
-    <!-- Sequência semanal -->
-    <div class="grid content-between gap-3 rounded-3xl border border-linha bg-cartao p-4">
-      <p class="text-[13px] font-semibold text-tinta-suave">Sequência</p>
-      <p class="font-titulo text-5xl leading-none font-extrabold">
-        3<span class="ml-1 font-texto text-sm font-medium text-tinta-suave">semanas</span>
-      </p>
-      <div>
-        <div class="flex gap-1">
-          {semanas.map((s) => (
-            <i
-              class:list={[
-                'h-[22px] flex-1 rounded-md',
-                s === 'vazia' && 'bg-trilho',
-                s === 'feita' && 'bg-estrela/50',
-                s === 'atual' && 'bg-estrela',
-              ]}
-            ></i>
-          ))}
-        </div>
-        <p class="mt-1.5 flex justify-between text-[11px] text-tinta-suave">
-          <span>out.</span><span>esta semana</span>
-        </p>
-      </div>
+      <!-- Matemática A: em breve (o clique só mostra uma mensagem; fica contado quando o Umami estiver instalado) -->
+      <button
+        type="button"
+        data-interesse
+        data-umami-event="interesse-matematica-a"
+        class="cor-matematica group relative flex min-h-[340px] flex-col overflow-hidden rounded-3xl bg-(--cor-suave) p-6 text-left transition hover:-translate-y-1 hover:shadow-[0_14px_32px_rgb(109_69_207/0.18)] max-sm:min-h-0"
+      >
+        <span class="relative flex items-start justify-between gap-3">
+          <span class="grid size-12 place-items-center rounded-2xl bg-(--cor) text-white" aria-hidden="true">
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 22V3" /><path d="M8 6c2 10 4 11 6 0" /><path d="M15 15l5-6" /></svg>
+          </span>
+          <span class="flex items-center gap-1.5 rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-white">
+            <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" /></svg>
+            Em breve
+          </span>
+        </span>
+        <!-- Desenho: eixos, uma parábola e uma curva ainda "por desenhar" (tracejada) -->
+        <svg class="mt-4 ml-auto h-20 w-36 shrink-0 text-(--cor-clara) transition duration-500 group-hover:-translate-y-1 max-sm:hidden" viewBox="0 0 140 80" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 70h132M30 78V4" stroke-width="2" />
+          <path d="M10 10c8 62 32 62 40 0" stroke-width="4" />
+          <path d="M62 58c14-24 30-34 46-36 10-1 20 2 26 6" stroke-width="4" stroke-dasharray="1 10" />
+        </svg>
+        <span class="relative mt-auto block pt-6 font-titulo text-5xl leading-[0.95] font-extrabold">Matemática A</span>
+        <span class="relative mt-2 block text-tinta-suave">Os primeiros desafios estão a caminho.</span>
+        <span class="relative mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-(--cor) bg-cartao px-5 py-2.5 text-sm font-bold text-(--cor) group-data-clicado:hidden">
+          Quero Matemática A
+        </span>
+        <span class="relative mt-5 hidden w-fit items-center gap-2 rounded-full bg-(--cor) px-5 py-2.5 text-sm font-bold text-white group-data-clicado:inline-flex" aria-live="polite">
+          Boa escolha! Está a caminho.
+        </span>
+      </button>
     </div>
   </div>
 </section>
+
+<script>
+  // Matemática A ainda não tem desafios: o clique só mostra uma mensagem.
+  document.querySelectorAll<HTMLElement>('[data-interesse]').forEach((b) =>
+    b.addEventListener('click', () => b.setAttribute('data-clicado', '')),
+  );
+</script>
