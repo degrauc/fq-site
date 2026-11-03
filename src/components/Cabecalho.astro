@@ -1,13 +1,17 @@
 ---
 // Menu do topo, igual em todas as páginas.
 // "ativo" marca a página atual no menu.
+// As disciplinas estão no menu: Física e Química A leva a /desafios;
+// Matemática A ainda não tem página ("Em breve"), o clique só mostra uma mensagem
+// e fica pronto a ser contado pelo Umami (data-umami-event).
+// No telemóvel, as disciplinas passam para uma segunda linha.
 interface Props {
   ativo?: 'inicio' | 'desafios' | 'perfil';
 }
 const { ativo = 'inicio' } = Astro.props;
 ---
 
-<header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
+<header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-8 py-6 max-md:px-5 max-md:pb-4">
   <!-- Logótipo: escada de três degraus + "Degrau" + etiqueta "CT" -->
   <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight" aria-label="Degrau CT, página inicial">
     <img src="/favicon.svg" alt="" class="size-[30px]" />
@@ -16,21 +20,45 @@ const { ativo = 'inicio' } = Astro.props;
       <span class="rounded-md bg-tinta px-1.5 py-0.5 text-[11px] leading-none font-bold tracking-wide text-white">CT</span>
     </span>
   </a>
-  <nav class="flex items-center gap-7 text-sm font-medium text-tinta-suave max-md:gap-4">
+
+  <nav class="ml-auto flex items-center gap-2 text-sm font-medium whitespace-nowrap text-tinta-suave max-md:order-last max-md:-ml-2.5 max-md:w-full max-md:gap-0.5 max-md:text-[13px]" aria-label="Disciplinas">
     <a
       href="/desafios"
       aria-current={ativo === 'desafios' ? 'page' : undefined}
-      class="hover:text-tinta aria-[current=page]:font-semibold aria-[current=page]:text-tinta"
+      class="flex items-center gap-2 rounded-full px-3 py-2 transition hover:bg-trilho hover:text-tinta aria-[current=page]:bg-trilho aria-[current=page]:font-semibold aria-[current=page]:text-tinta"
     >
-      Desafios
+      <span class="flex" aria-hidden="true">
+        <span class="size-2.5 rounded-full bg-fisica"></span>
+        <span class="-ml-1 size-2.5 rounded-full bg-quimica"></span>
+      </span>
+      Física e Química A
     </a>
-    <a href="/#como-funciona" class="hover:text-tinta max-md:hidden">Como funciona</a>
-    <a
-      href="/perfil"
-      aria-current={ativo === 'perfil' ? 'page' : undefined}
-      class="rounded-full bg-tinta px-4 py-2 font-semibold whitespace-nowrap text-white transition hover:-translate-y-0.5 aria-[current=page]:ring-2 aria-[current=page]:ring-tinta/25 aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-fundo"
+    <button
+      type="button"
+      data-interesse
+      data-umami-event="interesse-matematica-a"
+      class="cor-matematica group flex items-center gap-2 rounded-full px-3 py-2 transition hover:bg-(--cor-suave) hover:text-(--cor)"
     >
-      O meu perfil
-    </a>
+      <span class="size-2.5 rounded-full bg-(--cor)" aria-hidden="true"></span>
+      Matemática A
+      <span class="rounded-full bg-(--cor-suave) px-1.5 py-0.5 text-[11px] font-bold text-(--cor) group-data-clicado:hidden">Em breve</span>
+      <span class="hidden rounded-full bg-(--cor) px-1.5 py-0.5 text-[11px] font-bold text-white group-data-clicado:inline" aria-live="polite">A caminho!</span>
+    </button>
+    <a href="/#como-funciona" class="ml-3 px-1 hover:text-tinta max-lg:hidden">Como funciona</a>
   </nav>
+
+  <a
+    href="/perfil"
+    aria-current={ativo === 'perfil' ? 'page' : undefined}
+    class="rounded-full bg-tinta px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition hover:-translate-y-0.5 aria-[current=page]:ring-2 aria-[current=page]:ring-tinta/25 aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-fundo"
+  >
+    O meu perfil
+  </a>
 </header>
+
+<script>
+  // Matemática A ainda não tem desafios: o clique só mostra uma mensagem.
+  document.querySelectorAll<HTMLElement>('[data-interesse]').forEach((b) =>
+    b.addEventListener('click', () => b.setAttribute('data-clicado', '')),
+  );
+</script>
