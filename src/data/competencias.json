@@ -1,0 +1,269 @@
+{
+  "fonte": {
+    "documentos": [
+      "Aprendizagens Essenciais, Física e Química A, 10.º ano (DGE, março 2026): https://www.dge.mec.pt/sites/default/files/es_10_fisico-quimica_a.pdf",
+      "Aprendizagens Essenciais, Física e Química A, 11.º ano (DGE, março 2026): https://www.dge.mec.pt/sites/default/files/es_11_fisico-quimica_a.pdf"
+    ],
+    "notas": "Uma competência = uma aprendizagem que um desafio consegue testar. Aprendizagens só de pesquisa/comunicação foram omitidas. Os ids nunca devem mudar depois de publicados (o progresso dos alunos fica guardado por id).",
+    "tipos": {
+      "conceito": "compreender, interpretar, explicar",
+      "calculo": "resolver problemas com cálculos",
+      "laboratorial": "atividades laboratoriais (saem em exame)"
+    }
+  },
+  "temas": [
+    {
+      "ano": 10,
+      "componente": "quimica",
+      "tema": "Elementos químicos e sua organização",
+      "subtemas": [
+        {
+          "subtema": "Massa e tamanho dos átomos",
+          "competencias": [
+            { "id": "q10-atomos-constituicao", "tipo": "conceito", "nome": "Constituição do átomo e isótopos", "ae": "Descrever a constituição dos átomos, utilizando os conceitos de número de massa, número atómico e isótopos." },
+            { "id": "q10-atomos-escala", "tipo": "conceito", "nome": "A escala atómica", "ae": "Interpretar a escala atómica, comparando-a com outras estruturas da natureza (microscopia de alta resolução, nanotecnologia)." },
+            { "id": "q10-atomos-massa-atomica", "tipo": "calculo", "nome": "Massa atómica relativa", "ae": "Definir a unidade de massa atómica e interpretar o significado de massa atómica relativa." },
+            { "id": "q10-atomos-quantidade-materia", "tipo": "calculo", "nome": "Quantidade de matéria e constante de Avogadro", "ae": "Relacionar o número de entidades com a quantidade de matéria, identificando a constante de Avogadro como constante de proporcionalidade." },
+            { "id": "q10-atomos-massa-molar", "tipo": "calculo", "nome": "Massa, quantidade de matéria e massa molar", "ae": "Relacionar a massa de uma amostra e a quantidade de matéria com a massa molar." },
+            { "id": "q10-atomos-medicao", "tipo": "laboratorial", "nome": "Medições, incerteza e algarismos significativos", "ae": "Resolver, experimentalmente, problemas de medição de massas e de volumes, selecionando os instrumentos adequados e apresentando os resultados com a incerteza de leitura e o número adequado de algarismos significativos." }
+          ]
+        },
+        {
+          "subtema": "Energia dos eletrões nos átomos",
+          "competencias": [
+            { "id": "q10-eletroes-fotoes", "tipo": "calculo", "nome": "Energia dos fotões e espectro eletromagnético", "ae": "Relacionar as energias dos fotões das zonas mais comuns do espectro eletromagnético com a frequência da luz." },
+            { "id": "q10-eletroes-espectro-hidrogenio", "tipo": "conceito", "nome": "Espectro do átomo de hidrogénio", "ae": "Interpretar os espectros de emissão do átomo de hidrogénio a partir da quantização da energia e das transições entre níveis eletrónicos, generalizando para qualquer átomo." },
+            { "id": "q10-eletroes-espectros-elementos", "tipo": "conceito", "nome": "Espectros de absorção e emissão e suas aplicações", "ae": "Comparar espectros de absorção e de emissão de vários elementos, concluindo que são característicos de cada elemento, e explicar aplicações da espectroscopia atómica." },
+            { "id": "q10-eletroes-teste-chama", "tipo": "laboratorial", "nome": "Testes de chama", "ae": "Identificar, experimentalmente, elementos químicos em amostras de vários sais, usando testes de chama." },
+            { "id": "q10-eletroes-polieletronicos", "tipo": "conceito", "nome": "Átomos polieletrónicos: atração e repulsão", "ae": "Explicar a atração e a repulsão entre os eletrões e o núcleo nos átomos polieletrónicos e a sua relação com o aumento ou diminuição da energia dos eletrões." },
+            { "id": "q10-eletroes-energia-remocao", "tipo": "conceito", "nome": "Energia de remoção, níveis e subníveis", "ae": "Interpretar o modelo da nuvem eletrónica e valores de energia de remoção eletrónica com base nos níveis e subníveis de energia." },
+            { "id": "q10-eletroes-orbitais", "tipo": "conceito", "nome": "Orbitais s, p e d", "ae": "Explicar que as orbitais s, p e d são distribuições probabilísticas, reconhecendo que as orbitais de um mesmo subnível são degeneradas." },
+            { "id": "q10-eletroes-configuracao", "tipo": "conceito", "nome": "Configuração eletrónica", "ae": "Estabelecer a configuração eletrónica de átomos até Z = 23 (notação spd), atendendo ao Princípio da Construção, ao Princípio de Exclusão de Pauli e à maximização de eletrões desemparelhados em orbitais degeneradas." }
+          ]
+        },
+        {
+          "subtema": "Tabela Periódica dos Elementos Químicos",
+          "competencias": [
+            { "id": "q10-tp-organizacao", "tipo": "conceito", "nome": "Organização da Tabela Periódica", "ae": "Interpretar a organização da Tabela Periódica com base nas configurações eletrónicas dos elementos." },
+            { "id": "q10-tp-propriedades-periodicas", "tipo": "conceito", "nome": "Energia de ionização e raio atómico", "ae": "Interpretar a energia de ionização e o raio atómico dos elementos representativos como propriedades periódicas, relacionando-as com as configurações eletrónicas." },
+            { "id": "q10-tp-formacao-ioes", "tipo": "conceito", "nome": "Periodicidade e formação de iões", "ae": "Interpretar a periodicidade das propriedades dos elementos, explicando a tendência de formação de iões e a baixa reatividade dos gases nobres." },
+            { "id": "q10-tp-picnometria", "tipo": "laboratorial", "nome": "Densidade relativa por picnometria", "ae": "Determinar, experimentalmente, a densidade relativa de metais por picnometria, avaliando os procedimentos e interpretando os resultados." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 10,
+      "componente": "quimica",
+      "tema": "Propriedades e transformações da matéria",
+      "subtemas": [
+        {
+          "subtema": "Ligação química",
+          "competencias": [
+            { "id": "q10-ligacao-estabilidade", "tipo": "conceito", "nome": "Formação de ligações e estabilidade", "ae": "Interpretar a formação de ligações químicas em termos de forças de atração e repulsão, e os gráficos de energia em função da distância internuclear de moléculas diatómicas." },
+            { "id": "q10-ligacao-tipos", "tipo": "conceito", "nome": "Ligação covalente, iónica e metálica", "ae": "Distinguir, recorrendo a exemplos, os vários tipos de ligação química: covalente, iónica e metálica." },
+            { "id": "q10-ligacao-lewis", "tipo": "conceito", "nome": "Estruturas de Lewis", "ae": "Explicar a ligação covalente com base no modelo de Lewis e representar fórmulas de estrutura de Lewis, interpretando ligações simples, duplas e triplas." },
+            { "id": "q10-ligacao-geometria-polaridade", "tipo": "conceito", "nome": "Geometria e polaridade das moléculas", "ae": "Prever a geometria de moléculas com base na repulsão dos pares de eletrões de valência e a polaridade de moléculas simples." },
+            { "id": "q10-ligacao-parametros", "tipo": "conceito", "nome": "Energia e comprimento de ligação", "ae": "Interpretar e relacionar os parâmetros de ligação, energia e comprimento, para ligações entre átomos dos mesmos elementos." },
+            { "id": "q10-ligacao-hidrocarbonetos", "tipo": "conceito", "nome": "Compostos de carbono e hidrocarbonetos", "ae": "Reconhecer a importância dos compostos de carbono e identificar hidrocarbonetos, distinguindo saturados de insaturados." },
+            { "id": "q10-ligacao-grupos-funcionais", "tipo": "conceito", "nome": "Grupos funcionais", "ae": "Identificar grupos funcionais (álcoois, aldeídos, cetonas, ácidos carboxílicos e aminas) em moléculas orgânicas a partir das suas fórmulas de estrutura." },
+            { "id": "q10-ligacao-intermoleculares", "tipo": "conceito", "nome": "Forças intermoleculares", "ae": "Interpretar as forças de Van der Waals e as ligações de hidrogénio, discutindo as suas implicações nas propriedades da matéria." }
+          ]
+        },
+        {
+          "subtema": "Gases, soluções e dispersões",
+          "competencias": [
+            { "id": "q10-gases-volume-molar", "tipo": "conceito", "nome": "Volume molar e Lei de Avogadro", "ae": "Compreender o conceito de volume molar a partir da Lei de Avogadro, concluindo que, para gases ideais, só depende da pressão e da temperatura." },
+            { "id": "q10-gases-calculos", "tipo": "calculo", "nome": "Massa molar, fração molar, volume molar e massa volúmica", "ae": "Aplicar os conceitos de massa molar, fração molar, volume molar e massa volúmica para resolver problemas." },
+            { "id": "q10-gases-troposfera", "tipo": "conceito", "nome": "Composição da troposfera e poluentes", "ae": "Conhecer a composição da troposfera, os gases poluentes e as suas fontes, incluindo os gases com efeito de estufa." },
+            { "id": "q10-solucoes-composicao", "tipo": "calculo", "nome": "Composição quantitativa de soluções", "ae": "Resolver problemas envolvendo cálculos sobre a composição quantitativa de soluções." },
+            { "id": "q10-solucoes-preparacao", "tipo": "laboratorial", "nome": "Preparação de soluções e diluições", "ae": "Preparar soluções aquosas a partir de solutos sólidos e por diluição, avaliando procedimentos." }
+          ]
+        },
+        {
+          "subtema": "Transformações químicas",
+          "competencias": [
+            { "id": "q10-reacoes-ligacoes", "tipo": "conceito", "nome": "Reações: quebra e formação de ligações", "ae": "Interpretar as reações químicas em termos de quebra e formação de ligações." },
+            { "id": "q10-reacoes-entalpia", "tipo": "conceito", "nome": "Reações exotérmicas, endotérmicas e entalpia", "ae": "Explicar processos exotérmicos e endotérmicos, designar a variação de energia como entalpia e interpretar o seu sinal (a pressão constante, ΔH = calor trocado)." },
+            { "id": "q10-reacoes-energias-ligacao", "tipo": "calculo", "nome": "Variação de entalpia e energias de ligação", "ae": "Relacionar a variação de entalpia com as energias de ligação de reagentes e de produtos da reação." },
+            { "id": "q10-reacoes-fotoquimicas", "tipo": "conceito", "nome": "Reações fotoquímicas", "ae": "Identificar a luz como fonte de energia das reações fotoquímicas, incluindo o efeito da luz sobre o cloreto de prata." },
+            { "id": "q10-reacoes-ozono", "tipo": "conceito", "nome": "Ozono e radicais livres", "ae": "Interpretar os papéis do ozono na troposfera e na estratosfera, e a sua formação e decomposição (radicais livres)." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 10,
+      "componente": "fisica",
+      "tema": "Energia e sua conservação",
+      "subtemas": [
+        {
+          "subtema": "Energia e movimentos",
+          "competencias": [
+            { "id": "f10-mov-centro-massa", "tipo": "conceito", "nome": "Sistemas redutíveis ao centro de massa", "ae": "Compreender transformações de energia num sistema mecânico redutível ao seu centro de massa, em resultado da interação com outros sistemas." },
+            { "id": "f10-mov-trabalho", "tipo": "calculo", "nome": "Trabalho de uma força constante", "ae": "Calcular o trabalho realizado por uma força constante em movimentos retilíneos, como medida da energia transferida por ação de forças." },
+            { "id": "f10-mov-teorema-ec", "tipo": "calculo", "nome": "Teorema da Energia Cinética", "ae": "Aplicar o Teorema da Energia Cinética e relacionar a variação de energia cinética com a distância percorrida sob resultante constante." },
+            { "id": "f10-mov-forcas-conservativas", "tipo": "conceito", "nome": "Forças conservativas e energia potencial gravítica", "ae": "Interpretar os conceitos de força conservativa (força gravítica, energia potencial gravítica) e de força não conservativa." },
+            { "id": "f10-mov-energia-mecanica", "tipo": "conceito", "nome": "Conservação da energia mecânica", "ae": "Analisar situações do quotidiano sob o ponto de vista da conservação ou variação da energia mecânica, incluindo a queda e ressalto de uma bola." },
+            { "id": "f10-mov-trabalhos-energia", "tipo": "calculo", "nome": "Trabalhos e variações de energia", "ae": "Aplicar a relação entre os trabalhos (resultante, força gravítica, forças não conservativas) e as variações de energia para resolver problemas." },
+            { "id": "f10-mov-rendimento", "tipo": "calculo", "nome": "Forças dissipativas e rendimento", "ae": "Relacionar o trabalho de forças dissipativas com a diminuição da energia mecânica, calculando rendimentos." }
+          ]
+        },
+        {
+          "subtema": "Energia e fenómenos elétricos",
+          "competencias": [
+            { "id": "f10-eletr-grandezas", "tipo": "conceito", "nome": "Corrente, diferença de potencial e resistência", "ae": "Interpretar o significado das grandezas corrente elétrica, diferença de potencial elétrico e resistência elétrica." },
+            { "id": "f10-eletr-circuitos", "tipo": "calculo", "nome": "Circuitos em série e em paralelo", "ae": "Caracterizar circuitos com componentes em série e em paralelo quanto à corrente e à diferença de potencial nos seus terminais." },
+            { "id": "f10-eletr-potencia-joule", "tipo": "calculo", "nome": "Potência elétrica e efeito Joule", "ae": "Aplicar a definição de potência a sistemas elétricos e, em particular, ao efeito Joule." },
+            { "id": "f10-eletr-gerador", "tipo": "laboratorial", "nome": "Gerador: força eletromotriz e resistência interna", "ae": "Analisar as características de um gerador de corrente contínua, determinando-as a partir do gráfico diferença de potencial / corrente de uma pilha." },
+            { "id": "f10-eletr-conservacao", "tipo": "calculo", "nome": "Conservação da energia num circuito", "ae": "Aplicar a conservação da energia num circuito elétrico, tendo em conta o efeito Joule." }
+          ]
+        },
+        {
+          "subtema": "Energia, fenómenos térmicos e radiação",
+          "competencias": [
+            { "id": "f10-term-temperatura-calor", "tipo": "conceito", "nome": "Temperatura, equilíbrio térmico e calor", "ae": "Identificar a temperatura como a propriedade que determina o equilíbrio térmico e o calor como energia transferida espontaneamente entre sistemas a diferentes temperaturas." },
+            { "id": "f10-term-mecanismos", "tipo": "conceito", "nome": "Condução, convecção e radiação", "ae": "Distinguir radiação, condução e convecção, e explicitar que todos os corpos emitem radiação (à temperatura ambiente, sobretudo no infravermelho)." },
+            { "id": "f10-term-primeira-lei", "tipo": "calculo", "nome": "Primeira Lei da Termodinâmica", "ae": "Analisar a Primeira Lei da Termodinâmica e explicar fenómenos do dia a dia utilizando balanços energéticos." },
+            { "id": "f10-term-capacidade-termica", "tipo": "calculo", "nome": "Capacidade térmica mássica", "ae": "Aplicar o conceito de capacidade térmica mássica em balanços energéticos de aquecimento ou arrefecimento, interpretando o sinal da variação de energia interna." },
+            { "id": "f10-term-mudancas-fase", "tipo": "calculo", "nome": "Balanços com mudanças de fase", "ae": "Aplicar a variação de entalpia mássica de fusão ou de vaporização em problemas de balanços energéticos." },
+            { "id": "f10-term-lab-calorimetria", "tipo": "laboratorial", "nome": "Calorimetria no laboratório", "ae": "Determinar, experimentalmente, a capacidade térmica mássica de um material e a variação de entalpia mássica de fusão do gelo." },
+            { "id": "f10-term-fotovoltaico", "tipo": "laboratorial", "nome": "Painel fotovoltaico", "ae": "Investigar a influência da irradiância e da diferença de potencial na potência elétrica fornecida por um painel fotovoltaico." },
+            { "id": "f10-term-segunda-lei", "tipo": "calculo", "nome": "Rendimento e Segunda Lei da Termodinâmica", "ae": "Descrever o rendimento de um processo, interpretando a degradação de energia com base na Segunda Lei da Termodinâmica." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 11,
+      "componente": "fisica",
+      "tema": "Mecânica",
+      "subtemas": [
+        {
+          "subtema": "Tempo, posição, velocidade e aceleração",
+          "competencias": [
+            { "id": "f11-cin-referencial", "tipo": "conceito", "nome": "Posição e referencial", "ae": "Analisar movimentos retilíneos reais, associando a posição de um corpo a um referencial." },
+            { "id": "f11-cin-velocidade-vetorial", "tipo": "conceito", "nome": "Velocidade como vetor", "ae": "Interpretar o carácter vetorial da velocidade em trajetórias retilíneas e curvilíneas." },
+            { "id": "f11-cin-graficos", "tipo": "conceito", "nome": "Gráficos posição-tempo e velocidade-tempo", "ae": "Interpretar gráficos posição-tempo e velocidade-tempo, classificando os movimentos em uniformes, acelerados ou retardados." },
+            { "id": "f11-cin-conceitos", "tipo": "calculo", "nome": "Deslocamento, velocidade média e aceleração média", "ae": "Aplicar os conceitos de deslocamento, velocidade média, velocidade e aceleração média, por processos analíticos e gráficos." }
+          ]
+        },
+        {
+          "subtema": "Interações e seus efeitos",
+          "competencias": [
+            { "id": "f11-int-fundamentais", "tipo": "conceito", "nome": "Forças e interações fundamentais", "ae": "Associar a força a uma interação entre dois corpos, identificando as quatro interações fundamentais e comparando alcances e intensidades." },
+            { "id": "f11-int-efeitos", "tipo": "conceito", "nome": "Efeitos das forças na velocidade", "ae": "Analisar a ação de forças, prevendo os seus efeitos sobre a velocidade em movimentos curvilíneos e retilíneos, relacionando-os com a aceleração." },
+            { "id": "f11-int-graficos", "tipo": "conceito", "nome": "Gráficos força-tempo, aceleração-tempo e aceleração-força", "ae": "Interpretar gráficos força-tempo, aceleração-tempo e aceleração-força." },
+            { "id": "f11-int-leis-newton", "tipo": "calculo", "nome": "Leis de Newton", "ae": "Aplicar as leis de Newton na resolução de problemas." },
+            { "id": "f11-int-gravitacao", "tipo": "calculo", "nome": "Lei da Gravitação Universal", "ae": "Aplicar a Lei da Gravitação Universal na resolução de problemas." },
+            { "id": "f11-int-queda-livre-lab", "tipo": "laboratorial", "nome": "Aceleração gravítica no laboratório", "ae": "Determinar, experimentalmente, a aceleração gravítica num movimento de queda livre, investigando se depende da massa dos corpos." }
+          ]
+        },
+        {
+          "subtema": "Forças e movimentos",
+          "competencias": [
+            { "id": "f11-mov-tipos", "tipo": "conceito", "nome": "Tipos de movimento e resultante das forças", "ae": "Interpretar e caracterizar movimentos retilíneos (uniformes, uniformemente variados e variados) e circulares uniformes, tendo em conta a resultante das forças e as condições iniciais." },
+            { "id": "f11-mov-resultante-lab", "tipo": "laboratorial", "nome": "Movimento com resultante nula e não nula", "ae": "Investigar, experimentalmente, o movimento de um corpo sujeito a uma resultante de forças nula e não nula, obtendo o gráfico velocidade-tempo." },
+            { "id": "f11-mov-aceleracao-constante", "tipo": "calculo", "nome": "Movimentos com aceleração constante", "ae": "Relacionar a velocidade e o deslocamento num movimento com aceleração constante." },
+            { "id": "f11-mov-queda-plano", "tipo": "calculo", "nome": "Queda livre, plano inclinado e resistência do ar", "ae": "Analisar movimentos retilíneos (queda livre, plano inclinado, queda com resistência do ar não desprezável), mobilizando as leis de Newton e considerações energéticas." },
+            { "id": "f11-mov-circular", "tipo": "calculo", "nome": "Movimento circular uniforme", "ae": "Aplicar os conceitos de período e de velocidade angular ao movimento circular uniforme." },
+            { "id": "f11-mov-satelites", "tipo": "calculo", "nome": "Movimento de satélites", "ae": "Aplicar a Lei da Gravitação Universal e a Lei Fundamental da Dinâmica ao movimento de satélites, relacionando massa do planeta, período, velocidade e raio da órbita." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 11,
+      "componente": "fisica",
+      "tema": "Ondas e eletromagnetismo",
+      "subtemas": [
+        {
+          "subtema": "Sinais e ondas",
+          "competencias": [
+            { "id": "f11-ondas-tipos", "tipo": "conceito", "nome": "Tipos de ondas", "ae": "Interpretar fenómenos ondulatórios, distinguindo ondas transversais de longitudinais e ondas mecânicas de eletromagnéticas." },
+            { "id": "f11-ondas-v-f-lambda", "tipo": "calculo", "nome": "Frequência, comprimento de onda e velocidade", "ae": "Relacionar frequência, comprimento de onda e velocidade de propagação, explicitando que a frequência não se altera quando a onda muda de meio." },
+            { "id": "f11-ondas-som", "tipo": "conceito", "nome": "O som: intensidade, altura e timbre", "ae": "Identificar o som como uma onda de pressão e caracterizar sons (puros e complexos) quanto à intensidade, altura e timbre." },
+            { "id": "f11-ondas-velocidade-som-lab", "tipo": "laboratorial", "nome": "Velocidade do som no laboratório", "ae": "Determinar, experimentalmente, a velocidade de propagação de um sinal sonoro, identificando fontes de erro." },
+            { "id": "f11-ondas-periodicidade", "tipo": "calculo", "nome": "Periodicidade e sinais harmónicos", "ae": "Aplicar as periodicidades espacial e temporal de uma onda e a descrição gráfica de um sinal harmónico." }
+          ]
+        },
+        {
+          "subtema": "Eletromagnetismo e ondas eletromagnéticas",
+          "competencias": [
+            { "id": "f11-em-campos", "tipo": "conceito", "nome": "Campo elétrico e campo magnético", "ae": "Identificar as origens dos campos elétrico e magnético, caracterizá-los por linhas de campo e relacioná-los qualitativamente com as forças elétrica e magnética." },
+            { "id": "f11-em-historia", "tipo": "conceito", "nome": "Oersted, Faraday, Maxwell e Hertz", "ae": "Identificar os contributos de Oersted, Faraday, Maxwell e Hertz para o eletromagnetismo." },
+            { "id": "f11-em-faraday", "tipo": "calculo", "nome": "Indução eletromagnética e Lei de Faraday", "ae": "Aplicar a Lei de Faraday, interpretando aplicações da indução eletromagnética (geradores e transformadores)." },
+            { "id": "f11-em-reflexao-refracao", "tipo": "calculo", "nome": "Reflexão e refração da luz", "ae": "Interpretar e aplicar as leis da reflexão e da refração (incluindo reflexão total), comparando velocidades, frequências, comprimentos de onda e intensidades." },
+            { "id": "f11-em-luz-lab", "tipo": "laboratorial", "nome": "Índice de refração e difração no laboratório", "ae": "Investigar, experimentalmente, reflexão, refração, reflexão total e difração, determinando o índice de refração de um meio e o comprimento de onda de um laser com uma rede de difração." },
+            { "id": "f11-em-aplicacoes", "tipo": "conceito", "nome": "Ondas na tecnologia e nas comunicações", "ae": "Interpretar o papel dos fenómenos ondulatórios no desenvolvimento tecnológico, nas comunicações e no conhecimento do Universo." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 11,
+      "componente": "quimica",
+      "tema": "Equilíbrio químico",
+      "subtemas": [
+        {
+          "subtema": "Aspetos quantitativos das reações químicas",
+          "competencias": [
+            { "id": "q11-quant-equacoes", "tipo": "calculo", "nome": "Equações químicas e quantidade de matéria", "ae": "Interpretar o significado das equações químicas em termos de quantidade de matéria." },
+            { "id": "q11-quant-limitante", "tipo": "calculo", "nome": "Reagente limitante e em excesso", "ae": "Definir reagente limitante numa reação química, usando exemplos simples da realidade industrial." },
+            { "id": "q11-quant-rendimento", "tipo": "calculo", "nome": "Estequiometria e rendimento", "ae": "Resolver problemas de estequiometria, incluindo o cálculo do rendimento." },
+            { "id": "q11-quant-sintese-lab", "tipo": "laboratorial", "nome": "Síntese e rendimento no laboratório", "ae": "Determinar, experimentalmente, o rendimento na síntese de um composto, avaliando os resultados." },
+            { "id": "q11-quant-quimica-verde", "tipo": "conceito", "nome": "Química verde", "ae": "Comparar reações químicas do ponto de vista da química verde, avaliando implicações na sustentabilidade." }
+          ]
+        },
+        {
+          "subtema": "Estado de equilíbrio e extensão das reações químicas",
+          "competencias": [
+            { "id": "q11-eq-constante", "tipo": "calculo", "nome": "Equilíbrio químico e constante de equilíbrio", "ae": "Aplicar o conceito de equilíbrio em sistemas homogéneos, incluindo análise de gráficos, expressões da constante de equilíbrio e a relação com a extensão da reação." },
+            { "id": "q11-eq-direta-inversa", "tipo": "calculo", "nome": "Constantes das reações direta e inversa", "ae": "Relacionar as constantes de equilíbrio das reações direta e inversa." },
+            { "id": "q11-eq-quociente", "tipo": "calculo", "nome": "Quociente da reação", "ae": "Prever o sentido da evolução de um sistema homogéneo comparando o quociente da reação com a constante de equilíbrio." },
+            { "id": "q11-eq-le-chatelier", "tipo": "conceito", "nome": "Princípio de Le Châtelier", "ae": "Prever o sentido da evolução de um sistema em equilíbrio perturbado (pressão, temperatura, concentração) com base no Princípio de Le Châtelier." },
+            { "id": "q11-eq-industria", "tipo": "conceito", "nome": "Equilíbrio na indústria (síntese do amoníaco)", "ae": "Aplicar o Princípio de Le Châtelier à síntese do amoníaco e a outros processos industriais, justificando compromissos de temperatura, pressão e catalisadores." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 11,
+      "componente": "quimica",
+      "tema": "Reações em sistemas aquosos",
+      "subtemas": [
+        {
+          "subtema": "Reações ácido-base",
+          "competencias": [
+            { "id": "q11-ab-bronsted", "tipo": "conceito", "nome": "Ácidos, bases e pares conjugados", "ae": "Interpretar reações ácido-base segundo Brönsted e Lowry, explicando o que é um par conjugado ácido-base." },
+            { "id": "q11-ab-autoionizacao", "tipo": "calculo", "nome": "Autoionização da água", "ae": "Caracterizar a autoionização da água, relacionando-a com o produto iónico da água." },
+            { "id": "q11-ab-ph-fortes", "tipo": "calculo", "nome": "pH de ácidos e bases fortes", "ae": "Relacionar as concentrações de H3O+ e OH− com o pH, determinando o pH de soluções de ácidos ou bases fortes." },
+            { "id": "q11-ab-fracos", "tipo": "calculo", "nome": "Ácidos e bases fracos (Ka e Kb)", "ae": "Relacionar as concentrações de equilíbrio na ionização de ácidos monopróticos fracos (ou bases) com o pH e a constante de acidez (ou basicidade)." },
+            { "id": "q11-ab-titulacao", "tipo": "laboratorial", "nome": "Titulação ácido-base", "ae": "Planear e realizar uma titulação ácido-base, interpretando neutralização e ponto de equivalência." },
+            { "id": "q11-ab-sais", "tipo": "conceito", "nome": "Carácter ácido-base de soluções de sais", "ae": "Avaliar o carácter ácido, básico ou neutro de soluções de sais com base nas constantes de acidez ou basicidade dos seus iões." },
+            { "id": "q11-ab-chuva-acida", "tipo": "conceito", "nome": "Chuva normal e chuva ácida", "ae": "Interpretar a acidez da chuva normal e a formação de chuvas ácidas, explicando algumas consequências ambientais." }
+          ]
+        },
+        {
+          "subtema": "Reações de oxidação-redução",
+          "competencias": [
+            { "id": "q11-redox-numero-oxidacao", "tipo": "conceito", "nome": "Oxidação, redução e número de oxidação", "ae": "Interpretar reações de oxidação-redução, escrevendo semirreações e identificando oxidante e redutor com base no número de oxidação." },
+            { "id": "q11-redox-serie", "tipo": "conceito", "nome": "Série eletroquímica e poder redutor", "ae": "Comparar o poder redutor de metais e prever se uma reação redox ocorre usando uma série eletroquímica (incluindo a sua construção laboratorial)." },
+            { "id": "q11-redox-corrosao", "tipo": "conceito", "nome": "Corrosão e proteção de metais", "ae": "Interpretar a corrosão como processo de oxidação-redução e relacioná-la com a proteção de estruturas metálicas." }
+          ]
+        },
+        {
+          "subtema": "Soluções e equilíbrio de solubilidade",
+          "competencias": [
+            { "id": "q11-sol-aguas", "tipo": "conceito", "nome": "Águas naturais como soluções", "ae": "Relacionar as características das águas (naturais ou tratadas) com a dissolução de sais e do dióxido de carbono atmosférico." },
+            { "id": "q11-sol-ks", "tipo": "calculo", "nome": "Solubilidade e produto de solubilidade", "ae": "Interpretar equilíbrios de solubilidade, relacionando a solubilidade com a constante de produto de solubilidade." },
+            { "id": "q11-sol-precipitacao", "tipo": "calculo", "nome": "Formação de precipitados", "ae": "Avaliar se há formação de precipitado com base nas concentrações dos iões e no produto de solubilidade, classificando soluções em não saturadas, saturadas e sobressaturadas." },
+            { "id": "q11-sol-temperatura-lab", "tipo": "laboratorial", "nome": "Solubilidade e temperatura no laboratório", "ae": "Investigar, experimentalmente, o efeito da temperatura na solubilidade de um soluto sólido em água." },
+            { "id": "q11-sol-iao-comum", "tipo": "conceito", "nome": "Efeito do ião comum", "ae": "Interpretar, com base no Princípio de Le Châtelier, o efeito do ião comum na solubilidade de sais." },
+            { "id": "q11-sol-dureza", "tipo": "conceito", "nome": "Dureza da água e remoção de poluentes", "ae": "Conhecer a dureza total da água, processos para a minimizar e o uso de reações de precipitação na remoção de poluentes." }
+          ]
+        }
+      ]
+    }
+  ]
+}
