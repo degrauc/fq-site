@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0b77ad" />
-  <!-- Três degraus a subir -->
-  <path d="M7 25V20h6v-5h6v-5h6v15z" fill="#fff" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29">
+  <!-- Escada de cubos: uma coluna por disciplina (Física, Química, Matemática) -->
+  <rect x="0" y="20" width="9" height="9" rx="2.2" fill="#0b77ad" />
+  <rect x="10" y="20" width="9" height="9" rx="2.2" fill="#c94a28" />
+  <rect x="10" y="10" width="9" height="9" rx="2.2" fill="#c94a28" />
+  <rect x="20" y="20" width="9" height="9" rx="2.2" fill="#6d45cf" />
+  <rect x="20" y="10" width="9" height="9" rx="2.2" fill="#6d45cf" />
+  <rect x="20" y="0" width="9" height="9" rx="2.2" fill="#6d45cf" />
 </svg>
