@@ -12,5 +12,35 @@
   "massa-errada-balanco": "Escolher a massa certa num balanço energético",
   "comparar-energias-balanco": "Comparar energias num balanço energético",
   "agua-fusao-aquece": "A água do gelo derretido também aquece",
-  "esquece-mudanca-fase": "Contar a energia da mudança de fase"
+  "esquece-mudanca-fase": "Contar a energia da mudança de fase",
+
+  "pares-nao-ligantes-geometria": "Pares não ligantes e geometria das moléculas",
+  "geometria-pares-vs-atomos": "Geometria dos pares vs. geometria da molécula",
+  "polaridade-ligacao-vs-molecula": "Ligações polares vs. molécula polar",
+  "ebulicao-quebra-ligacoes": "Ferver não parte as ligações covalentes",
+  "massa-molar-ebulicao": "Massa molar e ponto de ebulição",
+
+  "resultante-vs-forca": "Resultante das forças vs. uma força",
+  "sentido-aceleracao-forca": "Sentido da aceleração e da resultante",
+  "movimento-implica-forca": "Velocidade constante não precisa de resultante",
+  "peso-vs-normal": "Peso e força normal nem sempre são iguais",
+
+  "som-onda-mecanica": "O som é uma onda mecânica",
+  "som-longitudinal": "O som é uma onda longitudinal",
+  "relacao-d-v-t": "Relação entre distância, velocidade e tempo",
+  "relacao-v-f-lambda": "Relação v = λ × f",
+  "frequencia-muda-meio": "A frequência não muda quando a onda muda de meio",
+
+  "proporcao-estequiometrica": "Proporções numa equação química",
+  "rendimento-invertido": "Cálculo do rendimento (obtido ÷ previsto)",
+  "pressao-moles-gasosas": "Pressão e quantidade de gases no equilíbrio",
+  "temperatura-exo-endo-equilibrio": "Temperatura e reações exo/endotérmicas no equilíbrio",
+  "catalisador-equilibrio": "O catalisador não desloca o equilíbrio",
+  "le-chatelier-concentracao": "Retirar ou juntar espécies a um equilíbrio",
+
+  "bronsted-doa-aceita-protao": "Ácido cede H⁺, base aceita H⁺",
+  "pares-conjugados": "Pares ácido-base conjugados",
+  "definicao-ph": "pH = −log[H₃O⁺]",
+  "diluicao-ph": "Efeito da diluição no pH",
+  "kw-relacao": "Produto iónico da água (Kw)"
 }
