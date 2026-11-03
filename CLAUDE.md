@@ -56,5 +56,9 @@ src/data/conceitos.json     readable names for common mistakes ("conceito_errado
 src/pages/perfil.astro      "O meu perfil"
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
-Feedback colours currently use Tailwind's emerald (right) and orange (wrong); the aesthetics
-session may replace them with tokens.
+Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,
+`.cor-quimica`) live in `global.css`. Use them, not Tailwind's default palette.
+
+The aesthetics session also restyles game/challenge components (`Desafio.astro`,
+`CartaoDesafio.astro`, `desafios/index.astro`). Both sessions may touch these: keep logic
+changes in `src/lib/` and markup/class changes in components, and commit small.
