@@ -1,0 +1,20 @@
+---
+// Escolhe o desenho certo a partir do campo "visual" de um desafio.
+// Para um tipo novo de desenho: criar o componente e acrescentá-lo aqui
+// e em src/content.config.ts.
+import type { CollectionEntry } from 'astro:content';
+import Orbital from './Orbital.astro';
+import Espectro from './Espectro.astro';
+
+type Passo = CollectionEntry<'desafios'>['data']['passos'][number];
+interface Props {
+  visual: NonNullable<Passo['visual']>;
+  uid: string;
+  rotulo?: string;
+}
+const { visual, uid, rotulo } = Astro.props;
+---
+
+{visual.tipo === 'orbital' && <Orbital orbital={visual.orbital} uid={uid} rotulo={rotulo} />}
+{visual.tipo === 'espectro-fotoeletronico' && <Espectro picos={visual.picos} descricao={visual.descricao} />}
+{visual.tipo === 'imagem' && <img src={visual.src} alt={visual.alt} class="h-auto w-full rounded-xl" />}

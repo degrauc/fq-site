@@ -1,0 +1,160 @@
+---
+// Um desafio jogável: passos que desbloqueiam, dicas que custam estrelas,
+// feedback a cada passo e a revelação final.
+// O HTML é gerado aqui; a interação está em src/lib/jogo.ts.
+// A explicação final (o texto do ficheiro .md) entra pelo <slot />.
+import type { CollectionEntry } from 'astro:content';
+import Visual from './Visual.astro';
+import Dados from './Dados.astro';
+import { formatar, paragrafos } from '../../lib/texto';
+
+interface Props {
+  desafio: CollectionEntry<'desafios'>;
+}
+const { desafio } = Astro.props;
+const { titulo, ano, minutos, enunciado, dados, passos, revelacao, revisto } = desafio.data;
+const n = passos.length;
+
+// Dados para o script do browser. "<" é escapado para não fechar o <script>.
+const dadosCliente = JSON.stringify({ id: desafio.id, passos }).replace(/</g, '\\u003c');
+
+const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
+---
+
+<article data-desafio={desafio.id} class="mx-auto max-w-5xl px-8 pt-8 pb-24 max-md:px-5">
+  {!revisto && (
+    <p class="mb-8 rounded-2xl border border-treinar/40 bg-treinar/10 px-4 py-3 text-sm text-treinar-texto">
+      <b>Rascunho por rever.</b> Este desafio ainda não foi revisto por um professor e só aparece em modo de desenvolvimento.
+    </p>
+  )}
+
+  <header class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
+    <div>
+      <p class="text-sm font-semibold text-primaria">{ano}.º ano · cerca de {minutos} min</p>
+      <h1 class="mt-2 font-titulo text-5xl leading-[1.05] font-extrabold tracking-tight max-md:text-4xl">{titulo}</h1>
+    </div>
+    <div class="flex shrink-0 items-center gap-4 rounded-full border border-linha bg-cartao px-4 py-2">
+      <span class="flex gap-0.5" aria-label="Estrelas" data-estrelas>
+        {[0, 1, 2].map(() => (
+          <svg class="size-5 text-estrela transition data-apagada:text-trilho" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={estrela} />
+          </svg>
+        ))}
+      </span>
+      <span class="text-sm font-medium text-tinta-suave" data-progresso>Passo 1 de {n}</span>
+    </div>
+  </header>
+
+  {enunciado && (
+    <div class="mt-6 grid max-w-[68ch] gap-3 text-lg text-tinta-suave">
+      {paragrafos(enunciado).map((p) => <p set:html={p} />)}
+    </div>
+  )}
+  {dados && <div class="mt-6"><Dados dados={dados} /></div>}
+
+  <div class="mt-12 grid gap-16">
+    {passos.map((p, i) => (
+      <section
+        data-passo={i}
+        data-bloqueado={i > 0 ? '' : undefined}
+        aria-disabled={i > 0 ? 'true' : undefined}
+        class="grid scroll-mt-8 gap-6 transition duration-300 data-bloqueado:pointer-events-none data-bloqueado:opacity-35 data-bloqueado:grayscale"
+      >
+        <div class="max-w-[64ch]">
+          <p class="text-sm font-semibold text-primaria">Passo {i + 1} de {n}</p>
+          <h2 class="mt-1 font-titulo text-3xl font-bold tracking-tight max-md:text-2xl">{p.titulo}</h2>
+          {p.enunciado && (
+            <div class="mt-3 grid gap-3 text-[17px] text-tinta-suave">
+              {paragrafos(p.enunciado).map((t) => <p set:html={t} />)}
+            </div>
+          )}
+        </div>
+
+        {p.dados && <Dados dados={p.dados} />}
+        {p.visual && <div class="max-w-xl"><Visual visual={p.visual} uid={`p${i}`} /></div>}
+
+        {p.tipo === 'escolha' && (
+          <fieldset class="grid max-w-2xl gap-2">
+            <legend class="sr-only">{p.titulo}</legend>
+            {p.opcoes.map((o) => (
+              <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-linha bg-cartao px-4 py-3 transition hover:border-linha-forte has-checked:border-primaria has-checked:bg-primaria-suave data-[estado=errado]:border-orange-600 data-[estado=errado]:bg-orange-50">
+                <input type="radio" name={`passo-${i}`} value={o.id} class="size-4 accent-primaria" />
+                <span set:html={formatar(o.texto)} />
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {p.tipo === 'numero' && (
+          <label class="flex items-center gap-3">
+            <span class="sr-only">Resposta</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              data-numero
+              placeholder="ex.: 12,5"
+              class="w-52 rounded-full border border-linha-forte bg-cartao px-5 py-3 font-formula text-lg tabular-nums transition focus:border-primaria focus:outline-none data-[estado=certo]:border-emerald-600 data-[estado=errado]:border-orange-600"
+            />
+            {p.resposta.unidade && <span class="font-formula text-lg text-tinta-suave">{p.resposta.unidade}</span>}
+          </label>
+        )}
+
+        {p.tipo === 'associar' && (
+          <div class="grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+            {p.itens.map((it) => (
+              <div
+                data-item={it.id}
+                class="grid content-start gap-2.5 rounded-3xl bg-trilho/60 p-3 transition data-[estado=certo]:ring-2 data-[estado=certo]:ring-emerald-600 data-[estado=errado]:ring-2 data-[estado=errado]:ring-orange-600"
+              >
+                {it.visual && <Visual visual={it.visual} uid={`p${i}-${it.id}`} rotulo={it.rotulo} />}
+                <p class="px-1 text-sm font-semibold">{it.rotulo}</p>
+                <label class="grid gap-1.5 text-xs font-medium text-tinta-suave">
+                  <span class="px-1">{p.rotulo_escolha}</span>
+                  <select data-escolha={it.id} class="w-full rounded-full border border-linha bg-cartao px-3.5 py-2 text-sm font-medium text-tinta disabled:opacity-100">
+                    <option value="">Escolhe…</option>
+                    {p.opcoes.map((o) => <option value={o.id}>{o.texto}</option>)}
+                  </select>
+                </label>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" data-verificar class="rounded-full bg-tinta px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 active:scale-[.97] disabled:pointer-events-none disabled:opacity-40">
+            Verificar
+          </button>
+          {p.dicas.length > 0 && (
+            <button type="button" data-dica class="rounded-full border border-linha-forte bg-cartao px-6 py-3 font-semibold transition hover:border-tinta disabled:pointer-events-none disabled:opacity-40">
+              Pedir uma dica <span class="font-medium text-tinta-suave">(−1 ★)</span>
+            </button>
+          )}
+        </div>
+        <div data-feedback aria-live="polite" class="grid max-w-[72ch] gap-2"></div>
+      </section>
+    ))}
+  </div>
+
+  <section data-revelacao hidden class="mt-20 grid scroll-mt-8 gap-6">
+    <div>
+      <p class="text-sm font-semibold text-primaria">Resultado</p>
+      <h2 class="mt-1 font-titulo text-4xl font-bold tracking-tight max-md:text-3xl">{revelacao?.titulo ?? 'Desafio resolvido!'}</h2>
+    </div>
+    {revelacao?.visual && <Visual visual={revelacao.visual} uid="revelacao" />}
+    <div class="max-w-[68ch] text-lg leading-relaxed [&_li]:mt-1 [&_p+p]:mt-4 [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6">
+      <slot />
+    </div>
+    <div class="flex items-center justify-between gap-4 rounded-3xl bg-primaria p-6 text-white max-md:flex-col max-md:items-start">
+      <p class="font-titulo text-2xl font-bold">Ganhaste <span data-estrelas-final>3</span> ★</p>
+      <a href="/desafios" class="rounded-full bg-white px-5 py-2.5 font-semibold text-tinta transition hover:-translate-y-0.5">Mais desafios</a>
+    </div>
+  </section>
+</article>
+
+<script type="application/json" id="dados-desafio" set:html={dadosCliente} />
+
+<script>
+  import { iniciarDesafio } from '../../lib/jogo';
+  iniciarDesafio();
+</script>

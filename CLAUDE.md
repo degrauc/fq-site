@@ -39,13 +39,18 @@ Two Claude Code sessions may run at the same time. Stay within your area; ask be
 
 Commit work with git in small steps so changes can be undone.
 
-## Planned structure
+## Structure
 ```
-src/content/desafios/     challenges, one .md per challenge
-src/content/config.ts     schema every challenge must follow
-src/data/competencias.json  skill map from the Aprendizagens Essenciais
-src/lib/progresso.ts      save answers in the browser
-src/lib/mestria.ts        0–100% score per skill
-src/lib/recomendacao.ts   pick the next challenge
-src/pages/perfil.astro    "O meu perfil": strengths, weaknesses, streak, recommendations
+src/content/desafios/       challenges, one .md per challenge (step types: escolha, numero, associar)
+src/content.config.ts       schema every challenge must follow (validated at build)
+src/data/competencias.json  skill map (AE March 2026); ids must never change
+src/lib/verificar.ts        checks answers + matches common mistakes ("erros")
+src/lib/jogo.ts             browser interaction of a challenge
+src/lib/progresso.ts        saves attempts in the browser (versioned format)
+src/components/desafio/     Desafio, Visual (Orbital, Espectro, imagem), Dados
+src/pages/desafios/         list + one page per challenge
+planned: src/lib/mestria.ts, src/lib/recomendacao.ts, src/pages/perfil.astro
 ```
+Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
+Feedback colours currently use Tailwind's emerald (right) and orange (wrong); the aesthetics
+session may replace them with tokens.

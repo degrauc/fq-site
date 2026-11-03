@@ -1,0 +1,155 @@
+// A parte interativa de um desafio (corre no browser do aluno):
+// lê as respostas, verifica-as, mostra feedback e dicas, desbloqueia o
+// passo seguinte e guarda o progresso.
+import { verificarPasso, calcularEstrelas, type Passo, type Resposta } from './verificar';
+import { registarTentativa, registarConclusao } from './progresso';
+import { formatar, lerNumero } from './texto';
+
+type Tom = 'certo' | 'errado' | 'dica' | 'aviso';
+const estilos: Record<Tom, string> = {
+  certo: 'border-emerald-600/30 bg-emerald-50 text-emerald-950',
+  errado: 'border-orange-600/30 bg-orange-50 text-orange-950',
+  dica: 'border-primaria/20 bg-primaria-suave text-tinta',
+  aviso: 'border-linha bg-cartao text-tinta-suave',
+};
+
+function mostrar(caixa: Element, tom: Tom, texto: string) {
+  const p = document.createElement('p');
+  p.className = `rounded-2xl border px-4 py-3 ${estilos[tom]}`;
+  p.innerHTML = formatar(texto);
+  caixa.append(p);
+}
+
+function lerResposta(el: Element, passo: Passo): { resposta: Resposta } | { aviso: string } {
+  if (passo.tipo === 'escolha') {
+    const marcado = el.querySelector<HTMLInputElement>('input[type=radio]:checked');
+    return marcado ? { resposta: marcado.value } : { aviso: 'Escolhe uma opção antes de verificar.' };
+  }
+  if (passo.tipo === 'numero') {
+    const valor = lerNumero(el.querySelector<HTMLInputElement>('[data-numero]')!.value);
+    return valor === null ? { aviso: 'Escreve só o número (por exemplo, 16,7).' } : { resposta: valor };
+  }
+  const resposta: Record<string, string> = {};
+  for (const s of el.querySelectorAll<HTMLSelectElement>('[data-escolha]')) {
+    if (!s.value) return { aviso: 'Escolhe uma opção para cada item antes de verificar.' };
+    resposta[s.dataset.escolha!] = s.value;
+  }
+  return { resposta };
+}
+
+// Marca visualmente o que está certo ou errado (e limpa quando o aluno muda a resposta).
+function marcar(el: Element, passo: Passo, resposta: Resposta, porItem?: Record<string, boolean>, correto?: boolean) {
+  if (passo.tipo === 'associar' && porItem) {
+    for (const [id, ok] of Object.entries(porItem)) {
+      el.querySelector(`[data-item="${id}"]`)?.setAttribute('data-estado', ok ? 'certo' : 'errado');
+    }
+  } else if (passo.tipo === 'numero') {
+    el.querySelector('[data-numero]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
+  } else if (passo.tipo === 'escolha' && !correto) {
+    el.querySelector(`input[value="${resposta}"]`)?.closest('label')?.setAttribute('data-estado', 'errado');
+  }
+}
+
+function ligarLimpeza(el: Element) {
+  el.addEventListener('input', (ev) => {
+    const alvo = ev.target as HTMLElement;
+    alvo.removeAttribute('data-estado');
+    alvo.closest('[data-item]')?.removeAttribute('data-estado');
+    el.querySelectorAll('label[data-estado]').forEach((l) => l.removeAttribute('data-estado'));
+  });
+}
+
+const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function iniciarDesafio() {
+  const raiz = document.querySelector('[data-desafio]');
+  const json = document.getElementById('dados-desafio')?.textContent;
+  if (!raiz || !json) return;
+  const { id, passos } = JSON.parse(json) as { id: string; passos: Passo[] };
+
+  const seccoes = [...raiz.querySelectorAll('[data-passo]')];
+  const progresso = raiz.querySelector('[data-progresso]')!;
+  const estrelasEl = [...raiz.querySelectorAll('[data-estrelas] svg')];
+  let dicasTotal = 0;
+
+  const atualizarEstrelas = () => {
+    const n = calcularEstrelas(dicasTotal);
+    estrelasEl.forEach((s, i) => s.toggleAttribute('data-apagada', i >= n));
+  };
+
+  seccoes.forEach((el, i) => {
+    const passo = passos[i];
+    const caixa = el.querySelector('[data-feedback]')!;
+    const botaoVerificar = el.querySelector<HTMLButtonElement>('[data-verificar]')!;
+    const botaoDica = el.querySelector<HTMLButtonElement>('[data-dica]');
+    let dicasVistas = 0;
+
+    ligarLimpeza(el);
+
+    botaoVerificar.addEventListener('click', () => {
+      caixa.querySelectorAll('[data-resultado]').forEach((p) => p.remove());
+      const lido = lerResposta(el, passo);
+      const antes = caixa.childElementCount;
+
+      if ('aviso' in lido) {
+        mostrar(caixa, 'aviso', lido.aviso);
+      } else {
+        const r = verificarPasso(passo, lido.resposta);
+        marcar(el, passo, lido.resposta, r.porItem, r.correto);
+        registarTentativa({
+          desafio: id,
+          passo: i,
+          competencia: passo.competencia,
+          correto: r.correto,
+          dicas: dicasVistas,
+          conceitos_errados: r.conceitos,
+        });
+
+        if (r.correto) {
+          mostrar(caixa, 'certo', passo.sucesso ?? 'Certo!');
+          concluirPasso(i);
+        } else {
+          if (r.total) mostrar(caixa, 'errado', `${r.certos} de ${r.total} certas.`);
+          else if (r.mensagens.length === 0) mostrar(caixa, 'errado', 'Ainda não. Revê o teu raciocínio ou pede uma dica.');
+          r.mensagens.forEach((m) => mostrar(caixa, 'errado', m));
+        }
+      }
+      // As mensagens desta verificação são substituídas na próxima; as dicas ficam.
+      [...caixa.children].slice(antes).forEach((p) => p.setAttribute('data-resultado', ''));
+    });
+
+    botaoDica?.addEventListener('click', () => {
+      if (dicasVistas >= passo.dicas.length) return;
+      mostrar(caixa, 'dica', `**Dica ${dicasVistas + 1}:** ${passo.dicas[dicasVistas]}`);
+      dicasVistas++;
+      dicasTotal++;
+      atualizarEstrelas();
+      if (dicasVistas >= passo.dicas.length) {
+        botaoDica.disabled = true;
+        botaoDica.textContent = 'Sem mais dicas';
+      }
+    });
+  });
+
+  function concluirPasso(i: number) {
+    const el = seccoes[i];
+    el.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button').forEach((c) => (c.disabled = true));
+
+    const seguinte = seccoes[i + 1] as HTMLElement | undefined;
+    if (seguinte) {
+      seguinte.removeAttribute('data-bloqueado');
+      seguinte.removeAttribute('aria-disabled');
+      progresso.textContent = `Passo ${i + 2} de ${seccoes.length}`;
+      setTimeout(() => seguinte.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), 600);
+      return;
+    }
+
+    const estrelas = calcularEstrelas(dicasTotal);
+    registarConclusao(id, estrelas);
+    progresso.textContent = 'Concluído';
+    const revelacao = raiz!.querySelector<HTMLElement>('[data-revelacao]')!;
+    revelacao.querySelector('[data-estrelas-final]')!.textContent = String(estrelas);
+    revelacao.hidden = false;
+    setTimeout(() => revelacao.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), 600);
+  }
+}

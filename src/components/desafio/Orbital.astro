@@ -1,0 +1,77 @@
+---
+// Desenho de uma orbital atómica (1s, 2s, 2px, 2py, 2pz) em perspetiva,
+// com os eixos x, y e z. Todas à mesma escala, para se poder comparar tamanhos.
+interface Props {
+  orbital: '1s' | '2s' | '2px' | '2py' | '2pz';
+  uid: string; // identificador único (para o gradiente do SVG)
+  rotulo?: string;
+}
+const { orbital, uid, rotulo } = Astro.props;
+
+const C = { x: 100, y: 104 };
+// Direção de cada eixo no desenho (x aponta "para nós", na diagonal).
+const DIR = { x: [-0.56, 0.4], y: [1, 0], z: [0, -1] } as const;
+type Eixo = keyof typeof DIR;
+
+function lobulo(eixo: Eixo, sinal: 1 | -1, L = 72, W = 24) {
+  const [dx, dy] = DIR[eixo].map((v) => v * sinal);
+  const comp = L * Math.hypot(dx, dy);
+  const angulo = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return {
+    d: `M0 0 C ${0.12 * comp} ${-0.85 * W}, ${comp} ${-0.85 * W}, ${comp} 0 C ${comp} ${0.85 * W}, ${0.12 * comp} ${0.85 * W}, 0 0 Z`,
+    transform: `translate(${C.x} ${C.y}) rotate(${angulo})`,
+  };
+}
+
+const R = 88;
+const eixos = (['x', 'y', 'z'] as Eixo[]).map((k) => {
+  const [dx, dy] = DIR[k];
+  return {
+    k,
+    tras: { x2: C.x - dx * R * 0.8, y2: C.y - dy * R * 0.8 },
+    frente: { x2: C.x + dx * R, y2: C.y + dy * R },
+    texto: { x: C.x + dx * (R + 8) - 3, y: C.y + dy * (R + 8) + 4 },
+  };
+});
+
+const esfera = orbital === '1s' || orbital === '2s';
+const raio = orbital === '1s' ? 20 : 50;
+const eixoP = orbital.startsWith('2p') ? (orbital.slice(2) as Eixo) : null;
+// O lóbulo de trás da 2px fica atrás dos eixos; os outros à frente.
+const lobulosAtras = eixoP === 'x' ? [lobulo('x', -1)] : [];
+const lobulosFrente = eixoP === 'x' ? [lobulo('x', 1)] : eixoP ? [lobulo(eixoP, -1), lobulo(eixoP, 1)] : [];
+---
+
+<svg viewBox="0 0 200 200" role="img" aria-label={rotulo ?? `Orbital ${orbital}`} class="block h-auto w-full rounded-xl bg-cartao">
+  <defs>
+    <radialGradient id={`grad-${uid}`} cx="38%" cy="34%" r="70%">
+      <stop offset="0%" style="stop-color: var(--color-primaria-clara)" />
+      <stop offset="100%" style="stop-color: var(--color-primaria)" />
+    </radialGradient>
+  </defs>
+
+  {esfera && (
+    <>
+      <circle cx={C.x} cy={C.y} r={raio} fill={`url(#grad-${uid})`} fill-opacity="0.85" class="stroke-primaria" stroke-width="0.6" />
+      <ellipse cx={C.x} cy={C.y} rx={raio} ry={raio * 0.3} fill="none" class="stroke-primaria" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.6" />
+    </>
+  )}
+
+  {lobulosAtras.map((l) => (
+    <path d={l.d} transform={l.transform} class="fill-primaria-suave stroke-primaria/50" stroke-width="0.5" />
+  ))}
+
+  {eixos.map((e) => (
+    <g class="stroke-tinta-suave/50" stroke-width="0.8" fill="none">
+      <line x1={C.x} y1={C.y} {...e.tras} stroke-dasharray="2 3" />
+      <line x1={C.x} y1={C.y} {...e.frente} />
+      <text {...e.texto} class="fill-tinta-suave stroke-none font-formula text-[10px]">{e.k}</text>
+    </g>
+  ))}
+
+  {lobulosFrente.map((l) => (
+    <path d={l.d} transform={l.transform} class="fill-primaria/85 stroke-primaria" stroke-width="0.6" />
+  ))}
+
+  <circle cx={C.x} cy={C.y} r="1.8" class="fill-tinta" />
+</svg>
