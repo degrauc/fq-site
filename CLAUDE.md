@@ -5,7 +5,10 @@ Students solve short real-world challenges ("desafios") step by step; the site t
 strengths and weaknesses per skill ("competência") and recommends the next challenge.
 
 The user is not a full-time programmer: explain what you do and why, in plain language.
-The user writes to you in English. All site text is **European Portuguese (pt-PT)**.
+The user may write in English or Portuguese; reply in the language they use. All site text is **European Portuguese (pt-PT)**.
+
+Product vision, the reasons behind decisions, open questions and the product decision log
+live in `docs/visao-produto.md`. Read it before product-level changes, and follow its decision log.
 
 ## Audience and goals
 - Users: students aged 15–17. Payers: parents.

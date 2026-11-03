@@ -1,0 +1,127 @@
+# FQ em Jogo: contexto para conversas de produto
+
+> Documento de contexto para uma conversa de **visão de produto** (por exemplo, numa sessão do Claude Code dedicada a isso).
+> Escrito a 3 de novembro de 2026. Os aspetos técnicos estão em `CLAUDE.md`; aqui está o **porquê** das decisões.
+> Quem usar este documento para decidir algo deve acrescentar a decisão à secção "Registo de decisões", no fim.
+
+## 1. O produto numa frase
+
+Exercícios gamificados de **Física e Química A** (10.º e 11.º ano, ensino secundário português), resolvidos passo a passo, que **diagnosticam os pontos fortes e fracos de cada aluno e escolhem o exercício seguinte** a partir disso.
+
+- **Equipa:** a autora do projeto (não é programadora a tempo inteiro) e o D, cofundador.
+- **Nome:** "FQ em Jogo" é provisório.
+
+## 2. Para quem
+
+| | Quem | O que quer |
+|---|---|---|
+| **Utilizadores** | Alunos de 15–17 anos de FQ A | Exercícios **no momento em que estudam**, sobre a matéria que estão a dar; perceber onde falham; que seja divertido |
+| **Quem paga** | Pais | Que o filho melhore (sobretudo no exame nacional) |
+| **Possíveis aliados** | Professores | Exercícios alinhados com o programa, links diretos para um capítulo |
+
+**Restrição importante:** os utilizadores são **menores**. Privacidade é um requisito de produto, não só técnico (RGPD; em Portugal, a idade de consentimento digital é 13 anos).
+
+## 3. A aposta (o diferencial)
+
+**Personalização baseada em diagnóstico.** Cada passo de cada exercício está ligado a uma **competência oficial** (das Aprendizagens Essenciais) e tem **erros comuns** previstos. Quando o aluno erra, o sistema não regista só "errou": regista **que erro conceptual** cometeu (por ex. "esquece que a água do gelo derretido também aquece", "confunde a polaridade das ligações com a da molécula").
+
+Com isso o perfil mostra:
+- uma percentagem por competência (109 competências);
+- os **erros que o aluno repete**;
+- recomendações com motivo explícito: *"Trabalha um erro frequente: …"*, *"Para treinar: … · 35%"*.
+
+A equipa acredita que a inovação está aqui, e que a IA pode reforçá-la no futuro (personalização e criação de exercícios).
+
+## 4. Objetivos do MVP
+
+Validar três hipóteses, **antes** de investir em contas, base de dados ou pagamentos:
+1. Os alunos **gostam** de resolver os exercícios.
+2. Os alunos **voltam** por iniciativa própria.
+3. Há **intenção de pagar** (testada com a secção "Passe Exame — em breve" e um botão cujos cliques se contam).
+
+**Nenhuma destas hipóteses foi ainda testada com alunos reais** (ver secção 7).
+
+## 5. Decisões tomadas, e porquê
+
+| Decisão | Porquê | Alternativa rejeitada |
+|---|---|---|
+| **Website, não app** | Nada para instalar; mais rápido de testar | App móvel |
+| **Desktop-first** (funciona em telemóvel) | Preferência da equipa: os alunos estudam ao computador | Mobile-first (estava no plano inicial) |
+| **Sem narrativa de detetive** | A equipa não quer depender de uma história; o divertido deve vir de resolver e aprender | Casos estilo Murdle (conceito inicial) |
+| **Sem "desafio da semana"** | Os alunos procuram exercícios quando estão a estudar e querem-nos logo, não ao ritmo de um por semana | Lançamento semanal por email |
+| **Escolher por ano → componente → capítulo, ou aleatório** | É assim que o aluno pensa ("estou no 11.º, Química, ácido-base"); pesquisa sobre a Lei de Hick e sinais de clicabilidade levou ao desenho em blocos grandes + cartões | Lista única de filtros e capítulos (achada confusa e pouco convidativa) |
+| **Perfil guardado no browser (fase A)** | Testa a personalização sem contas, sem base de dados e sem dados pessoais de menores num servidor | Contas desde o início (fase B) |
+| **Contas e base de dados (fase B) "em breve"** | Necessário para o perfil seguir o aluno entre dispositivos e para a equipa ver dados por aluno | — |
+| **Regras simples para a percentagem e as recomendações** | Explicáveis a alunos, pais e professores; a página de perfil mostra como se calcula | IA nas recomendações desde já |
+| **IA, por agora, só para escrever exercícios** | Resolve o maior gargalo (conteúdo) sem enviar dados de alunos a terceiros | IA a falar com os alunos em tempo real (adiada para a fase B: custo, privacidade de menores, risco de erros) |
+| **Botão "Ver resolução"** | Um aluno bloqueado não pode ficar preso; custa as estrelas e conta 0% na competência, para o diagnóstico continuar honesto | Sem saída (era o comportamento anterior) |
+| **Ilustrações e gráficos** | Ajudam a perceber a matéria de forma visual; regra: um desenho num passo ajuda a pensar mas nunca dá a resposta | Só texto |
+| **7 exercícios de IA publicados sem revisão de especialista** | Decisão da equipa, para avançar | Rever primeiro / publicar com aviso "Em teste" |
+
+## 6. Estado atual (3 nov. 2026)
+
+**Construído e a funcionar no computador da autora:**
+- Página principal; painel de desafios (ano/componente/capítulo + exercício aleatório); página de cada desafio; página "O meu perfil".
+- **8 desafios, 27 passos**, 1 por cada um dos 7 temas do programa (7 escritos por IA, 1 pela autora).
+  - Cobrem **9 dos 19 capítulos** (subtemas) e uma fração pequena das **109 competências**.
+- Mecânicas: passos que desbloqueiam, feedback imediato, dicas que custam estrelas (★★★), erros comuns diagnosticados (39 tipos de erro), resolução explicada, revelação final com ilustração.
+- Mapa de competências com base nas **Aprendizagens Essenciais de março de 2026** (DGE). Não se sabe ainda a partir de que ano letivo se aplicam.
+
+**Ainda não existe:**
+- Site online (só corre em `localhost`; não há GitHub nem Vercel).
+- Analytics (planeado: Umami, sem cookies). **Sem isto não há forma de medir os objetivos do MVP.**
+- Email (planeado: Brevo). O propósito do email ficou em aberto quando o "desafio da semana" caiu.
+- Contador de cliques do "Passe Exame".
+- Política de privacidade.
+- Qualquer teste com alunos reais.
+
+## 7. Limitações e riscos conhecidos
+
+- **Conteúdo é o gargalo.** A personalização só mostra valor com vários exercícios por competência. Com 8 exercícios, as recomendações acabam por repetir exercícios já feitos.
+- **Qualidade científica não revista.** 7 de 8 exercícios foram gerados por IA e publicados sem revisão de um professor.
+- **O perfil vive num só browser.** Perde-se ao trocar de dispositivo ou limpar o browser. A equipa não vê dados por aluno.
+- **As respostas estão no código da página.** Um aluno curioso consegue encontrá-las. Aceitável para o MVP; não aceitável se houver prémios ou rankings.
+- **As regras de pontuação são escolhas razoáveis, não validadas:** cada erro tira 25%, cada dica 15%, ≥75% = dominada, <40% = a treinar.
+- **Sem distribuição definida.** Não há plano de como os primeiros alunos chegam ao site.
+
+## 8. Perguntas em aberto
+
+**Proposta de valor e posicionamento**
+- Qual é o momento de uso principal: estudo do dia a dia, véspera de teste, ou preparação para exame?
+- Quem é o concorrente real (explicações, livros de exercícios, YouTube, outras plataformas) e porque é que um aluno escolheria isto?
+- "Desafios" ou "Exercícios"? (Os alunos procuram "exercícios".)
+- Nome definitivo.
+
+**Validação do MVP**
+- Como chegam os primeiros 20–50 alunos (escolas, professores, redes sociais, explicadores)?
+- Que métricas, concretamente, provam "gostam", "voltam" e "querem pagar"? Com que limiares?
+- Como medir "voltam" sem cookies nem contas?
+
+**Negócio**
+- O que inclui o "Passe Exame" e quanto custa? Assinatura ou pagamento único?
+- Os pais pagam: como se lhes mostra valor (relatório de progresso? comparação com o exame?)
+- Há espaço para um produto para escolas/professores?
+
+**Produto**
+- A sequência semanal (no topo da página principal) faz sentido, ou deve ser substituída por algo ligado à matéria?
+- Para que serve o email agora?
+- Quando passar para a fase B (contas)? Que sinal do MVP justifica esse investimento?
+- Que papel exato deve ter a IA na fase B: dicas personalizadas, explicação do erro, exercícios gerados por aluno? Com que salvaguardas para menores?
+
+**Conteúdo**
+- Quem escreve e quem revê os próximos ~100 exercícios? Com que ritmo?
+- Prioridade: cobrir todos os capítulos, ou aprofundar os mais pesados no exame?
+- Criar um processo de revisão (professor parceiro?) antes de escalar.
+
+## 9. Como usar este documento numa sessão de produto
+
+- O objetivo dessa sessão é **pensar e decidir**, não programar. Não deve alterar código.
+- Usa o site para perceber o produto: `npx astro dev --background` e abre http://localhost:4321.
+- Ficheiros úteis para ler: `CLAUDE.md` (decisões técnicas), `src/data/competencias.json` (mapa do programa), `src/content/desafios/*.md` (exemplos de exercícios), `src/lib/mestria.ts` e `src/lib/recomendacao.ts` (as regras de personalização).
+- Regista cada decisão de produto na secção seguinte, com data e motivo, para as sessões de desenvolvimento a seguirem.
+
+## 10. Registo de decisões de produto
+
+| Data | Decisão | Motivo | Quem |
+|---|---|---|---|
+| 2026-11-03 | *(as decisões tomadas até aqui estão na secção 5)* | | |
