@@ -16,12 +16,13 @@ The user writes to you in English. All site text is **European Portuguese (pt-PT
 - **Website, not an app.** Opens in the browser, nothing to install.
 - **Desktop-first.** Base Tailwind classes target desktop; use `max-md:` variants to adapt for small screens. Must still work on phones.
 - **No detective/Murdle theme.** No case files, stamps, typewriter fonts, "caso", "pistas" or "detetive". The unit is a "desafio" made of "passos" (steps).
-- **Game mechanics:** steps that unlock, instant feedback per step, hints that cost stars (⭐⭐⭐), final explanation, weekly streak.
+- **Game mechanics:** steps that unlock, instant feedback per step, hints that cost stars (⭐⭐⭐), final explanation.
+- **No "desafio da semana".** Students look for exercises when they are studying and want them right away, so every challenge is always available from the top menu ("Desafios"). Don't build weekly-drop features.
 - **Profile (MVP = option A):** stored in the student's browser (localStorage), no accounts, no database, no personal data on servers. Store progress in a fixed, stable format so it can later move to a database.
 - **Phase B (near future):** real accounts + database (likely Supabase, EU region) and live AI personalisation. Do not build this yet, but don't make choices that block it.
 - **AI now:** only for drafting challenges at authoring time. Every challenge has `revisto: false` until a person who knows the subject reviews it; only `revisto: true` challenges are published.
 - **Recommendations in the MVP use simple, explainable rules**, not AI.
-- **Planned services:** Brevo (email, double opt-in), Umami Cloud (cookieless analytics). Not set up yet.
+- **Planned services:** Brevo (email, double opt-in), Umami Cloud (cookieless analytics). Not set up yet. The purpose of the email signup is open now that the weekly challenge is gone.
 - **Privacy:** users are minors. No tracking cookies, minimal data, privacy page required.
 
 ## Stack

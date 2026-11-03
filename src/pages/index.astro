@@ -9,7 +9,7 @@ const desafios = await getDesafios();
 const passos = [
   { titulo: 'Escolhe um desafio', texto: 'Ou deixa o site escolher, com base no que já sabes.' },
   { titulo: 'Resolve passo a passo', texto: 'Cada passo diz logo se acertaste. As dicas custam estrelas.' },
-  { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e a tua sequência semanal.' },
+  { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e o que treinar a seguir.' },
 ];
 ---
 
@@ -19,11 +19,10 @@ const passos = [
       <img src="/favicon.svg" alt="" class="size-[30px]" />
       FQ em Jogo
     </a>
-    <nav class="flex gap-8 text-sm font-medium text-tinta-suave max-md:hidden">
-      <a href="/desafios" class="hover:text-tinta">Desafios</a>
-      <a href="#como-funciona" class="hover:text-tinta">Como funciona</a>
-      <a href="#email" class="hover:text-tinta">Desafio da semana</a>
-      <a href="#passe-exame" class="hover:text-tinta">Passe Exame</a>
+    <nav class="flex gap-8 text-sm font-medium text-tinta-suave">
+      <a href="/desafios" class="font-semibold text-tinta hover:text-primaria">Desafios</a>
+      <a href="#como-funciona" class="hover:text-tinta max-md:hidden">Como funciona</a>
+      <a href="#passe-exame" class="hover:text-tinta max-md:hidden">Passe Exame</a>
     </nav>
     <a href="/perfil" class="rounded-full bg-tinta px-4 py-2 text-sm font-semibold whitespace-nowrap text-white">
       O meu perfil
@@ -62,13 +61,6 @@ const passos = [
     </section>
 
     <!-- Secções seguintes: serão construídas nos próximos passos -->
-
-    <section id="email" class="bg-primaria py-20 text-white">
-      <div class="mx-auto max-w-6xl px-8 max-md:px-5">
-        <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Recebe o desafio da semana</h2>
-        <p class="mt-2 opacity-80">Em construção.</p>
-      </div>
-    </section>
 
     <section id="passe-exame" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
       <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Passe Exame — em breve</h2>
