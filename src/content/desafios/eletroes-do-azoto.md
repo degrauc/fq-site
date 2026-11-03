@@ -36,6 +36,15 @@ passos:
     titulo: "Os três eletrões 2p"
     enunciado: "Há três orbitais 2p, com a mesma energia. Como se distribuem os 3 eletrões 2p do azoto? (Cada seta é um eletrão; cada caixa é uma orbital.)"
     competencia: q10-eletroes-configuracao
+    visual:
+      tipo: diagrama-orbitais
+      legenda: "Já preenchemos 1s e 2s. As três caixas 2p estão à mesma altura: têm a mesma energia."
+      atomos:
+        - nome: "N"
+          niveis:
+            - { rotulo: "1s", caixas: ["↑↓"] }
+            - { rotulo: "2s", caixas: ["↑↓"] }
+            - { rotulo: "2p", caixas: ["", "", ""] }
     opcoes:
       - { id: a, texto: "[↑↓] [↑] [  ]" }
       - { id: b, texto: "[↑] [↑] [↑]" }
@@ -73,6 +82,23 @@ passos:
       - "Distribui os 4 eletrões 2p pelas três orbitais: primeiro um em cada, depois emparelha."
     sucesso: "Certo: [↑↓] [↑] [↑], dois eletrões desemparelhados."
     resolucao: "O oxigénio é 1s² 2s² 2p⁴. Os 4 eletrões 2p ficam [↑↓] [↑] [↑]: há 2 eletrões desemparelhados."
+
+revelacao:
+  titulo: "Azoto e oxigénio, lado a lado"
+  visual:
+    tipo: diagrama-orbitais
+    legenda: "No azoto, cada orbital 2p tem um eletrão (3 desemparelhados). No oxigénio, o 4.º eletrão 2p tem de emparelhar (2 desemparelhados)."
+    atomos:
+      - nome: "N"
+        niveis:
+          - { rotulo: "1s", caixas: ["↑↓"] }
+          - { rotulo: "2s", caixas: ["↑↓"] }
+          - { rotulo: "2p", caixas: ["↑", "↑", "↑"] }
+      - nome: "O"
+        niveis:
+          - { rotulo: "1s", caixas: ["↑↓"] }
+          - { rotulo: "2s", caixas: ["↑↓"] }
+          - { rotulo: "2p", caixas: ["↑↓", "↑", "↑"] }
 ---
 
 O azoto tem configuração **1s² 2s² 2p³**. Os eletrões ocupam primeiro as orbitais de menor energia (Princípio da Construção), cada orbital tem no máximo dois eletrões (Princípio de Exclusão de Pauli) e, em orbitais com a mesma energia, o número de eletrões desemparelhados é o maior possível.

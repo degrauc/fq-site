@@ -1,0 +1,59 @@
+---
+// Diagrama de caixas: cada caixa é uma orbital, cada seta um eletrão.
+// Os níveis vêm do menos para o mais energético e são desenhados de baixo para cima.
+interface Props {
+  atomos: { nome: string; niveis: { rotulo: string; caixas: string[] }[] }[];
+}
+const { atomos } = Astro.props;
+
+const LADO = 34, GAP = 4, PASSO = 54, TOPO = 40;
+const maxNiveis = Math.max(...atomos.map((a) => a.niveis.length));
+const altura = TOPO + maxNiveis * PASSO + 12;
+const larguraAtomo = (a: (typeof atomos)[number]) => 52 + Math.max(...a.niveis.map((n) => n.caixas.length)) * (LADO + GAP);
+let x = 44;
+const colunas = atomos.map((a) => {
+  const col = { ...a, x };
+  x += larguraAtomo(a) + 36;
+  return col;
+});
+const largura = x - 20;
+const yNivel = (i: number) => altura - 12 - (i + 1) * PASSO + (PASSO - LADO);
+
+// Setas de eletrões dentro de uma caixa.
+const setas = (conteudo: string) => {
+  const s = [...conteudo];
+  return s.map((c, i) => ({ cima: c === '↑', dx: s.length === 1 ? LADO / 2 : i === 0 ? LADO * 0.3 : LADO * 0.7 }));
+};
+// Seta vertical com ponta completa.
+const desenhoSeta = (dx: number, cima: boolean) => {
+  const [y1, y2] = cima ? [LADO - 6, 6] : [6, LADO - 6];
+  const p = cima ? 6 : -6;
+  return `M ${dx} ${y1} L ${dx} ${y2} M ${dx - 4.5} ${y2 + p} L ${dx} ${y2} L ${dx + 4.5} ${y2 + p}`;
+};
+---
+
+<svg viewBox={`0 0 ${largura} ${altura}`} role="img" aria-label={`Diagrama de orbitais: ${atomos.map((a) => a.nome).join(' e ')}`} class="mx-auto block h-auto w-full" style={`max-width: ${largura * 1.3}px`}>
+  <!-- eixo da energia -->
+  <line x1="18" y1={altura - 10} x2="18" y2="20" class="stroke-tinta-suave" stroke-width="1.5" />
+  <path d="M 18 12 L 13 22 L 23 22 Z" class="fill-tinta-suave" />
+  <text x="12" y={altura / 2} transform={`rotate(-90 12 ${altura / 2})`} text-anchor="middle" class="fill-tinta-suave text-[12px]">Energia</text>
+
+  {colunas.map((a) => (
+    <g>
+      <text x={a.x} y="22" class="fill-tinta font-titulo text-[22px] font-extrabold">{a.nome}</text>
+      {a.niveis.map((n, i) => (
+        <g transform={`translate(${a.x} ${yNivel(i)})`}>
+          <text x="0" y={LADO / 2 + 5} class="fill-tinta-suave font-formula text-[14px]">{n.rotulo}</text>
+          {n.caixas.map((c, j) => (
+            <g transform={`translate(${44 + j * (LADO + GAP)} 0)`}>
+              <rect width={LADO} height={LADO} rx="4" class="fill-cartao stroke-quimica" stroke-width="1.8" />
+              {setas(c).map((s) => (
+                <path d={desenhoSeta(s.dx, s.cima)} class="stroke-quimica" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              ))}
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  ))}
+</svg>

@@ -1,0 +1,79 @@
+---
+// Gráfico de linhas (curva de aquecimento, velocidade-tempo, concentração-tempo…).
+// Sem "marcas" nos eixos, o gráfico é qualitativo: mostra a forma, não os números.
+import { traco, preenchimento, num, seta, type Cor } from './cores';
+
+interface Eixo { rotulo: string; min: number; max: number; marcas?: number[] }
+interface Props {
+  descricao: string;
+  eixo_x: Eixo;
+  eixo_y: Eixo;
+  series: { nome: string; cor: Cor; pontos: [number, number][] }[];
+  zonas?: { de: number; ate: number; texto: string }[];
+  // posicao: onde fica o texto em relação ao ponto (para não tapar as linhas)
+  anotacoes?: { x: number; y: number; texto: string; posicao?: 'acima-direita' | 'abaixo-esquerda' }[];
+}
+const { descricao, eixo_x, eixo_y, series, zonas = [], anotacoes = [] } = Astro.props;
+
+const W = 640, H = 340;
+const legenda = series.length > 1;
+const m = { esq: 58, dir: 24, cima: legenda ? 44 : 22, baixo: 52 };
+const X = (x: number) => m.esq + ((x - eixo_x.min) / (eixo_x.max - eixo_x.min)) * (W - m.esq - m.dir);
+const Y = (y: number) => H - m.baixo - ((y - eixo_y.min) / (eixo_y.max - eixo_y.min)) * (H - m.cima - m.baixo);
+const caminho = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'} ${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' ');
+
+const baseY = H - m.baixo;
+const eixoX = seta(m.esq, baseY, W - m.dir + 10, baseY, 8);
+const eixoY = seta(m.esq, baseY, m.esq, m.cima - 10, 8);
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={descricao} class="block h-auto w-full">
+  {zonas.map((z, i) => (
+    <g>
+      <rect x={X(z.de)} y={m.cima} width={X(z.ate) - X(z.de)} height={baseY - m.cima} class={i % 2 ? 'fill-trilho/50' : 'fill-trilho'} />
+      <text x={(X(z.de) + X(z.ate)) / 2} y={m.cima + 18} text-anchor="middle" class="fill-tinta-suave text-[12px] font-semibold">{z.texto}</text>
+    </g>
+  ))}
+
+  <!-- eixos -->
+  <path d={eixoX.linha} class="stroke-tinta" stroke-width="1.5" fill="none" />
+  <path d={eixoX.ponta} class="fill-tinta" />
+  <path d={eixoY.linha} class="stroke-tinta" stroke-width="1.5" fill="none" />
+  <path d={eixoY.ponta} class="fill-tinta" />
+  <text x={W - m.dir} y={H - 14} text-anchor="end" class="fill-tinta-suave text-[13px]">{eixo_x.rotulo}</text>
+  <text x={m.esq + 12} y={m.cima - 2} class="fill-tinta-suave text-[13px]">{eixo_y.rotulo}</text>
+
+  {eixo_x.marcas?.map((v) => (
+    <g>
+      <line x1={X(v)} y1={baseY} x2={X(v)} y2={baseY + 5} class="stroke-tinta" />
+      <text x={X(v)} y={baseY + 19} text-anchor="middle" class="fill-tinta-suave font-formula text-[11px]">{num(v)}</text>
+    </g>
+  ))}
+  {eixo_y.marcas?.map((v) => (
+    <g>
+      <line x1={m.esq - 5} y1={Y(v)} x2={m.esq} y2={Y(v)} class="stroke-tinta" />
+      <line x1={m.esq} y1={Y(v)} x2={W - m.dir} y2={Y(v)} class="stroke-linha" stroke-dasharray="3 4" />
+      <text x={m.esq - 9} y={Y(v) + 4} text-anchor="end" class="fill-tinta-suave font-formula text-[11px]">{num(v)}</text>
+    </g>
+  ))}
+
+  {series.map((s) => (
+    <path d={caminho(s.pontos)} class={traco[s.cor]} stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  ))}
+
+  {anotacoes.map((a) => (
+    <g>
+      <circle cx={X(a.x)} cy={Y(a.y)} r="4.5" class="fill-tinta" />
+      {a.posicao === 'abaixo-esquerda'
+        ? <text x={X(a.x) - 9} y={Y(a.y) + 22} text-anchor="end" class="fill-tinta text-[13px] font-semibold">{a.texto}</text>
+        : <text x={X(a.x) + 9} y={Y(a.y) - 9} class="fill-tinta text-[13px] font-semibold">{a.texto}</text>}
+    </g>
+  ))}
+
+  {legenda && series.map((s, i) => (
+    <g transform={`translate(${m.esq + 14 + i * 120} 16)`}>
+      <rect width="18" height="6" y="-3" rx="3" class={preenchimento[s.cor]} />
+      <text x="26" y="4" class="fill-tinta text-[13px] font-semibold">{s.nome}</text>
+    </g>
+  ))}
+</svg>

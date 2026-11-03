@@ -19,6 +19,20 @@ passos:
     titulo: "Fundir o gelo"
     enunciado: "Que energia é necessária para fundir todo o cubo de gelo? Apresenta o resultado em kJ."
     competencia: f10-term-mudancas-fase
+    visual:
+      tipo: grafico
+      descricao: "Curva de aquecimento do gelo: a temperatura fica em 0 °C enquanto o gelo funde e só depois sobe"
+      legenda: "Enquanto o gelo funde, recebe energia mas a temperatura **não sobe**: toda a energia vai para a mudança de fase."
+      eixo_x: { rotulo: "Energia recebida pelo gelo", min: 0, max: 24 }
+      eixo_y: { rotulo: "Temperatura / °C", min: -6, max: 30, marcas: [0, 25] }
+      series:
+        - nome: "Gelo / água"
+          cor: fisica
+          pontos: [[0, 0], [16.7, 0], [21.9, 25]]
+      zonas:
+        - { de: 0, ate: 16.7, texto: "o gelo funde (sempre a 0 °C)" }
+      anotacoes:
+        - { x: 16.7, y: 0, texto: "todo fundido" }
     resposta: { valor: 16.7, tolerancia: 0.2, unidade: "kJ" }
     erros:
       - quando: { entre: [16500, 16900] }
@@ -90,6 +104,18 @@ passos:
       - "0,250 × 4180 × (25 − *T*) = 0,050 × 3,34 × 10⁵ + 0,050 × 4180 × *T*"
     sucesso: "Certo! Cerca de 7,5 °C."
     resolucao: "Energia cedida pelo sumo = energia para fundir o gelo + energia para aquecer a água de fusão: 0,250 × 4180 × (25 − T) = 0,050 × 3,34 × 10⁵ + 0,050 × 4180 × T. Fica 26 125 − 1045 T = 16 700 + 209 T, logo T = 9425 ÷ 1254 ≈ 7,5 °C."
+
+revelacao:
+  titulo: "O balanço energético"
+  visual:
+    tipo: barras-energia
+    descricao: "O sumo cede 18,3 kJ; o gelo recebe 16,7 kJ para fundir e 1,6 kJ para a água de fusão aquecer"
+    legenda: "A energia que o sumo cede (barra de cima) é igual à soma das duas que o gelo recebe."
+    unidade: "kJ"
+    barras:
+      - { rotulo: "O sumo cede (de 25 °C até 7,5 °C)", valor: 18.3, cor: fisica }
+      - { rotulo: "Para fundir o gelo", valor: 16.7, cor: quimica }
+      - { rotulo: "Para aquecer a água de fusão (de 0 °C até 7,5 °C)", valor: 1.6, cor: estrela }
 ---
 
 O sumo cede energia ao arrefecer, e essa energia vai para duas coisas:

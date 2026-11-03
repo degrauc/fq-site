@@ -1,0 +1,118 @@
+---
+// Moléculas em modelo de bolas e varetas, com a geometria certa.
+// "agua-ligacoes-h" mostra três moléculas de água ligadas por ligações de hidrogénio.
+interface Props {
+  molecula: 'h2o' | 'ch4' | 'co2' | 'agua-ligacoes-h';
+  cargas: boolean;
+}
+const { molecula, cargas } = Astro.props;
+
+type Atomo = { x: number; y: number; el: 'O' | 'H' | 'C' };
+type Ligacao = { de: Atomo; para: Atomo; tipo?: 'dupla' | 'cunha' | 'tracejada' };
+const atomos: Atomo[] = [];
+const ligacoes: Ligacao[] = [];
+const pares: { x: number; y: number }[] = []; // pares não ligantes (dois pontos cada)
+const pontesH: { x1: number; y1: number; x2: number; y2: number }[] = [];
+const cargasTxt: { x: number; y: number; t: string }[] = [];
+
+// Uma molécula de água em (cx, cy), rodada "rot" graus. Ângulo H–O–H ≈ 104,5°.
+function agua(cx: number, cy: number, rot: number, raio = 55) {
+  const r = (rot * Math.PI) / 180;
+  const pos = (lx: number, ly: number) => ({ x: cx + lx * Math.cos(r) - ly * Math.sin(r), y: cy + lx * Math.sin(r) + ly * Math.cos(r) });
+  const k = raio / 55;
+  const O: Atomo = { ...pos(0, 0), el: 'O' };
+  const H1: Atomo = { ...pos(-43 * k, 34 * k), el: 'H' };
+  const H2: Atomo = { ...pos(43 * k, 34 * k), el: 'H' };
+  atomos.push(O, H1, H2);
+  ligacoes.push({ de: O, para: H1 }, { de: O, para: H2 });
+  pares.push(pos(-22 * k, -30 * k), pos(22 * k, -30 * k));
+  if (cargas) cargasTxt.push({ ...pos(0, -52 * k), t: 'δ−' }, { ...pos(-62 * k, 58 * k), t: 'δ+' }, { ...pos(62 * k, 58 * k), t: 'δ+' });
+  return { O, H1, H2 };
+}
+
+let vb = '0 0 200 170';
+if (molecula === 'h2o') {
+  agua(100, 82, 0);
+} else if (molecula === 'co2') {
+  const O1: Atomo = { x: 38, y: 85, el: 'O' }, C: Atomo = { x: 100, y: 85, el: 'C' }, O2: Atomo = { x: 162, y: 85, el: 'O' };
+  atomos.push(O1, C, O2);
+  ligacoes.push({ de: C, para: O1, tipo: 'dupla' }, { de: C, para: O2, tipo: 'dupla' });
+  if (cargas) cargasTxt.push({ x: 38, y: 55, t: 'δ−' }, { x: 100, y: 55, t: 'δ+' }, { x: 162, y: 55, t: 'δ−' });
+} else if (molecula === 'ch4') {
+  const C: Atomo = { x: 100, y: 88, el: 'C' };
+  const hs: [Atomo, Ligacao['tipo']][] = [
+    [{ x: 100, y: 30, el: 'H' }, undefined],
+    [{ x: 46, y: 116, el: 'H' }, undefined],
+    [{ x: 152, y: 124, el: 'H' }, 'cunha'],
+    [{ x: 128, y: 146, el: 'H' }, 'tracejada'],
+  ];
+  atomos.push(C);
+  for (const [h, tipo] of hs) {
+    atomos.push(h);
+    ligacoes.push({ de: C, para: h, tipo });
+  }
+} else {
+  vb = '0 0 330 270';
+  const w1 = agua(120, 115, 0, 48);
+  const w2 = agua(210, 190, -90, 48);
+  const w3 = agua(215, 70, 21, 48);
+  pontesH.push({ x1: w1.H2.x, y1: w1.H2.y, x2: w2.O.x, y2: w2.O.y });
+  pontesH.push({ x1: w3.H1.x, y1: w3.H1.y, x2: w1.O.x, y2: w1.O.y });
+}
+
+const raio = { O: 19, C: 17, H: 12 };
+const estilo = {
+  O: 'fill-quimica stroke-quimica',
+  C: 'fill-tinta stroke-tinta',
+  H: 'fill-cartao stroke-linha-forte',
+};
+const texto = { O: 'fill-white', C: 'fill-white', H: 'fill-tinta' };
+const nomes = { h2o: 'água, angular', ch4: 'metano, tetraédrica', co2: 'dióxido de carbono, linear', 'agua-ligacoes-h': 'moléculas de água unidas por ligações de hidrogénio' };
+
+// Linhas paralelas para ligações duplas.
+const duplas = (l: Ligacao) => {
+  const dx = l.para.x - l.de.x, dy = l.para.y - l.de.y, n = Math.hypot(dx, dy);
+  const ox = (-dy / n) * 5, oy = (dx / n) * 5;
+  return [ox, -ox].map((o, i) => ({ x1: l.de.x + o, y1: l.de.y + (i ? -oy : oy), x2: l.para.x + o, y2: l.para.y + (i ? -oy : oy) }));
+};
+const cunha = (l: Ligacao) => {
+  const dx = l.para.x - l.de.x, dy = l.para.y - l.de.y, n = Math.hypot(dx, dy);
+  const ox = (-dy / n) * 6, oy = (dx / n) * 6;
+  return `M ${l.de.x} ${l.de.y} L ${l.para.x + ox} ${l.para.y + oy} L ${l.para.x - ox} ${l.para.y - oy} Z`;
+};
+---
+
+<svg viewBox={vb} role="img" aria-label={`Molécula: ${nomes[molecula]}`} class="mx-auto block h-auto w-full max-w-xs">
+  {pontesH.map((p) => (
+    <g>
+      <line {...p} class="stroke-quimica" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" />
+    </g>
+  ))}
+  {pontesH.length > 0 && (
+    <text x="20" y="258" class="fill-quimica text-[13px] font-semibold">- - - ligação de hidrogénio</text>
+  )}
+
+  {ligacoes.map((l) =>
+    l.tipo === 'dupla' ? duplas(l).map((d) => <line {...d} class="stroke-tinta-suave" stroke-width="4" />)
+    : l.tipo === 'cunha' ? <path d={cunha(l)} class="fill-tinta-suave" />
+    : <line x1={l.de.x} y1={l.de.y} x2={l.para.x} y2={l.para.y} class="stroke-tinta-suave" stroke-width="4" stroke-dasharray={l.tipo === 'tracejada' ? '3 4' : undefined} />,
+  )}
+
+  {pares.map((p) => (
+    <g class="fill-quimica">
+      <circle cx={p.x - 4} cy={p.y} r="2.6" />
+      <circle cx={p.x + 4} cy={p.y} r="2.6" />
+    </g>
+  ))}
+
+  {atomos.map((a) => (
+    <g>
+      <circle cx={a.x} cy={a.y} r={raio[a.el]} class={estilo[a.el]} stroke-width="2" />
+      <text x={a.x} y={a.y + 5} text-anchor="middle" class={`${texto[a.el]} text-[14px] font-bold`}>{a.el}</text>
+    </g>
+  ))}
+
+  {cargasTxt.map((c) => (
+    <text x={c.x} y={c.y} text-anchor="middle" class="fill-tinta font-formula text-[13px] font-semibold">{c.t}</text>
+  ))}
+</svg>

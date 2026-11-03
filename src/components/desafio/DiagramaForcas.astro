@@ -1,0 +1,69 @@
+---
+// Diagrama de forças sobre uma pessoa em cima de uma balança, dentro de um elevador.
+// O comprimento das setas é proporcional à intensidade; sem valor, a seta fica
+// tracejada com "?" (é o que o aluno tem de calcular).
+import { seta, num } from './cores';
+
+interface Props {
+  forcas: { nome: string; sentido: 'cima' | 'baixo'; valor?: number }[];
+  unidade: string;
+  aceleracao?: 'cima' | 'baixo' | 'nula';
+}
+const { forcas, unidade, aceleracao } = Astro.props;
+
+const cx = 130, cy = 168; // centro de massa
+const conhecidos = forcas.map((f) => f.valor ?? 0);
+const maior = Math.max(...conhecidos, 1);
+const desenho = forcas.map((f) => {
+  // Sem valor, a seta fica curta de propósito: qualquer outro comprimento sugeriria uma resposta.
+  const comp = f.valor ? 30 + (f.valor / maior) * 75 : 42;
+  const dir = f.sentido === 'cima' ? -1 : 1;
+  const s = seta(cx, cy, cx, cy + dir * comp, 11);
+  return {
+    ...f,
+    ...s,
+    tracejada: f.valor === undefined,
+    texto: `${f.nome} = ${f.valor === undefined ? '?' : `${num(f.valor)} ${unidade}`}`,
+    textoY: cy + dir * comp + 5,
+    cor: f.nome.startsWith('N') ? 'fisica' : 'tinta',
+  };
+});
+const setaA = aceleracao && aceleracao !== 'nula'
+  ? seta(262, 168, 262, aceleracao === 'cima' ? 108 : 228, 10)
+  : null;
+---
+
+<svg viewBox="0 0 310 300" role="img" aria-label={`Diagrama de forças: ${desenho.map((d) => d.texto).join(', ')}`} class="mx-auto block h-auto w-full max-w-sm">
+  <!-- elevador -->
+  <line x1="130" y1="0" x2="130" y2="18" class="stroke-linha-forte" stroke-width="3" />
+  <rect x="40" y="18" width="180" height="270" rx="10" class="fill-trilho/40 stroke-linha-forte" stroke-width="2" />
+
+  <!-- balança e pessoa -->
+  <rect x="96" y="252" width="68" height="12" rx="4" class="fill-linha-forte" />
+  <g class="fill-cartao stroke-linha-forte" stroke-width="2">
+    <circle cx="130" cy="98" r="14" />
+    <rect x="113" y="116" width="34" height="76" rx="14" />
+    <rect x="116" y="190" width="11" height="62" rx="5" />
+    <rect x="133" y="190" width="11" height="62" rx="5" />
+  </g>
+
+  <!-- forças -->
+  {desenho.map((d) => (
+    <g class={d.cor === 'fisica' ? 'fill-fisica stroke-fisica' : 'fill-tinta stroke-tinta'}>
+      <path d={d.linha} stroke-width="4" fill="none" stroke-dasharray={d.tracejada ? '7 5' : undefined} />
+      <path d={d.ponta} stroke="none" />
+      <text x={cx + 14} y={d.textoY} stroke="none" class="font-formula text-[13px] font-semibold">{d.texto}</text>
+    </g>
+  ))}
+  <circle cx={cx} cy={cy} r="4" class="fill-tinta" />
+
+  <!-- aceleração -->
+  {setaA && (
+    <g class="fill-estrela stroke-estrela">
+      <path d={setaA.linha} stroke-width="4" fill="none" />
+      <path d={setaA.ponta} stroke="none" />
+      <text x="272" y="172" stroke="none" class="fill-treinar-texto font-formula text-[14px] font-bold">a</text>
+    </g>
+  )}
+  {aceleracao === 'nula' && <text x="246" y="172" class="fill-treinar-texto font-formula text-[13px] font-bold">a = 0</text>}
+</svg>

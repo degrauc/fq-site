@@ -42,9 +42,9 @@ passos:
     competencia: q10-ligacao-geometria-polaridade
     rotulo_escolha: "A molécula é"
     itens:
-      - { id: h2o, rotulo: "H₂O (angular)" }
-      - { id: ch4, rotulo: "CH₄ (tetraédrica)" }
-      - { id: co2, rotulo: "CO₂ (linear)" }
+      - { id: h2o, rotulo: "H₂O (angular)", visual: { tipo: molecula, molecula: h2o } }
+      - { id: ch4, rotulo: "CH₄ (tetraédrica)", visual: { tipo: molecula, molecula: ch4 } }
+      - { id: co2, rotulo: "CO₂ (linear)", visual: { tipo: molecula, molecula: co2 } }
     opcoes:
       - { id: polar, texto: "Polar" }
       - { id: apolar, texto: "Apolar" }
@@ -81,6 +81,13 @@ passos:
       - "Ferver é vencer as forças *entre* moléculas, não as ligações *dentro* das moléculas."
     sucesso: "Exatamente."
     resolucao: "Ferver é separar as moléculas umas das outras. Entre moléculas de água há ligações de hidrogénio, muito mais fortes do que as forças de Van der Waals entre moléculas de metano. As ligações covalentes não se partem."
+
+revelacao:
+  titulo: "Ligações de hidrogénio"
+  visual:
+    tipo: molecula
+    molecula: agua-ligacoes-h
+    legenda: "O hidrogénio (δ+) de uma molécula de água é atraído pelo oxigénio (δ−) de outra. Para a água ferver, é preciso vencer estas ligações."
 ---
 
 A água e o metano têm massas molares quase iguais, por isso a diferença tem de estar nas **forças entre as moléculas**.

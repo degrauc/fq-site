@@ -13,14 +13,82 @@ const competencia = z
   });
 
 // Desenhos que um passo ou item pode mostrar (ver src/components/desafio/Visual.astro).
+// Todos aceitam "legenda" (texto curto por baixo do desenho).
+const cor = z.enum(['fisica', 'quimica', 'certo', 'estrela', 'tinta']);
+const eixo = z.object({
+  rotulo: z.string(),
+  min: z.number(),
+  max: z.number(),
+  marcas: z.array(z.number()).optional(), // sem marcas = gráfico qualitativo
+});
+const comLegenda = { legenda: z.string().optional() };
+
 const visual = z.discriminatedUnion('tipo', [
-  z.object({ tipo: z.literal('orbital'), orbital: z.enum(['1s', '2s', '2px', '2py', '2pz']) }),
+  z.object({ ...comLegenda, tipo: z.literal('orbital'), orbital: z.enum(['1s', '2s', '2px', '2py', '2pz']) }),
   z.object({
+    ...comLegenda,
     tipo: z.literal('espectro-fotoeletronico'),
     picos: z.array(z.object({ energia: z.number(), eletroes: z.number(), rotulo: z.string() })),
     descricao: z.string(),
   }),
-  z.object({ tipo: z.literal('imagem'), src: z.string(), alt: z.string() }),
+  z.object({ ...comLegenda, tipo: z.literal('imagem'), src: z.string(), alt: z.string() }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('diagrama-orbitais'),
+    // Níveis do menos para o mais energético; cada caixa é "", "↑" ou "↑↓".
+    atomos: z.array(z.object({
+      nome: z.string(),
+      niveis: z.array(z.object({ rotulo: z.string(), caixas: z.array(z.enum(['', '↑', '↓', '↑↓'])) })),
+    })).min(1),
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('grafico'),
+    descricao: z.string(),
+    eixo_x: eixo,
+    eixo_y: eixo,
+    series: z.array(z.object({ nome: z.string(), cor, pontos: z.array(z.tuple([z.number(), z.number()])) })).min(1),
+    zonas: z.array(z.object({ de: z.number(), ate: z.number(), texto: z.string() })).optional(),
+    anotacoes: z.array(z.object({
+      x: z.number(),
+      y: z.number(),
+      texto: z.string(),
+      posicao: z.enum(['acima-direita', 'abaixo-esquerda']).optional(),
+    })).optional(),
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('barras-energia'),
+    descricao: z.string(),
+    unidade: z.string(),
+    barras: z.array(z.object({ rotulo: z.string(), valor: z.number(), cor })).min(1),
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('molecula'),
+    molecula: z.enum(['h2o', 'ch4', 'co2', 'agua-ligacoes-h']),
+    cargas: z.boolean().default(false), // mostrar δ+ e δ−
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('diagrama-forcas'),
+    // Sem "valor", a seta fica tracejada com "?" (para o aluno calcular).
+    forcas: z.array(z.object({ nome: z.string(), sentido: z.enum(['cima', 'baixo']), valor: z.number().optional() })).min(1),
+    unidade: z.string().default('N'),
+    aceleracao: z.enum(['cima', 'baixo', 'nula']).optional(),
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('onda'),
+    descricao: z.string(),
+    segmentos: z.array(z.object({ meio: z.string(), comprimento: z.number().positive(), rotulo: z.string() })).min(1),
+  }),
+  z.object({
+    ...comLegenda,
+    tipo: z.literal('escala-ph'),
+    descricao: z.string(),
+    marcas: z.array(z.object({ ph: z.number().min(0).max(14), rotulo: z.string() })).min(1),
+  }),
 ]);
 
 // Valores de referência mostrados como "fichas" (por ex. dados de um problema).

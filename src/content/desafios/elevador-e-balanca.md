@@ -19,6 +19,13 @@ passos:
     titulo: "O elevador arranca para cima"
     enunciado: "O elevador começa a subir com uma aceleração de módulo 2,0 m s⁻². Quanto marca a balança?"
     competencia: f11-int-leis-newton
+    visual:
+      tipo: diagrama-forcas
+      legenda: "A seta de N está curta e tracejada porque ainda não sabes a sua intensidade. A aceleração **a** aponta para cima: N tem de ser maior ou menor do que P?"
+      aceleracao: cima
+      forcas:
+        - { nome: "P", sentido: baixo, valor: 600 }
+        - { nome: "N", sentido: cima }
     resposta: { valor: 720, tolerancia: 1, unidade: "N" }
     erros:
       - quando: { entre: [599, 601] }
@@ -59,6 +66,13 @@ passos:
     titulo: "O elevador trava no último andar"
     enunciado: "Ainda a subir, o elevador trava: a velocidade passa de 3,0 m s⁻¹ para zero em 1,5 s, com aceleração constante. Quanto marca a balança durante a travagem?"
     competencia: f11-int-leis-newton
+    visual:
+      tipo: diagrama-forcas
+      legenda: "A subir e a travar, a velocidade aponta para cima, mas a aceleração aponta para baixo. N será maior ou menor do que P?"
+      aceleracao: baixo
+      forcas:
+        - { nome: "P", sentido: baixo, valor: 600 }
+        - { nome: "N", sentido: cima }
     resposta: { valor: 480, tolerancia: 1, unidade: "N" }
     erros:
       - quando: { entre: [719, 721] }
@@ -72,6 +86,23 @@ passos:
       - "a = (0 − 3,0) / 1,5 = −2,0 m s⁻²: aponta para baixo. Depois usa N − P = m × a."
     sucesso: "Certo: N = 60 × (10 − 2,0) = 480 N. A Marta sente-se mais leve."
     resolucao: "a = Δv ÷ Δt = (0 − 3,0) ÷ 1,5 = −2,0 m s⁻² (aponta para baixo). N = m (g + a) = 60 × (10 − 2,0) = 480 N."
+
+revelacao:
+  titulo: "A viagem toda, num gráfico"
+  visual:
+    tipo: grafico
+    descricao: "Gráfico velocidade-tempo do elevador: acelera até 3,0 m/s em 1,5 s, sobe com velocidade constante e trava em 1,5 s"
+    legenda: "A balança marca mais quando a aceleração aponta para cima, o peso quando a velocidade é constante, e menos quando a aceleração aponta para baixo."
+    eixo_x: { rotulo: "Tempo / s", min: 0, max: 8, marcas: [0, 1.5, 6, 7.5] }
+    eixo_y: { rotulo: "Velocidade / m s⁻¹", min: 0, max: 4.2, marcas: [3] }
+    series:
+      - nome: "Velocidade"
+        cor: fisica
+        pontos: [[0, 0], [1.5, 3], [6, 3], [7.5, 0]]
+    zonas:
+      - { de: 0, ate: 1.5, texto: "720 N" }
+      - { de: 1.5, ate: 6, texto: "600 N" }
+      - { de: 6, ate: 7.5, texto: "480 N" }
 ---
 
 A balança não mede o peso: mede a **força normal**. Pela 2.ª lei de Newton, com o sentido positivo para cima:

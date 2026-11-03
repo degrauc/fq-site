@@ -57,6 +57,12 @@ passos:
     titulo: "O comprimento de onda do ribombar"
     enunciado: "O ribombar do trovão tem uma frequência de cerca de 50 Hz. Qual é o comprimento de onda desse som no ar?"
     competencia: f11-ondas-v-f-lambda
+    visual:
+      tipo: onda
+      descricao: "Onda sonora no ar, com o comprimento de onda por calcular"
+      legenda: "O comprimento de onda é a distância entre duas cristas seguidas."
+      segmentos:
+        - { meio: "Ar", comprimento: 6.8, rotulo: "λ = ?" }
     resposta: { valor: 6.8, tolerancia: 0.05, unidade: "m" }
     erros:
       - quando: { entre: [16900, 17100] }
@@ -94,6 +100,16 @@ passos:
       - "Quando uma onda muda de meio, a frequência fica igual. O que muda?"
     sucesso: "Exatamente: λ = 1500 ÷ 50 = 30 m."
     resolucao: "A frequência é imposta pela fonte e não muda: continua 50 Hz. Na água, v = 1500 m s⁻¹, logo λ = 1500 ÷ 50 = 30 m. O comprimento de onda aumenta."
+
+revelacao:
+  titulo: "Do ar para a água"
+  visual:
+    tipo: onda
+    descricao: "A mesma onda sonora no ar, com comprimento de onda de 6,8 m, e na água, com 30 m"
+    legenda: "A frequência é a mesma nos dois meios (50 Hz). Na água o som é mais rápido, por isso cada oscilação ocupa mais espaço."
+    segmentos:
+      - { meio: "Ar · 340 m/s", comprimento: 6.8, rotulo: "λ = 6,8 m" }
+      - { meio: "Água · 1500 m/s", comprimento: 30, rotulo: "λ = 30 m" }
 ---
 
 O som é uma **onda mecânica longitudinal**: precisa de um meio e as partículas oscilam na direção de propagação.

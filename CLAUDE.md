@@ -48,7 +48,9 @@ src/data/competencias.json  skill map (AE March 2026); ids must never change
 src/lib/verificar.ts        checks answers + matches common mistakes ("erros")
 src/lib/jogo.ts             browser interaction of a challenge
 src/lib/progresso.ts        saves attempts in the browser (versioned format)
-src/components/desafio/     Desafio, Visual (Orbital, Espectro, imagem), Dados
+src/components/desafio/     Desafio, Dados, Visual → desenhos SVG: Orbital, Espectro, DiagramaOrbitais,
+                            Grafico, BarrasEnergia, Molecula, DiagramaForcas, Onda, EscalaPh
+                            (a step visual must help think, never give the answer away)
 src/pages/desafios/         list + one page per challenge
 src/lib/mestria.ts          0–100% score per skill (explainable rules, shown on the profile page)
 src/lib/recomendacao.ts     picks next challenges, always with a reason

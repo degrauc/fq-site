@@ -1,0 +1,63 @@
+---
+// Onda sinusoidal que atravessa um ou mais meios. O comprimento de onda
+// desenhado é proporcional ao real, e a frequência (nº de oscilações por
+// segundo) é a mesma em todos os meios.
+import { seta } from './cores';
+
+interface Props {
+  descricao: string;
+  segmentos: { meio: string; comprimento: number; rotulo: string }[];
+}
+const { descricao, segmentos } = Astro.props;
+
+const W = 640, H = 200, meio = 92, A = 34;
+const largura = W / segmentos.length;
+const menor = Math.min(...segmentos.map((s) => s.comprimento));
+const lambdaPx = segmentos.map((s) => Math.min(56 * (s.comprimento / menor), largura * 0.85));
+
+// Curva contínua: a fase acumula-se de um meio para o outro.
+let fase = 0;
+let d = '';
+const marcadores: { x1: number; x2: number; rotulo: string }[] = [];
+segmentos.forEach((s, i) => {
+  const x0 = i * largura;
+  const lp = lambdaPx[i];
+  // primeira crista dentro do segmento (fase múltipla de 2π)
+  const ate = (Math.ceil(fase / (2 * Math.PI) - 1e-9) * 2 * Math.PI - fase) / (2 * Math.PI) * lp;
+  const crista = x0 + ate + (ate < 8 ? lp : 0);
+  const x1 = crista + lp <= x0 + largura - 6 ? crista : x0 + 10;
+  marcadores.push({ x1, x2: x1 + lp, rotulo: s.rotulo });
+  for (let x = 0; x <= largura; x += 2) {
+    const y = meio - A * Math.cos(fase + (2 * Math.PI * x) / lp);
+    d += `${d ? ' L' : 'M'} ${(x0 + x).toFixed(1)} ${y.toFixed(1)}`;
+  }
+  fase += (2 * Math.PI * largura) / lp;
+});
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={descricao} class="block h-auto w-full">
+  {segmentos.map((s, i) => (
+    <g>
+      <rect x={i * largura} y="0" width={largura} height={H} class={i % 2 ? 'fill-fisica-suave' : 'fill-trilho/50'} />
+      <text x={i * largura + 12} y="22" class="fill-tinta-suave text-[13px] font-semibold">{s.meio}</text>
+    </g>
+  ))}
+  <line x1="0" y1={meio} x2={W} y2={meio} class="stroke-linha-forte" stroke-dasharray="4 5" />
+  <path d={d} class="stroke-fisica" stroke-width="3.5" fill="none" stroke-linejoin="round" />
+
+  {marcadores.map((mk) => {
+    const ida = seta(mk.x1 + (mk.x2 - mk.x1) / 2, 168, mk.x2, 168, 8);
+    const volta = seta(mk.x1 + (mk.x2 - mk.x1) / 2, 168, mk.x1, 168, 8);
+    return (
+      <g class="fill-tinta stroke-tinta">
+        <line x1={mk.x1} y1={meio - A} x2={mk.x1} y2="176" stroke-dasharray="3 4" class="stroke-tinta-suave" />
+        <line x1={mk.x2} y1={meio - A} x2={mk.x2} y2="176" stroke-dasharray="3 4" class="stroke-tinta-suave" />
+        <path d={ida.linha} stroke-width="1.6" fill="none" />
+        <path d={ida.ponta} stroke="none" />
+        <path d={volta.linha} stroke-width="1.6" fill="none" />
+        <path d={volta.ponta} stroke="none" />
+        <text x={(mk.x1 + mk.x2) / 2} y="194" text-anchor="middle" stroke="none" class="font-formula text-[13px] font-semibold">{mk.rotulo}</text>
+      </g>
+    );
+  })}
+</svg>

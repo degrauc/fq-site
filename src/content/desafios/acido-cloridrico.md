@@ -102,6 +102,17 @@ passos:
       - "[OH⁻] = Kw ÷ [H₃O⁺]"
     sucesso: "Certo: 1,0 × 10⁻¹⁴ ÷ 1,0 × 10⁻² = 1,0 × 10⁻¹² mol dm⁻³."
     resolucao: "[OH⁻] = Kw ÷ [H₃O⁺] = 1,0 × 10⁻¹⁴ ÷ 1,0 × 10⁻² = 1,0 × 10⁻¹² mol dm⁻³."
+
+revelacao:
+  titulo: "Na escala de pH"
+  visual:
+    tipo: escala-ph
+    descricao: "Escala de pH: a solução inicial tem pH 2, a diluída pH 3 e a água pura pH 7"
+    legenda: "Diluir 10 vezes um ácido forte aumenta o pH em uma unidade: a solução fica menos ácida, mas continua ácida."
+    marcas:
+      - { ph: 2, rotulo: "HCl 0,010 mol dm⁻³" }
+      - { ph: 3, rotulo: "depois de diluir 10×" }
+      - { ph: 7, rotulo: "água pura" }
 ---
 
 Na reação HCl + H₂O → H₃O⁺ + Cl⁻, o **HCl cede um protão** (ácido) e a **água recebe-o** (base). Os pares conjugados são **HCl/Cl⁻** e **H₃O⁺/H₂O**.

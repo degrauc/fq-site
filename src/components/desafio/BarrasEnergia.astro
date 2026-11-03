@@ -1,0 +1,26 @@
+---
+// Barras horizontais para comparar energias (por ex. num balanço energético).
+import { preenchimento, num, type Cor } from './cores';
+
+interface Props {
+  descricao: string;
+  unidade: string;
+  barras: { rotulo: string; valor: number; cor: Cor }[];
+}
+const { descricao, unidade, barras } = Astro.props;
+
+const W = 640, LINHA = 64, ESQ = 8, DIR = 110;
+const maior = Math.max(...barras.map((b) => b.valor));
+const comp = (v: number) => (v / maior) * (W - ESQ - DIR);
+---
+
+<svg viewBox={`0 0 ${W} ${barras.length * LINHA + 8}`} role="img" aria-label={descricao} class="block h-auto w-full">
+  {barras.map((b, i) => (
+    <g transform={`translate(${ESQ} ${i * LINHA + 8})`}>
+      <text y="14" class="fill-tinta text-[14px] font-semibold">{b.rotulo}</text>
+      <rect y="24" width={W - ESQ - DIR} height="24" rx="8" class="fill-trilho" />
+      <rect y="24" width={comp(b.valor)} height="24" rx="8" class={preenchimento[b.cor]} />
+      <text x={comp(b.valor) + 10} y="42" class="fill-tinta font-formula text-[14px] font-semibold">{num(b.valor)} {unidade}</text>
+    </g>
+  ))}
+</svg>

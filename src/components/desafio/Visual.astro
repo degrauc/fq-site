@@ -5,6 +5,14 @@
 import type { CollectionEntry } from 'astro:content';
 import Orbital from './Orbital.astro';
 import Espectro from './Espectro.astro';
+import DiagramaOrbitais from './DiagramaOrbitais.astro';
+import Grafico from './Grafico.astro';
+import BarrasEnergia from './BarrasEnergia.astro';
+import Molecula from './Molecula.astro';
+import DiagramaForcas from './DiagramaForcas.astro';
+import Onda from './Onda.astro';
+import EscalaPh from './EscalaPh.astro';
+import { formatar } from '../../lib/texto';
 
 type Passo = CollectionEntry<'desafios'>['data']['passos'][number];
 interface Props {
@@ -12,9 +20,21 @@ interface Props {
   uid: string;
   rotulo?: string;
 }
-const { visual, uid, rotulo } = Astro.props;
+const { visual: v, uid, rotulo } = Astro.props;
+// Desenhos pequenos (dentro de cartões) não levam moldura.
+const emCartao = v.tipo === 'orbital' || (v.tipo === 'molecula' && rotulo !== undefined);
 ---
 
-{visual.tipo === 'orbital' && <Orbital orbital={visual.orbital} uid={uid} rotulo={rotulo} />}
-{visual.tipo === 'espectro-fotoeletronico' && <Espectro picos={visual.picos} descricao={visual.descricao} />}
-{visual.tipo === 'imagem' && <img src={visual.src} alt={visual.alt} class="h-auto w-full rounded-xl" />}
+<figure class:list={['grid gap-2', !emCartao && 'rounded-3xl border border-linha bg-cartao p-4']}>
+  {v.tipo === 'orbital' && <Orbital orbital={v.orbital} uid={uid} rotulo={rotulo} />}
+  {v.tipo === 'espectro-fotoeletronico' && <Espectro picos={v.picos} descricao={v.descricao} />}
+  {v.tipo === 'imagem' && <img src={v.src} alt={v.alt} class="h-auto w-full rounded-xl" />}
+  {v.tipo === 'diagrama-orbitais' && <DiagramaOrbitais atomos={v.atomos} />}
+  {v.tipo === 'grafico' && <Grafico {...v} />}
+  {v.tipo === 'barras-energia' && <BarrasEnergia descricao={v.descricao} unidade={v.unidade} barras={v.barras} />}
+  {v.tipo === 'molecula' && <Molecula molecula={v.molecula} cargas={v.cargas} />}
+  {v.tipo === 'diagrama-forcas' && <DiagramaForcas forcas={v.forcas} unidade={v.unidade} aceleracao={v.aceleracao} />}
+  {v.tipo === 'onda' && <Onda descricao={v.descricao} segmentos={v.segmentos} />}
+  {v.tipo === 'escala-ph' && <EscalaPh descricao={v.descricao} marcas={v.marcas} uid={uid} />}
+  {v.legenda && <figcaption class="px-1 text-sm text-tinta-suave" set:html={formatar(v.legenda)} />}
+</figure>

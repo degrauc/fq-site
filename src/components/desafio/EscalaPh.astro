@@ -1,0 +1,46 @@
+---
+// Escala de pH de 0 a 14 (a 25 °C), com marcadores para as soluções do desafio.
+interface Props {
+  descricao: string;
+  marcas: { ph: number; rotulo: string }[];
+  uid: string;
+}
+const { descricao, marcas, uid } = Astro.props;
+
+const x0 = 30, x1 = 610, yBarra = 92;
+const X = (ph: number) => x0 + (ph / 14) * (x1 - x0);
+// Rótulos alternam em altura para não se sobreporem.
+const ordenadas = [...marcas].sort((a, b) => a.ph - b.ph).map((m, i) => ({ ...m, nivel: i % 2 }));
+---
+
+<svg viewBox="0 0 640 170" role="img" aria-label={descricao} class="block h-auto w-full">
+  <defs>
+    <linearGradient id={`ph-${uid}`} x1="0" x2="1">
+      <stop offset="0%" style="stop-color: var(--color-quimica)" />
+      <stop offset="50%" style="stop-color: var(--color-trilho)" />
+      <stop offset="100%" style="stop-color: var(--color-fisica)" />
+    </linearGradient>
+  </defs>
+
+  <rect x={x0} y={yBarra} width={x1 - x0} height="22" rx="11" fill={`url(#ph-${uid})`} />
+  {Array.from({ length: 15 }, (_, ph) => (
+    <g>
+      <line x1={X(ph)} y1={yBarra + 24} x2={X(ph)} y2={yBarra + 30} class="stroke-tinta-suave" />
+      <text x={X(ph)} y={yBarra + 44} text-anchor="middle" class="fill-tinta-suave font-formula text-[11px]">{ph}</text>
+    </g>
+  ))}
+  <text x={x0} y="164" class="fill-quimica text-[12px] font-semibold">← mais ácido</text>
+  <text x={X(7)} y="164" text-anchor="middle" class="fill-tinta-suave text-[12px] font-semibold">neutro</text>
+  <text x={x1} y="164" text-anchor="end" class="fill-fisica text-[12px] font-semibold">mais básico →</text>
+
+  {ordenadas.map((m) => {
+    const y = m.nivel ? 44 : 20;
+    return (
+      <g>
+        <line x1={X(m.ph)} y1={y + 6} x2={X(m.ph)} y2={yBarra - 4} class="stroke-tinta" stroke-width="1.5" />
+        <path d={`M ${X(m.ph)} ${yBarra - 1} l -6 -9 l 12 0 Z`} class="fill-tinta" />
+        <text x={X(m.ph) + 6} y={y} class="fill-tinta text-[13px] font-semibold">pH {String(m.ph).replace('.', ',')} · {m.rotulo}</text>
+      </g>
+    );
+  })}
+</svg>

@@ -104,6 +104,30 @@ passos:
         conceito_errado: catalisador-equilibrio
     sucesso: "Exatamente: é preferível obter menos NH₃ por ciclo, mas muito mais depressa."
     resolucao: "Uma temperatura baixa dá mais NH₃ no equilíbrio, mas a reação fica demasiado lenta. Cerca de 450 °C, com catalisador, é um compromisso entre rendimento e rapidez."
+
+revelacao:
+  titulo: "O equilíbrio, ao longo do tempo"
+  visual:
+    tipo: grafico
+    descricao: "Concentrações de N2, H2 e NH3 ao longo do tempo: atingem o equilíbrio; retira-se NH3; o sistema forma mais NH3 até um novo equilíbrio"
+    legenda: "Quando se retira NH₃, o sistema contraria a perturbação: consome N₂ e H₂ e forma mais NH₃ até atingir um novo equilíbrio."
+    eixo_x: { rotulo: "Tempo", min: 0, max: 10 }
+    eixo_y: { rotulo: "Concentração", min: 0, max: 3.2 }
+    series:
+      - nome: "H₂"
+        cor: fisica
+        pontos: [[0, 3], [1, 2.1], [2, 1.6], [3, 1.4], [4, 1.35], [6, 1.35], [6.6, 1.15], [7.6, 1.04], [10, 0.99]]
+      - nome: "N₂"
+        cor: tinta
+        pontos: [[0, 1], [1, 0.7], [2, 0.53], [3, 0.47], [4, 0.45], [6, 0.45], [6.6, 0.38], [7.6, 0.35], [10, 0.33]]
+      - nome: "NH₃"
+        cor: quimica
+        pontos: [[0, 0], [1, 0.6], [2, 0.93], [3, 1.07], [4, 1.1], [6, 1.1], [6, 0.5], [6.6, 0.62], [7.6, 0.71], [10, 0.74]]
+    zonas:
+      - { de: 4, ate: 6, texto: "equilíbrio" }
+      - { de: 8, ate: 10, texto: "novo equilíbrio" }
+    anotacoes:
+      - { x: 6, y: 0.5, texto: "retira-se NH₃", posicao: abaixo-esquerda }
 ---
 
 Pela equação, **3 mol de H₂ dão 2 mol de NH₃**: com 6,0 mol de H₂ formam-se, no máximo, 4,0 mol de NH₃. Obtendo-se 2,4 mol, o rendimento é **60%**.
