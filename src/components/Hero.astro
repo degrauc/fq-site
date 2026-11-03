@@ -4,10 +4,11 @@
 // as classes "max-md:" ajustam para ecrãs pequenos.
 
 // Dados de exemplo, só para mostrar como fica o perfil.
+// A cor de cada barra vem da disciplina (ver .cor-* em global.css).
 const competencias = [
-  { nome: 'Energia e calor', mestria: 82, treinar: false },
-  { nome: 'Mecânica', mestria: 64, treinar: false },
-  { nome: 'pH e ácido-base', mestria: 38, treinar: true },
+  { nome: 'Energia e calor', disciplina: 'fisica', mestria: 82, treinar: false },
+  { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: false },
+  { nome: 'pH e ácido-base', disciplina: 'quimica', mestria: 38, treinar: true },
 ];
 const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
 ---
@@ -19,7 +20,7 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
     </p>
 
     <h1 class="mt-5 font-titulo text-[84px] leading-[0.92] font-extrabold max-md:text-[52px]">
-      Treina Física e Química <span class="text-primaria">como quem joga.</span>
+      Física e Química <span class="text-primaria">para TI.</span>
     </h1>
 
     <p class="mt-5 max-w-lg text-lg text-tinta-suave">
@@ -57,10 +58,10 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
   <!-- Pré-visualização do perfil (exemplo) -->
   <div class="grid grid-cols-[1.35fr_1fr] gap-3 max-sm:grid-cols-1" aria-label="Exemplo de perfil de um aluno">
     <!-- Desafio recomendado -->
-    <div class="relative col-span-full grid gap-2 overflow-hidden rounded-[18px] bg-primaria p-5 text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]">
+    <div class="cor-fisica relative col-span-full grid gap-2 overflow-hidden rounded-3xl bg-(--cor) p-5 text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]">
       <span class="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full border-[22px] border-white/10"></span>
       <div class="relative flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold tracking-wider uppercase opacity-85">Recomendado para ti</span>
+        <span class="text-xs font-semibold tracking-wider uppercase opacity-85">Recomendado para ti · Física</span>
         <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-tinta">
           <svg class="size-3.5 text-estrela" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
           +3
@@ -79,19 +80,19 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
     </div>
 
     <!-- Pontos fortes e fracos -->
-    <div class="rounded-[18px] border border-linha bg-cartao p-4">
+    <div class="rounded-3xl border border-linha bg-cartao p-4">
       <p class="flex justify-between gap-2 text-[13px] font-semibold text-tinta-suave">
         <span>O teu perfil</span><span class="font-medium">exemplo</span>
       </p>
       {competencias.map((c) => (
-        <div class="mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm">
+        <div class={`cor-${c.disciplina} mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm`}>
           <span>{c.nome}</span>
           <span class:list={['font-formula text-xs tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
             {c.mestria}%{c.treinar && ' · a treinar'}
           </span>
           <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
             <i
-              class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-linear-to-r from-primaria-clara to-primaria']}
+              class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-linear-to-r from-(--cor-clara) to-(--cor)']}
               style={`width: ${c.mestria}%`}
             ></i>
           </span>
@@ -100,7 +101,7 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
     </div>
 
     <!-- Sequência semanal -->
-    <div class="grid content-between gap-3 rounded-[18px] border border-linha bg-cartao p-4">
+    <div class="grid content-between gap-3 rounded-3xl border border-linha bg-cartao p-4">
       <p class="text-[13px] font-semibold text-tinta-suave">Sequência</p>
       <p class="font-titulo text-5xl leading-none font-extrabold">
         3<span class="ml-1 font-texto text-sm font-medium text-tinta-suave">semanas</span>
@@ -112,8 +113,8 @@ const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
               class:list={[
                 'h-[22px] flex-1 rounded-md',
                 s === 'vazia' && 'bg-trilho',
-                s === 'feita' && 'bg-primaria-clara',
-                s === 'atual' && 'bg-primaria',
+                s === 'feita' && 'bg-estrela/50',
+                s === 'atual' && 'bg-estrela',
               ]}
             ></i>
           ))}

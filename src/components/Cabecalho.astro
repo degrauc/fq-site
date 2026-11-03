@@ -1,0 +1,32 @@
+---
+// Menu do topo, igual em todas as páginas.
+// "ativo" marca a página atual no menu.
+interface Props {
+  ativo?: 'inicio' | 'desafios' | 'perfil';
+}
+const { ativo = 'inicio' } = Astro.props;
+---
+
+<header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
+  <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+    <img src="/favicon.svg" alt="" class="size-[30px]" />
+    FQ em Jogo
+  </a>
+  <nav class="flex items-center gap-7 text-sm font-medium text-tinta-suave max-md:gap-4">
+    <a
+      href="/desafios"
+      aria-current={ativo === 'desafios' ? 'page' : undefined}
+      class="hover:text-tinta aria-[current=page]:font-semibold aria-[current=page]:text-tinta"
+    >
+      Desafios
+    </a>
+    <a href="/#como-funciona" class="hover:text-tinta max-md:hidden">Como funciona</a>
+    <a
+      href="/perfil"
+      aria-current={ativo === 'perfil' ? 'page' : undefined}
+      class="rounded-full bg-tinta px-4 py-2 font-semibold whitespace-nowrap text-white transition hover:-translate-y-0.5 aria-[current=page]:ring-2 aria-[current=page]:ring-tinta/25 aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-fundo"
+    >
+      O meu perfil
+    </a>
+  </nav>
+</header>

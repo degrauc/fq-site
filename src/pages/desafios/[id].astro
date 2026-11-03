@@ -3,6 +3,8 @@
 // em src/content/desafios/. O endereço é /desafios/<nome-do-ficheiro>.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
 import Desafio from '../../components/desafio/Desafio.astro';
 import { getDesafios } from '../../lib/desafios';
 
@@ -16,16 +18,12 @@ const { Content } = await render(desafio);
 ---
 
 <Base titulo={`${desafio.data.titulo} · FQ em Jogo`} descricao={desafio.data.resumo}>
-  <nav class="mx-auto flex max-w-5xl items-center justify-between px-8 py-6 text-sm font-semibold max-md:px-5">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <img src="/favicon.svg" alt="" class="size-6" /> FQ em Jogo
-    </a>
-    <div class="flex gap-6">
-      <a href="/desafios" class="text-tinta-suave hover:text-tinta">← Todos os desafios</a>
-      <a href="/perfil" class="text-tinta-suave hover:text-tinta">O meu perfil</a>
-    </div>
-  </nav>
+  <Cabecalho ativo="desafios" />
+  <div class="mx-auto max-w-5xl px-8 max-md:px-5">
+    <a href="/desafios" class="text-sm font-semibold text-tinta-suave hover:text-tinta">← Todos os desafios</a>
+  </div>
   <Desafio desafio={desafio}>
     <Content />
   </Desafio>
+  <Rodape />
 </Base>

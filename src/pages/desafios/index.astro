@@ -6,6 +6,8 @@
 // Os capítulos ainda sem exercícios ficam recolhidos em "Em breve".
 // Os filtros ficam no endereço (?ano=11&componente=quimica&capitulo=...).
 import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
 import CartaoDesafio from '../../components/desafio/CartaoDesafio.astro';
 import { getDesafios, arrumacaoDe } from '../../lib/desafios';
 import { capitulos } from '../../lib/competencias';
@@ -35,12 +37,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 ---
 
 <Base titulo="Desafios · FQ em Jogo">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 text-sm font-semibold max-md:px-5">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <img src="/favicon.svg" alt="" class="size-6" /> FQ em Jogo
-    </a>
-    <a href="/perfil" class="rounded-full bg-tinta px-4 py-2 text-white">O meu perfil</a>
-  </nav>
+  <Cabecalho ativo="desafios" />
 
   <main class="mx-auto max-w-6xl px-8 pt-4 pb-24 max-md:px-5">
     <div class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
@@ -137,7 +134,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
           type="button"
           data-limpar-capitulo
           hidden
-          class="flex items-center gap-1.5 rounded-full bg-primaria-suave px-3 py-1 text-sm font-semibold text-primaria hover:bg-primaria hover:text-white"
+          class="flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-sm font-semibold text-white hover:bg-tinta/80"
         >
           <span data-capitulo-nome></span> <span aria-hidden="true">×</span><span class="sr-only">(ver todos os capítulos)</span>
         </button>
@@ -147,6 +144,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
       </ul>
     </section>
   </main>
+  <Rodape />
 </Base>
 
 <style>

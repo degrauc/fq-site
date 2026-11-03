@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
 import Hero from '../components/Hero.astro';
 import CartaoDesafio from '../components/desafio/CartaoDesafio.astro';
 import { getDesafios } from '../lib/desafios';
@@ -11,37 +13,46 @@ const passos = [
   { titulo: 'Resolve passo a passo', texto: 'Cada passo diz logo se acertaste. As dicas custam estrelas.' },
   { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e o que treinar a seguir.' },
 ];
+const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 ---
 
 <Base>
-  <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
-    <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-      <img src="/favicon.svg" alt="" class="size-[30px]" />
-      FQ em Jogo
-    </a>
-    <nav class="flex gap-8 text-sm font-medium text-tinta-suave">
-      <a href="/desafios" class="font-semibold text-tinta hover:text-primaria">Desafios</a>
-      <a href="#como-funciona" class="hover:text-tinta max-md:hidden">Como funciona</a>
-      <a href="#passe-exame" class="hover:text-tinta max-md:hidden">Passe Exame</a>
-    </nav>
-    <a href="/perfil" class="rounded-full bg-tinta px-4 py-2 text-sm font-semibold whitespace-nowrap text-white">
-      O meu perfil
-    </a>
-  </header>
+  <Cabecalho ativo="inicio" />
 
   <main>
     <Hero />
 
-    <section id="como-funciona" class="mx-auto max-w-6xl px-8 pb-20 max-md:px-5 max-md:pb-12">
+    <section id="como-funciona" class="mx-auto max-w-6xl scroll-mt-6 px-8 pb-20 max-md:px-5 max-md:pb-12">
       <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Como funciona</h2>
-      <ol class="mt-8 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+      <ol class="mt-8 grid grid-cols-3 gap-4 max-md:grid-cols-1">
         {passos.map((p, i) => (
-          <li class="grid content-start gap-2 rounded-[18px] border border-linha bg-cartao p-5">
-            <span class="grid size-[30px] place-items-center rounded-full bg-primaria-suave text-sm font-extrabold text-primaria">
-              {i + 1}
-            </span>
-            <h3 class="font-titulo text-2xl font-extrabold">{p.titulo}</h3>
-            <p class="text-sm text-tinta-suave">{p.texto}</p>
+          <li class="grid content-start gap-2 rounded-3xl border border-linha bg-cartao p-6">
+            <!-- Mini-exemplo de cada mecânica, com as cores do jogo -->
+            <div class="mb-3 flex h-10 items-center gap-2" aria-hidden="true">
+              {i === 0 && (
+                <>
+                  <span class="rounded-full bg-fisica px-3 py-1.5 text-xs font-bold text-white">Física</span>
+                  <span class="rounded-full bg-quimica px-3 py-1.5 text-xs font-bold text-white">Química</span>
+                </>
+              )}
+              {i === 1 && (
+                <>
+                  <span class="rounded-full bg-certo-suave px-3 py-1.5 text-xs font-bold text-certo">✓ Certo</span>
+                  <span class="rounded-full bg-estrela/15 px-3 py-1.5 text-xs font-bold text-treinar-texto">Dica −1 ★</span>
+                </>
+              )}
+              {i === 2 && (
+                <>
+                  <span class="flex gap-0.5 text-estrela">
+                    {[0, 1, 2].map(() => <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d={estrela} /></svg>)}
+                  </span>
+                  <span class="h-2 w-24 overflow-hidden rounded-full bg-trilho"><i class="block h-full w-3/4 rounded-full bg-linear-to-r from-fisica-clara to-fisica"></i></span>
+                </>
+              )}
+            </div>
+            <span class="text-xs font-bold text-tinta-suave">Passo {i + 1}</span>
+            <h3 class="font-titulo text-3xl leading-[1.02] font-extrabold">{p.titulo}</h3>
+            <p class="text-tinta-suave">{p.texto}</p>
           </li>
         ))}
       </ol>
@@ -53,22 +64,31 @@ const passos = [
           <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Experimenta um desafio</h2>
           <p class="mt-2 text-lg text-tinta-suave">Sem conta. Começa já.</p>
         </div>
-        <a href="/desafios" class="font-semibold whitespace-nowrap text-primaria hover:underline">Ver todos os desafios →</a>
+        <a href="/desafios" class="rounded-full border border-linha-forte bg-cartao px-5 py-2.5 font-semibold whitespace-nowrap transition hover:border-tinta">
+          Ver todos os desafios →
+        </a>
       </div>
       <ul class="mt-8 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
         {desafios.slice(0, 3).map((d) => <li><CartaoDesafio desafio={d} /></li>)}
       </ul>
     </section>
 
-    <!-- Secções seguintes: serão construídas nos próximos passos -->
-
-    <section id="passe-exame" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Passe Exame — em breve</h2>
-      <p class="mt-2 text-tinta-suave">Em construção.</p>
+    <section id="passe-exame" class="mx-auto max-w-6xl px-8 pt-4 pb-16 max-md:px-5">
+      <div class="flex items-center justify-between gap-8 rounded-3xl border border-dashed border-linha-forte p-8 max-md:flex-col max-md:items-start">
+        <div>
+          <span class="rounded-full bg-trilho px-2.5 py-1 text-xs font-bold text-tinta-suave">Em breve</span>
+          <h2 class="mt-3 font-titulo text-5xl font-extrabold max-md:text-4xl">Passe Exame</h2>
+          <p class="mt-2 max-w-xl text-tinta-suave">Preparação para o exame nacional de Física e Química A, com desafios ao estilo das provas.</p>
+        </div>
+        <div class="grid shrink-0 grid-cols-2 gap-2" aria-hidden="true">
+          <span class="size-14 rounded-2xl bg-fisica-suave"></span>
+          <span class="size-14 rounded-2xl bg-quimica-suave"></span>
+          <span class="size-14 rounded-2xl bg-certo-suave"></span>
+          <span class="size-14 rounded-2xl bg-estrela/15"></span>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="border-t border-linha py-8 text-center text-sm text-tinta-suave">
-    FQ em Jogo · Feito em Portugal para alunos de Física e Química A
-  </footer>
+  <Rodape />
 </Base>
