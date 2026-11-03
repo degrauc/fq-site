@@ -1,0 +1,40 @@
+---
+// Cartão com o resumo de um desafio (usado na página principal e em /desafios).
+// Mostra as estrelas já ganhas, lidas do progresso guardado no browser.
+import { competenciasDe, type Desafio } from '../../lib/desafios';
+import { getCompetencia } from '../../lib/competencias';
+
+interface Props {
+  desafio: Desafio;
+}
+const { desafio: d } = Astro.props;
+const nivel = ['', 'Fácil', 'Médio', 'Difícil'];
+---
+
+<a
+  href={`/desafios/${d.id}`}
+  data-desafio-id={d.id}
+  class="group grid h-full content-start gap-3 rounded-3xl border border-linha bg-cartao p-6 transition hover:-translate-y-0.5 hover:border-linha-forte"
+>
+  <div class="flex items-center justify-between gap-3 text-sm font-semibold">
+    <span class="text-primaria">{d.data.ano}.º ano · {nivel[d.data.dificuldade]} · {d.data.minutos} min</span>
+    <span data-ganhas class="text-estrela"></span>
+  </div>
+  <h3 class="font-titulo text-3xl font-extrabold">{d.data.titulo}</h3>
+  <p class="text-tinta-suave">{d.data.resumo}</p>
+  <ul class="mt-1 flex flex-wrap gap-1.5">
+    {competenciasDe(d).map((id) => (
+      <li class="rounded-full bg-primaria-suave px-2.5 py-1 text-xs font-medium text-primaria">{getCompetencia(id)?.nome}</li>
+    ))}
+  </ul>
+  {!d.data.revisto && <p class="text-xs font-semibold text-treinar-texto">Rascunho por rever</p>}
+</a>
+
+<script>
+  import { lerProgresso } from '../../lib/progresso';
+  const { concluidos } = lerProgresso();
+  document.querySelectorAll<HTMLElement>('[data-desafio-id]').forEach((cartao) => {
+    const feito = concluidos[cartao.dataset.desafioId!];
+    if (feito) cartao.querySelector('[data-ganhas]')!.textContent = '★'.repeat(feito.estrelas);
+  });
+</script>

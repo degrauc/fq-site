@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import CartaoDesafio from '../components/desafio/CartaoDesafio.astro';
+import { getDesafios } from '../lib/desafios';
+
+const desafios = await getDesafios();
 
 const passos = [
   { titulo: 'Escolhe um desafio', texto: 'Ou deixa o site escolher, com base no que já sabes.' },
@@ -16,6 +20,7 @@ const passos = [
       FQ em Jogo
     </a>
     <nav class="flex gap-8 text-sm font-medium text-tinta-suave max-md:hidden">
+      <a href="/desafios" class="hover:text-tinta">Desafios</a>
       <a href="#como-funciona" class="hover:text-tinta">Como funciona</a>
       <a href="#email" class="hover:text-tinta">Desafio da semana</a>
       <a href="#passe-exame" class="hover:text-tinta">Passe Exame</a>
@@ -43,11 +48,20 @@ const passos = [
       </ol>
     </section>
 
-    <!-- Secções seguintes: serão construídas nos próximos passos -->
-    <section id="desafio" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Desafio de demonstração</h2>
-      <p class="mt-2 text-tinta-suave">Em construção.</p>
+    <section id="desafio" class="mx-auto max-w-6xl scroll-mt-6 px-8 py-20 max-md:px-5">
+      <div class="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
+        <div>
+          <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Experimenta um desafio</h2>
+          <p class="mt-2 text-lg text-tinta-suave">Sem conta. Começa já.</p>
+        </div>
+        <a href="/desafios" class="font-semibold whitespace-nowrap text-primaria hover:underline">Ver todos os desafios →</a>
+      </div>
+      <ul class="mt-8 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+        {desafios.slice(0, 3).map((d) => <li><CartaoDesafio desafio={d} /></li>)}
+      </ul>
     </section>
+
+    <!-- Secções seguintes: serão construídas nos próximos passos -->
 
     <section id="email" class="bg-primaria py-20 text-white">
       <div class="mx-auto max-w-6xl px-8 max-md:px-5">
