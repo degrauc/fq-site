@@ -5,7 +5,7 @@ ano: 11
 dificuldade: 3
 minutos: 9
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "O amoníaco (NH₃), usado no fabrico de adubos, produz-se industrialmente pelo processo de Haber-Bosch, num sistema fechado, a partir de azoto e hidrogénio gasosos. A reação direta é exotérmica."
 dados:

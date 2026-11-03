@@ -5,7 +5,7 @@ ano: 11
 dificuldade: 2
 minutos: 7
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "A Marta (60 kg) está de pé em cima de uma balança graduada em newtons, dentro de um elevador. A balança mede a intensidade da força que a Marta exerce sobre ela, que é igual à da força normal que a balança exerce sobre a Marta."
 dados:

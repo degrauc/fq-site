@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 2
 minutos: 8
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "Deitaste 250 g de sumo de laranja a 25 °C num copo e juntaste um cubo de gelo de 50 g a 0 °C. Considera que o sumo se comporta como água e que não há trocas de energia com o exterior."
 dados:

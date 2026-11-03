@@ -5,7 +5,7 @@ ano: 11
 dificuldade: 1
 minutos: 6
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "Durante uma trovoada, vês um relâmpago e só ouves o trovão alguns segundos depois. A luz chega quase instantaneamente; o som demora mais."
 dados:

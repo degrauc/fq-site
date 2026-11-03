@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 1
 minutos: 4
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "O azoto (N, *Z* = 7) é o gás mais abundante da atmosfera. Os seus 7 eletrões ocupam orbitais de acordo com regras bem definidas. Vamos arrumá-los."
 

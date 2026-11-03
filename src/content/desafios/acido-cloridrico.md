@@ -5,7 +5,7 @@ ano: 11
 dificuldade: 2
 minutos: 7
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "No laboratório há uma solução aquosa de ácido clorídrico de concentração 0,010 mol dm⁻³, a 25 °C. O HCl é um ácido forte: ioniza-se completamente em água."
 dados:

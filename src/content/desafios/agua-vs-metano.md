@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 2
 minutos: 6
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "A água (H₂O) e o metano (CH₄) têm massas molares muito parecidas: 18 g mol⁻¹ e 16 g mol⁻¹. Mas, à pressão atmosférica normal, a água ferve a 100 °C e o metano a −161 °C. A explicação está na forma das moléculas."
 
