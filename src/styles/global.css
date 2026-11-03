@@ -44,6 +44,7 @@
   --font-titulo: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;  /* alta e estreita: usar em tamanhos grandes */
   --font-texto: "Onest", system-ui, sans-serif;
   --font-formula: "IBM Plex Mono", ui-monospace, monospace;  /* fórmulas e unidades */
+  --font-marca: "Unbounded", system-ui, sans-serif;  /* só o logótipo "deGRAU °C" */
 }
 
 html {
