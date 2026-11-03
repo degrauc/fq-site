@@ -11,7 +11,7 @@ const passos = [
 
 <Base>
   <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
-    <a href="/" class="flex items-center gap-2.5 font-titulo text-xl font-extrabold">
+    <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
       <img src="/favicon.svg" alt="" class="size-[30px]" />
       FQ em Jogo
     </a>
@@ -29,14 +29,14 @@ const passos = [
     <Hero />
 
     <section id="como-funciona" class="mx-auto max-w-6xl px-8 pb-20 max-md:px-5 max-md:pb-12">
-      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Como funciona</h2>
+      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Como funciona</h2>
       <ol class="mt-8 grid grid-cols-3 gap-3 max-md:grid-cols-1">
         {passos.map((p, i) => (
           <li class="grid content-start gap-2 rounded-[18px] border border-linha bg-cartao p-5">
             <span class="grid size-[30px] place-items-center rounded-full bg-primaria-suave text-sm font-extrabold text-primaria">
               {i + 1}
             </span>
-            <h3 class="font-titulo text-lg font-bold">{p.titulo}</h3>
+            <h3 class="font-titulo text-2xl font-extrabold">{p.titulo}</h3>
             <p class="text-sm text-tinta-suave">{p.texto}</p>
           </li>
         ))}
@@ -45,19 +45,19 @@ const passos = [
 
     <!-- Secções seguintes: serão construídas nos próximos passos -->
     <section id="desafio" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Desafio de demonstração</h2>
+      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Desafio de demonstração</h2>
       <p class="mt-2 text-tinta-suave">Em construção.</p>
     </section>
 
     <section id="email" class="bg-primaria py-20 text-white">
       <div class="mx-auto max-w-6xl px-8 max-md:px-5">
-        <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Recebe o desafio da semana</h2>
+        <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Recebe o desafio da semana</h2>
         <p class="mt-2 opacity-80">Em construção.</p>
       </div>
     </section>
 
     <section id="passe-exame" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Passe Exame — em breve</h2>
+      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Passe Exame — em breve</h2>
       <p class="mt-2 text-tinta-suave">Em construção.</p>
     </section>
   </main>

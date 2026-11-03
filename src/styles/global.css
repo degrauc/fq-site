@@ -25,8 +25,8 @@
   --color-treinar: #f0a03a;        /* competência a treinar */
   --color-treinar-texto: #a65f00;  /* texto sobre "a treinar" */
 
-  --font-titulo: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-texto: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-titulo: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;  /* alta e estreita: usar em tamanhos grandes */
+  --font-texto: "Onest", system-ui, sans-serif;
   --font-formula: "IBM Plex Mono", ui-monospace, monospace;  /* fórmulas e unidades */
 }
 
