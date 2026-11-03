@@ -127,3 +127,5 @@ Validar três hipóteses, **antes** de investir em contas, base de dados ou paga
 | 2026-11-03 | *(as decisões tomadas até aqui estão na secção 5)* | | |
 | 2026-11-03 | Publicar o site online para testar com alunos reais | Nenhuma das hipóteses do MVP pode ser validada só em `localhost` | Equipa |
 | 2026-11-03 | Visão de longo prazo: várias disciplinas, pelo menos Matemática e Biologia (e Geologia) além de FQ | O produto deve ser uma plataforma de exercícios personalizados para o secundário, não só para FQ | Equipa |
+| 2026-11-03 | O primeiro teste com alunos é só com FQ; outras disciplinas entram depois de validar o formato | Validar o formato (passos + diagnóstico) numa disciplina antes de multiplicar o problema do conteúdo; se o teste falhar, sabe-se que é o formato e não a falta de conteúdo | Equipa |
+| 2026-11-03 | Escolher um nome que não esteja ligado a uma disciplina antes de publicar (nome por decidir) | Mudar de nome depois de haver links partilhados por professores e alunos custa caro | Equipa |
