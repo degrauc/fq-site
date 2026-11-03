@@ -1,41 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+
+const passos = [
+  { titulo: 'Escolhe um desafio', texto: 'Ou deixa o site escolher, com base no que já sabes.' },
+  { titulo: 'Resolve passo a passo', texto: 'Cada passo diz logo se acertaste. As dicas custam estrelas.' },
+  { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e a tua sequência semanal.' },
+];
 ---
 
 <Base>
-  <header class="mx-auto flex max-w-6xl items-center justify-between px-8 py-6 max-md:px-5">
-    <a href="/" class="font-titulo text-xl font-extrabold">🕵️ Detetive FQ</a>
-    <nav class="flex gap-8 text-sm font-medium max-md:hidden">
-      <a href="#caso" class="hover:underline">Caso de demonstração</a>
-      <a href="#email" class="hover:underline">Caso da semana</a>
-      <a href="#passe-exame" class="hover:underline">Passe Exame</a>
+  <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-8 py-6 max-md:px-5">
+    <a href="/" class="flex items-center gap-2.5 font-titulo text-xl font-extrabold">
+      <img src="/favicon.svg" alt="" class="size-[30px]" />
+      FQ em Jogo
+    </a>
+    <nav class="flex gap-8 text-sm font-medium text-tinta-suave max-md:hidden">
+      <a href="#como-funciona" class="hover:text-tinta">Como funciona</a>
+      <a href="#email" class="hover:text-tinta">Desafio da semana</a>
+      <a href="#passe-exame" class="hover:text-tinta">Passe Exame</a>
     </nav>
+    <a href="/perfil" class="rounded-full bg-tinta px-4 py-2 text-sm font-semibold whitespace-nowrap text-white">
+      O meu perfil
+    </a>
   </header>
 
   <main>
     <Hero />
 
+    <section id="como-funciona" class="mx-auto max-w-6xl px-8 pb-20 max-md:px-5 max-md:pb-12">
+      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Como funciona</h2>
+      <ol class="mt-8 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+        {passos.map((p, i) => (
+          <li class="grid content-start gap-2 rounded-[18px] border border-linha bg-cartao p-5">
+            <span class="grid size-[30px] place-items-center rounded-full bg-primaria-suave text-sm font-extrabold text-primaria">
+              {i + 1}
+            </span>
+            <h3 class="font-titulo text-lg font-bold">{p.titulo}</h3>
+            <p class="text-sm text-tinta-suave">{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
     <!-- Secções seguintes: serão construídas nos próximos passos -->
-    <section id="caso" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-4xl font-extrabold">Caso de demonstração</h2>
+    <section id="desafio" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
+      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Desafio de demonstração</h2>
       <p class="mt-2 text-tinta-suave">Em construção.</p>
     </section>
 
-    <section id="email" class="bg-tinta py-20 text-papel">
+    <section id="email" class="bg-primaria py-20 text-white">
       <div class="mx-auto max-w-6xl px-8 max-md:px-5">
-        <h2 class="font-titulo text-4xl font-extrabold">Recebe o caso da semana</h2>
-        <p class="mt-2 opacity-70">Em construção.</p>
+        <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Recebe o desafio da semana</h2>
+        <p class="mt-2 opacity-80">Em construção.</p>
       </div>
     </section>
 
     <section id="passe-exame" class="mx-auto max-w-6xl px-8 py-20 max-md:px-5">
-      <h2 class="font-titulo text-4xl font-extrabold">Passe Exame — em breve</h2>
+      <h2 class="font-titulo text-4xl font-extrabold max-md:text-3xl">Passe Exame — em breve</h2>
       <p class="mt-2 text-tinta-suave">Em construção.</p>
     </section>
   </main>
 
-  <footer class="border-t border-tinta/10 py-8 text-center text-sm text-tinta-suave">
-    Detetive FQ · Feito em Portugal para alunos de Física e Química A
+  <footer class="border-t border-linha py-8 text-center text-sm text-tinta-suave">
+    FQ em Jogo · Feito em Portugal para alunos de Física e Química A
   </footer>
 </Base>

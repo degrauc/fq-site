@@ -1,61 +1,127 @@
 ---
-// Topo da página: frase-chave + "processo" do caso de demonstração.
+// Topo da página: frase-chave + pré-visualização do perfil (dados de exemplo).
 // Desenhado primeiro para computador (duas colunas);
 // as classes "max-md:" ajustam para ecrãs pequenos.
+
+// Dados de exemplo, só para mostrar como fica o perfil.
+const competencias = [
+  { nome: 'Energia e calor', mestria: 82, treinar: false },
+  { nome: 'Mecânica', mestria: 64, treinar: false },
+  { nome: 'pH e ácido-base', mestria: 38, treinar: true },
+];
+const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
 ---
 
-<section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-16 px-8 py-20 max-md:grid-cols-1 max-md:gap-10 max-md:px-5 max-md:py-12">
+<section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-14 px-8 pt-14 pb-20 max-md:grid-cols-1 max-md:gap-10 max-md:px-5 max-md:pt-8 max-md:pb-12">
   <div>
-    <p class="font-maquina text-sm tracking-widest text-carimbo uppercase">
+    <p class="inline-flex rounded-full border border-linha bg-cartao px-3 py-1 text-[13px] font-semibold text-primaria">
       Física e Química A · 10.º e 11.º ano
     </p>
 
-    <h1 class="mt-4 font-titulo text-6xl leading-[1.05] font-extrabold max-md:text-4xl">
-      Resolve o caso usando
-      <span class="relative isolate whitespace-nowrap">
-        <span class="absolute inset-x-0 bottom-1 -z-10 h-4 bg-pista"></span>
-        Física e Química.
-      </span>
+    <h1 class="mt-5 font-titulo text-[56px] leading-[1.03] font-extrabold tracking-tight max-md:text-4xl">
+      Treina Física e Química <span class="text-primaria">como quem joga.</span>
     </h1>
 
-    <p class="mt-6 max-w-lg text-lg text-tinta-suave">
-      Tu és o detetive. Cada caso esconde um culpado, e a única forma de o
-      apanhar é usar o que aprendes nas aulas: energia, forças, reações,
-      soluções…
+    <p class="mt-5 max-w-lg text-lg text-tinta-suave">
+      Desafios curtos do mundo real, resolvidos passo a passo. O site percebe
+      onde és forte e onde precisas de treino, e escolhe o próximo desafio por ti.
     </p>
 
-    <div class="mt-10 flex flex-wrap gap-4">
+    <div class="mt-8 flex flex-wrap gap-3">
       <a
-        href="#caso"
-        class="rounded-lg bg-tinta px-6 py-3 font-semibold text-papel shadow-[4px_4px_0_var(--color-pista)] transition hover:-translate-y-0.5"
+        href="#desafio"
+        class="rounded-full bg-primaria px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgb(11_119_173/0.25)] transition hover:-translate-y-0.5"
       >
-        Abrir o caso de demonstração
+        Começar um desafio
       </a>
       <a
-        href="#email"
-        class="rounded-lg border-2 border-tinta px-6 py-3 font-semibold transition hover:bg-tinta hover:text-papel"
+        href="#como-funciona"
+        class="rounded-full border border-linha-forte bg-cartao px-6 py-3 font-semibold transition hover:border-tinta"
       >
-        Recebe o caso da semana
+        Como funciona
       </a>
     </div>
+
+    <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-tinta-suave">
+      <li class="flex items-center gap-1.5">
+        <svg class="size-4 text-primaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></svg>
+        Segue as Aprendizagens Essenciais
+      </li>
+      <li class="flex items-center gap-1.5">
+        <svg class="size-4 text-primaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        Sem conta, sem dados pessoais
+      </li>
+    </ul>
   </div>
 
-  <!-- "Processo" decorativo -->
-  <div class="relative rotate-1 rounded-sm border border-tinta/15 bg-white p-8 shadow-xl max-md:rotate-0">
-    <span class="absolute -top-3 right-8 rotate-6 rounded-sm border-2 border-carimbo px-3 py-1 font-maquina text-sm text-carimbo uppercase">
-      Confidencial
-    </span>
-    <p class="font-maquina text-sm text-tinta-suave">Processo n.º 001</p>
-    <h2 class="mt-1 font-titulo text-2xl font-extrabold">O Gelo Que Não Derreteu</h2>
+  <!-- Pré-visualização do perfil (exemplo) -->
+  <div class="grid grid-cols-[1.35fr_1fr] gap-3 max-sm:grid-cols-1" aria-label="Exemplo de perfil de um aluno">
+    <!-- Desafio recomendado -->
+    <div class="relative col-span-full grid gap-2 overflow-hidden rounded-[18px] bg-primaria p-5 text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]">
+      <span class="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full border-[22px] border-white/10"></span>
+      <div class="relative flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold tracking-wider uppercase opacity-85">Recomendado para ti</span>
+        <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-tinta">
+          <svg class="size-3.5 text-estrela" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
+          +3
+        </span>
+      </div>
+      <h2 class="font-titulo text-2xl leading-tight font-bold">O gelo no sumo de laranja</h2>
+      <p class="font-formula text-[13px] opacity-90">Q = m × L = 0,050 kg × 334 kJ/kg</p>
+      <div class="flex items-center gap-3 text-xs">
+        <span>Passo 2 de 3</span>
+        <span class="flex flex-1 gap-1">
+          <i class="h-1.5 flex-1 rounded-full bg-white"></i>
+          <i class="h-1.5 flex-1 rounded-full bg-white"></i>
+          <i class="h-1.5 flex-1 rounded-full bg-white/30"></i>
+        </span>
+      </div>
+    </div>
 
-    <ul class="mt-6 space-y-3 font-maquina text-[15px]">
-      <li class="rounded bg-papel px-4 py-3">🔍 Pista 1: o copo tinha 200 g de água a 20 °C…</li>
-      <li class="rounded bg-papel px-4 py-3">🔍 Pista 2: o cubo de gelo pesava 50 g…</li>
-      <li class="rounded bg-papel-escuro px-4 py-3 text-tinta-suave blur-[2px] select-none">🔍 Pista 3: ████████ ███ ██████</li>
-    </ul>
+    <!-- Pontos fortes e fracos -->
+    <div class="rounded-[18px] border border-linha bg-cartao p-4">
+      <p class="flex justify-between gap-2 text-[13px] font-semibold text-tinta-suave">
+        <span>O teu perfil</span><span class="font-medium">exemplo</span>
+      </p>
+      {competencias.map((c) => (
+        <div class="mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm">
+          <span>{c.nome}</span>
+          <span class:list={['font-formula text-xs tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
+            {c.mestria}%{c.treinar && ' · a treinar'}
+          </span>
+          <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
+            <i
+              class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-linear-to-r from-primaria-clara to-primaria']}
+              style={`width: ${c.mestria}%`}
+            ></i>
+          </span>
+        </div>
+      ))}
+    </div>
 
-    <p class="mt-6 border-t border-dashed border-tinta/20 pt-4 font-semibold">
-      Quem mentiu sobre a hora a que chegou?
-    </p>
+    <!-- Sequência semanal -->
+    <div class="grid content-between gap-3 rounded-[18px] border border-linha bg-cartao p-4">
+      <p class="text-[13px] font-semibold text-tinta-suave">Sequência</p>
+      <p class="font-titulo text-4xl leading-none font-bold">
+        3<span class="ml-1 font-texto text-sm font-medium text-tinta-suave">semanas</span>
+      </p>
+      <div>
+        <div class="flex gap-1">
+          {semanas.map((s) => (
+            <i
+              class:list={[
+                'h-[22px] flex-1 rounded-md',
+                s === 'vazia' && 'bg-trilho',
+                s === 'feita' && 'bg-primaria-clara',
+                s === 'atual' && 'bg-primaria',
+              ]}
+            ></i>
+          ))}
+        </div>
+        <p class="mt-1.5 flex justify-between text-[11px] text-tinta-suave">
+          <span>out.</span><span>esta semana</span>
+        </p>
+      </div>
+    </div>
   </div>
 </section>
