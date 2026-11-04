@@ -1,6 +1,6 @@
 ---
 // Pré-visualização do perfil com dados de exemplo (página principal).
-// Mostra a personalização: desafio recomendado, pontos fortes/fracos e sequência.
+// Mostra a personalização: pontos fortes/fracos e o próximo desafio recomendado.
 
 // A cor de cada barra vem da disciplina (ver .cor-* em global.css).
 const competencias = [
@@ -8,75 +8,24 @@ const competencias = [
   { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: false },
   { nome: 'pH e ácido-base', disciplina: 'quimica', mestria: 38, treinar: true },
 ];
-const semanas = ['vazia', 'vazia', 'feita', 'feita', 'atual'];
 ---
 
-<div class="grid grid-cols-[1.35fr_1fr] gap-3 max-sm:grid-cols-1" aria-label="Exemplo de perfil de um aluno">
-  <!-- Desafio recomendado -->
-  <div class="cor-fisica relative col-span-full grid gap-2 overflow-hidden rounded-3xl bg-(--cor) p-5 text-white shadow-[0_12px_30px_rgb(11_119_173/0.25)]">
-    <span class="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full border-[22px] border-white/10"></span>
-    <div class="relative flex items-center justify-between gap-2">
-      <span class="text-xs font-semibold tracking-wider uppercase opacity-85">Recomendado para ti · Física</span>
-      <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-tinta">
-        <svg class="size-3.5 text-estrela" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
-        +3
+<div class="grid gap-5 rounded-3xl border border-linha bg-cartao p-7" aria-label="Exemplo de perfil de um aluno">
+  <p class="flex justify-between gap-2 text-sm font-semibold text-tinta-suave">
+    <span>O teu perfil</span><span class="font-medium">exemplo</span>
+  </p>
+  {competencias.map((c) => (
+    <div class={`cor-${c.disciplina} grid grid-cols-[1fr_auto] gap-x-2 gap-y-1.5`}>
+      <span>{c.nome}</span>
+      <span class:list={['font-formula text-sm tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
+        {c.mestria}%{c.treinar && ' · a treinar'}
+      </span>
+      <span class="col-span-full h-2 overflow-hidden rounded-full bg-trilho">
+        <i class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-(--cor)']} style={`width: ${c.mestria}%`}></i>
       </span>
     </div>
-    <p class="font-titulo text-[30px] leading-[1.05] font-extrabold">O gelo no sumo de laranja</p>
-    <p class="font-formula text-[13px] opacity-90">Q = m × L = 0,050 kg × 334 kJ/kg</p>
-    <div class="flex items-center gap-3 text-xs">
-      <span>Passo 2 de 3</span>
-      <span class="flex flex-1 gap-1">
-        <i class="h-1.5 flex-1 rounded-full bg-white"></i>
-        <i class="h-1.5 flex-1 rounded-full bg-white"></i>
-        <i class="h-1.5 flex-1 rounded-full bg-white/30"></i>
-      </span>
-    </div>
-  </div>
-
-  <!-- Pontos fortes e fracos -->
-  <div class="rounded-3xl border border-linha bg-cartao p-4">
-    <p class="flex justify-between gap-2 text-[13px] font-semibold text-tinta-suave">
-      <span>O teu perfil</span><span class="font-medium">exemplo</span>
-    </p>
-    {competencias.map((c) => (
-      <div class={`cor-${c.disciplina} mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm`}>
-        <span>{c.nome}</span>
-        <span class:list={['font-formula text-xs tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
-          {c.mestria}%{c.treinar && ' · a treinar'}
-        </span>
-        <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
-          <i
-            class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-linear-to-r from-(--cor-clara) to-(--cor)']}
-            style={`width: ${c.mestria}%`}
-          ></i>
-        </span>
-      </div>
-    ))}
-  </div>
-
-  <!-- Sequência semanal -->
-  <div class="grid content-between gap-3 rounded-3xl border border-linha bg-cartao p-4">
-    <p class="text-[13px] font-semibold text-tinta-suave">Sequência</p>
-    <p class="font-titulo text-5xl leading-none font-extrabold">
-      3<span class="ml-1 font-texto text-sm font-medium text-tinta-suave">semanas</span>
-    </p>
-    <div>
-      <div class="flex gap-1">
-        {semanas.map((s) => (
-          <i
-            class:list={[
-              'h-[22px] flex-1 rounded-md',
-              s === 'vazia' && 'bg-trilho',
-              s === 'feita' && 'bg-estrela/50',
-              s === 'atual' && 'bg-estrela',
-            ]}
-          ></i>
-        ))}
-      </div>
-      <p class="mt-1.5 flex justify-between text-[11px] text-tinta-suave">
-        <span>out.</span><span>esta semana</span>
-      </p>
-    </div>
-  </div>
+  ))}
+  <p class="border-t border-linha pt-5 text-tinta-suave">
+    A seguir: <span class="font-semibold text-tinta">O pH do ácido da piscina</span>
+  </p>
 </div>

@@ -14,7 +14,6 @@ const passos = [
   { titulo: 'Resolve passo a passo', texto: 'Cada passo diz logo se acertaste. As dicas custam estrelas.' },
   { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e o que treinar a seguir.' },
 ];
-const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 ---
 
 <Base>
@@ -23,84 +22,47 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
   <main>
     <Hero />
 
-    <section id="como-funciona" class="mx-auto max-w-6xl scroll-mt-6 px-8 pb-20 max-md:px-5 max-md:pb-12">
+    <section id="como-funciona" class="mx-auto max-w-6xl scroll-mt-6 border-t border-linha px-8 py-24 max-md:px-5 max-md:py-16">
       <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Como funciona</h2>
-      <ol class="mt-8 grid grid-cols-3 gap-4 max-md:grid-cols-1">
+      <ol class="mt-12 grid grid-cols-3 gap-12 max-md:mt-8 max-md:grid-cols-1 max-md:gap-8">
         {passos.map((p, i) => (
-          <li class="grid content-start gap-2 rounded-3xl border border-linha bg-cartao p-6">
-            <!-- Mini-exemplo de cada mecânica, com as cores do jogo -->
-            <div class="mb-3 flex h-10 items-center gap-2" aria-hidden="true">
-              {i === 0 && (
-                <>
-                  <span class="rounded-full bg-fisica px-3 py-1.5 text-xs font-bold text-white">Física</span>
-                  <span class="rounded-full bg-quimica px-3 py-1.5 text-xs font-bold text-white">Química</span>
-                </>
-              )}
-              {i === 1 && (
-                <>
-                  <span class="rounded-full bg-certo-suave px-3 py-1.5 text-xs font-bold text-certo">✓ Certo</span>
-                  <span class="rounded-full bg-estrela/15 px-3 py-1.5 text-xs font-bold text-treinar-texto">Dica −1 ★</span>
-                </>
-              )}
-              {i === 2 && (
-                <>
-                  <span class="flex gap-0.5 text-estrela">
-                    {[0, 1, 2].map(() => <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d={estrela} /></svg>)}
-                  </span>
-                  <span class="h-2 w-24 overflow-hidden rounded-full bg-trilho"><i class="block h-full w-3/4 rounded-full bg-linear-to-r from-fisica-clara to-fisica"></i></span>
-                </>
-              )}
-            </div>
-            <span class="text-xs font-bold text-tinta-suave">Passo {i + 1}</span>
-            <h3 class="font-titulo text-3xl leading-[1.02] font-extrabold">{p.titulo}</h3>
-            <p class="text-tinta-suave">{p.texto}</p>
+          <li class="grid content-start gap-2">
+            <span class="font-titulo text-5xl leading-none font-extrabold text-primaria">{i + 1}</span>
+            <h3 class="mt-2 font-titulo text-3xl leading-[1.02] font-extrabold">{p.titulo}</h3>
+            <p class="max-w-xs text-tinta-suave">{p.texto}</p>
           </li>
         ))}
       </ol>
     </section>
 
-    <section class="mx-auto grid max-w-6xl grid-cols-[1fr_1.1fr] items-center gap-14 px-8 pb-20 max-lg:grid-cols-1 max-lg:gap-8 max-md:px-5 max-md:pb-12">
+    <section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-16 border-t border-linha px-8 py-24 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:py-16">
       <div>
         <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Feito à tua medida</h2>
-        <p class="mt-4 max-w-md text-lg text-tinta-suave">
+        <p class="mt-5 max-w-md text-lg text-tinta-suave">
           O site percebe em que és forte e onde precisas de treino, e recomenda o próximo desafio, sempre com o motivo.
         </p>
-        <a href="/perfil" class="mt-6 inline-flex rounded-full border border-linha-forte bg-cartao px-5 py-2.5 font-semibold transition hover:border-tinta">
-          Ver o meu perfil →
-        </a>
+        <a href="/perfil" class="mt-6 inline-block font-semibold text-primaria hover:underline">Ver o meu perfil →</a>
       </div>
       <ExemploPerfil />
     </section>
 
-    <section id="desafio" class="mx-auto max-w-6xl scroll-mt-6 px-8 py-20 max-md:px-5">
+    <section id="desafio" class="mx-auto max-w-6xl scroll-mt-6 border-t border-linha px-8 py-24 max-md:px-5 max-md:py-16">
       <div class="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
         <div>
           <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Experimenta um desafio</h2>
-          <p class="mt-2 text-lg text-tinta-suave">Sem conta. Começa já.</p>
+          <p class="mt-3 text-lg text-tinta-suave">Sem conta. Começa já.</p>
         </div>
-        <a href="/desafios" class="rounded-full border border-linha-forte bg-cartao px-5 py-2.5 font-semibold whitespace-nowrap transition hover:border-tinta">
-          Ver todos os desafios →
-        </a>
+        <a href="/desafios" class="font-semibold whitespace-nowrap text-primaria hover:underline">Ver todos os desafios →</a>
       </div>
-      <ul class="mt-8 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+      <ul class="mt-10 grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1">
         {desafios.slice(0, 3).map((d) => <li><CartaoDesafio desafio={d} /></li>)}
       </ul>
     </section>
 
-    <section id="passe-exame" class="mx-auto max-w-6xl px-8 pt-4 pb-16 max-md:px-5">
-      <div class="flex items-center justify-between gap-8 rounded-3xl border border-dashed border-linha-forte p-8 max-md:flex-col max-md:items-start">
-        <div>
-          <span class="rounded-full bg-trilho px-2.5 py-1 text-xs font-bold text-tinta-suave">Em breve</span>
-          <h2 class="mt-3 font-titulo text-5xl font-extrabold max-md:text-4xl">Passe Exame</h2>
-          <p class="mt-2 max-w-xl text-tinta-suave">Preparação para o exame nacional de Física e Química A, com desafios ao estilo das provas.</p>
-        </div>
-        <div class="grid shrink-0 grid-cols-2 gap-2" aria-hidden="true">
-          <span class="size-14 rounded-2xl bg-fisica-suave"></span>
-          <span class="size-14 rounded-2xl bg-quimica-suave"></span>
-          <span class="size-14 rounded-2xl bg-certo-suave"></span>
-          <span class="size-14 rounded-2xl bg-estrela/15"></span>
-        </div>
-      </div>
+    <section id="passe-exame" class="mx-auto max-w-6xl border-t border-linha px-8 py-20 max-md:px-5 max-md:py-14">
+      <p class="text-sm font-semibold text-tinta-suave">Em breve</p>
+      <h2 class="mt-2 font-titulo text-5xl font-extrabold max-md:text-4xl">Passe Exame</h2>
+      <p class="mt-3 max-w-xl text-tinta-suave">Preparação para o exame nacional de Física e Química A, com desafios ao estilo das provas.</p>
     </section>
   </main>
 
