@@ -2,7 +2,7 @@
 
 /*
   Cores e fontes do site, num só sítio.
-  Paleta: azul vivo, amarelo-limão, verde-menta, cinzentos claros e carvão.
+  Paleta: azul vivo, verde-menta, amarelo, cinzentos claros e carvão.
   Para mudar a cor principal, basta alterar --color-primaria aqui
   (e os tons clara/suave, que são variações dela).
 */
@@ -25,29 +25,29 @@
     Disciplinas. Cada uma tem:
     - a cor cheia (fundos, barras, pontos),
     - "-tinta": a mesma cor, escura o suficiente para texto sobre fundo claro,
-    - "-sobre": a cor do texto em cima da cor cheia (branco no azul, carvão no amarelo e no verde).
+    - "-sobre": a cor do texto em cima da cor cheia (branco no azul, carvão no verde e no amarelo).
   */
   --color-fisica: #3567d8;         /* Física = azul */
   --color-fisica-clara: #9db7f1;
   --color-fisica-suave: #e5ecfb;
   --color-fisica-tinta: #3567d8;
   --color-fisica-sobre: #ffffff;
-  --color-quimica: #e3c51e;        /* Química = amarelo-limão */
-  --color-quimica-clara: #f0dd78;
-  --color-quimica-suave: #faf3cc;
-  --color-quimica-tinta: #6b5a00;
+  --color-quimica: #5ec79a;        /* Química = verde-menta */
+  --color-quimica-clara: #a6e2c6;
+  --color-quimica-suave: #e1f5ea;
+  --color-quimica-tinta: #1d7350;
   --color-quimica-sobre: #262626;
-  --color-matematica: #5ec79a;     /* Matemática A = verde-menta (em breve) */
-  --color-matematica-clara: #a6e2c6;
-  --color-matematica-suave: #e1f5ea;
-  --color-matematica-tinta: #1d7350;
+  --color-matematica: #e3c51e;     /* Matemática A = amarelo (em breve) */
+  --color-matematica-clara: #f0dd78;
+  --color-matematica-suave: #faf3cc;
+  --color-matematica-tinta: #6b5a00;
   --color-matematica-sobre: #262626;
 
   /* Jogo */
   --color-estrela: #f4b13e;        /* estrelas; dificuldade "médio" */
   --color-treinar: #f0a03a;        /* competência a treinar */
   --color-treinar-texto: #a65f00;  /* texto sobre "a treinar" */
-  --color-certo: #1a8a5a;          /* resposta certa; dificuldade "fácil" */
+  --color-certo: #136b45;          /* resposta certa (verde-escuro, sempre com ✓); dificuldade "fácil" */
   --color-certo-suave: #e5f5ec;
   --color-errado: #d9661a;         /* resposta errada; dificuldade "difícil" */
   --color-errado-suave: #fdf0e6;

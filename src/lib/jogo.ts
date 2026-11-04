@@ -7,7 +7,7 @@ import { formatar, lerNumero } from './texto';
 
 type Tom = 'certo' | 'errado' | 'dica' | 'aviso' | 'resolucao';
 const estilos: Record<Tom, string> = {
-  certo: 'border-certo/30 bg-certo-suave text-tinta',
+  certo: "border-certo/30 bg-certo-suave text-tinta before:mr-1.5 before:font-bold before:text-certo before:content-['✓']",
   errado: 'border-errado/30 bg-errado-suave text-tinta',
   dica: 'border-estrela/40 bg-estrela/10 text-tinta',
   aviso: 'border-linha bg-cartao text-tinta-suave',
