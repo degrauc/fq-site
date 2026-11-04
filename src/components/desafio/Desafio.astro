@@ -36,7 +36,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
   <header class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
     <div>
       <p class="flex flex-wrap items-center gap-2.5 text-sm font-semibold text-tinta-suave">
-        <span class="rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-white">{nomeDisciplina} · {ano}.º ano</span>
+        <span class="rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-(--cor-sobre)">{nomeDisciplina} · {ano}.º ano</span>
         cerca de {minutos} min
       </p>
       <h1 class="mt-3 font-titulo text-6xl leading-[0.98] font-extrabold max-md:text-5xl">{titulo}</h1>
@@ -70,7 +70,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
       >
         <!-- Num passo bloqueado só se vê este cabeçalho (o resto podia revelar respostas anteriores). -->
         <div class="max-w-[64ch]">
-          <p class="inline-flex rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor)">Passo {i + 1} de {n}</p>
+          <p class="inline-flex rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor-tinta)">Passo {i + 1} de {n}</p>
           <h2 class="mt-2 font-titulo text-4xl leading-[1.02] font-extrabold max-md:text-3xl">{p.titulo}</h2>
           <p class="mt-2 hidden items-center gap-1.5 text-sm font-medium text-tinta-suave [[data-bloqueado]_&]:flex">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
@@ -162,10 +162,10 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
     <div class="max-w-[68ch] text-lg leading-relaxed [&_li]:mt-1 [&_p+p]:mt-4 [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6">
       <slot />
     </div>
-    <div class="flex items-center justify-between gap-4 rounded-3xl bg-(--cor) p-6 text-white max-md:flex-col max-md:items-start">
+    <div class="flex items-center justify-between gap-4 rounded-3xl bg-(--cor) p-6 text-(--cor-sobre) max-md:flex-col max-md:items-start">
       <p class="font-titulo text-4xl font-extrabold">Ganhaste <span data-estrelas-final>3</span> <span class="text-estrela">★</span></p>
       <div class="flex flex-wrap gap-2.5">
-        <a href="/perfil" class="rounded-full border border-white/40 px-5 py-2.5 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10">Ver o meu perfil</a>
+        <a href="/perfil" class="rounded-full border border-(--cor-sobre)/40 px-5 py-2.5 font-semibold text-(--cor-sobre) transition hover:-translate-y-0.5 hover:bg-white/15">Ver o meu perfil</a>
         <a href="/desafios" class="rounded-full bg-white px-5 py-2.5 font-semibold text-tinta transition hover:-translate-y-0.5">Mais desafios</a>
       </div>
     </div>

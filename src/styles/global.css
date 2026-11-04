@@ -2,34 +2,46 @@
 
 /*
   Cores e fontes do site, num só sítio.
+  Paleta: azul vivo, amarelo-limão, verde-menta, cinzentos claros e carvão.
   Para mudar a cor principal, basta alterar --color-primaria aqui
   (e os tons clara/suave, que são variações dela).
 */
 @theme {
   /* Neutros */
-  --color-fundo: #f8fafc;          /* fundo da página */
+  --color-fundo: #f6f6f4;          /* fundo da página */
   --color-cartao: #ffffff;         /* cartões */
-  --color-tinta: #15203a;          /* texto principal */
-  --color-tinta-suave: #5b6579;    /* texto secundário */
-  --color-linha: #e1e6ee;          /* contornos de cartões */
-  --color-linha-forte: #c7cfdc;    /* contornos de botões */
-  --color-trilho: #e9eef5;         /* fundo de barras de progresso */
+  --color-tinta: #262626;          /* texto principal (carvão) */
+  --color-tinta-suave: #5f5f5c;    /* texto secundário */
+  --color-linha: #e2e2de;          /* contornos de cartões */
+  --color-linha-forte: #cbcbc6;    /* contornos de botões */
+  --color-trilho: #e9e9e5;         /* fundo de barras de progresso */
 
-  /* Cor principal: Azul Piscina (contraste suficiente com texto branco) */
-  --color-primaria: #0b77ad;
-  --color-primaria-clara: #7fcbe9;
-  --color-primaria-suave: #e6f5fb;
+  /* Cor principal: o azul (contraste suficiente com texto branco) */
+  --color-primaria: #3567d8;
+  --color-primaria-clara: #9db7f1;
+  --color-primaria-suave: #e5ecfb;
 
-  /* Disciplinas: cada componente tem a sua cor (fundo forte aceita texto branco) */
-  --color-fisica: #0b77ad;         /* Física = Azul Piscina */
-  --color-fisica-clara: #7fcbe9;
-  --color-fisica-suave: #e6f5fb;
-  --color-quimica: #c94a28;        /* Química = Coral */
-  --color-quimica-clara: #f2a58c;
-  --color-quimica-suave: #fdeee8;
-  --color-matematica: #6d45cf;     /* Matemática A = Violeta (em breve) */
-  --color-matematica-clara: #b9a3f0;
-  --color-matematica-suave: #f1ecfc;
+  /*
+    Disciplinas. Cada uma tem:
+    - a cor cheia (fundos, barras, pontos),
+    - "-tinta": a mesma cor, escura o suficiente para texto sobre fundo claro,
+    - "-sobre": a cor do texto em cima da cor cheia (branco no azul, carvão no amarelo e no verde).
+  */
+  --color-fisica: #3567d8;         /* Física = azul */
+  --color-fisica-clara: #9db7f1;
+  --color-fisica-suave: #e5ecfb;
+  --color-fisica-tinta: #3567d8;
+  --color-fisica-sobre: #ffffff;
+  --color-quimica: #e2dc6a;        /* Química = amarelo-limão */
+  --color-quimica-clara: #efeba8;
+  --color-quimica-suave: #f8f6d8;
+  --color-quimica-tinta: #6e6810;
+  --color-quimica-sobre: #262626;
+  --color-matematica: #5ec79a;     /* Matemática A = verde-menta (em breve) */
+  --color-matematica-clara: #a6e2c6;
+  --color-matematica-suave: #e1f5ea;
+  --color-matematica-tinta: #1d7350;
+  --color-matematica-sobre: #262626;
 
   /* Jogo */
   --color-estrela: #f4b13e;        /* estrelas; dificuldade "médio" */
@@ -63,20 +75,27 @@ h1, h2, h3 {
 
 /*
   Cor da disciplina: põe .cor-fisica, .cor-quimica ou .cor-matematica num elemento
-  e, lá dentro, usa bg-(--cor), text-(--cor), bg-(--cor-suave), etc.
+  e, lá dentro, usa bg-(--cor), bg-(--cor-suave), text-(--cor-tinta) (texto sobre fundo claro)
+  e text-(--cor-sobre) (texto em cima de bg-(--cor)).
 */
 .cor-fisica {
   --cor: var(--color-fisica);
   --cor-clara: var(--color-fisica-clara);
   --cor-suave: var(--color-fisica-suave);
+  --cor-tinta: var(--color-fisica-tinta);
+  --cor-sobre: var(--color-fisica-sobre);
 }
 .cor-quimica {
   --cor: var(--color-quimica);
   --cor-clara: var(--color-quimica-clara);
   --cor-suave: var(--color-quimica-suave);
+  --cor-tinta: var(--color-quimica-tinta);
+  --cor-sobre: var(--color-quimica-sobre);
 }
 .cor-matematica {
   --cor: var(--color-matematica);
   --cor-clara: var(--color-matematica-clara);
   --cor-suave: var(--color-matematica-suave);
+  --cor-tinta: var(--color-matematica-tinta);
+  --cor-sobre: var(--color-matematica-sobre);
 }

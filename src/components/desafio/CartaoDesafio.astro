@@ -26,7 +26,7 @@ const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
 >
   <!-- Capa com a cor da disciplina -->
   <div class="relative flex h-28 items-start justify-between overflow-hidden bg-(--cor-suave) px-4 py-3.5">
-    <span class="z-10 rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-white">{nomeDisciplina} · {d.data.ano}.º</span>
+    <span class="z-10 rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-(--cor-sobre)">{nomeDisciplina} · {d.data.ano}.º</span>
     <span data-ganhas class="z-10 rounded-full bg-white px-2.5 py-0.5 text-base text-estrela empty:hidden"></span>
     <svg
       class="absolute -right-4 -bottom-7 size-32 text-(--cor-clara) transition duration-300 group-hover:-rotate-6"
@@ -54,7 +54,7 @@ const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
     <p class="text-tinta-suave">{d.data.resumo}</p>
     <ul class="mt-1 flex flex-wrap gap-1.5">
       {competenciasDe(d).map((id) => (
-        <li class="rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-medium text-(--cor)">{getCompetencia(id)?.nome}</li>
+        <li class="rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-medium text-(--cor-tinta)">{getCompetencia(id)?.nome}</li>
       ))}
     </ul>
     {!d.data.revisto && <p class="text-xs font-semibold text-treinar-texto">Rascunho por rever</p>}
