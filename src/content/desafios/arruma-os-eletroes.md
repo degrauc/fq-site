@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 2
 minutos: 7
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "No estado fundamental, os eletrões de um átomo não se arrumam ao acaso: seguem três regras. Vais descobri-las a arrumar eletrões. Clica nas caixas para os colocar; quando verificares, se quebrares uma regra, explicamos qual."
 

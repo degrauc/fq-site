@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 1
 minutos: 5
 autoria: ia
-revisto: false
+revisto: true
 
 enunciado: "O carbono (*Z* = 6) tem configuração 1s² 2s² 2p² no estado fundamental. Três alunos desenharam o diagrama de orbitais, mas nenhum acertou."
 
