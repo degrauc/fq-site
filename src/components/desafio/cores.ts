@@ -4,7 +4,7 @@ export type Cor = 'fisica' | 'quimica' | 'certo' | 'estrela' | 'tinta';
 
 export const traco: Record<Cor, string> = {
   fisica: 'stroke-fisica',
-  quimica: 'stroke-quimica',
+  quimica: 'stroke-quimica-tinta',
   certo: 'stroke-certo',
   estrela: 'stroke-estrela',
   tinta: 'stroke-tinta',

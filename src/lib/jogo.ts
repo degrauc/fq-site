@@ -1,7 +1,7 @@
 // A parte interativa de um desafio (corre no browser do aluno):
 // lê as respostas, verifica-as, mostra feedback e dicas, desbloqueia o
 // passo seguinte e guarda o progresso.
-import { verificarPasso, calcularEstrelas, textoDaResposta, type Passo, type Resposta } from './verificar';
+import { verificarPasso, calcularEstrelas, textoDaResposta, solucaoOrbitais, type Passo, type Resposta } from './verificar';
 import { registarTentativa, registarConclusao } from './progresso';
 import { formatar, lerNumero } from './texto';
 
@@ -14,9 +14,56 @@ const estilos: Record<Tom, string> = {
   resolucao: 'border-linha-forte bg-cartao text-tinta',
 };
 
+// Diagrama de orbitais interativo: cada clique muda a caixa.
+const ciclo: Record<string, string> = { '': '↑', '↑': '↑↓', '↑↓': '↑↑', '↑↑': '' };
+
+function caixasDe(el: Element) {
+  return [...el.querySelectorAll<HTMLButtonElement>('[data-caixa]')];
+}
+
+function porCaixa(caixa: HTMLButtonElement, conteudo: string) {
+  caixa.dataset.conteudo = conteudo;
+  caixa.textContent = conteudo;
+}
+
+function atualizarContador(el: Element) {
+  const total = caixasDe(el).reduce((s, c) => s + [...(c.dataset.conteudo ?? '')].length, 0);
+  const contador = el.querySelector('[data-contador]');
+  if (contador) contador.textContent = String(total);
+  return total;
+}
+
+function ligarOrbitais(el: Element) {
+  const diagrama = el.querySelector<HTMLElement>('[data-orbitais]');
+  if (!diagrama) return;
+  const limpar = () => diagrama.removeAttribute('data-estado');
+  for (const caixa of caixasDe(el)) {
+    caixa.addEventListener('click', () => {
+      porCaixa(caixa, ciclo[caixa.dataset.conteudo ?? ''] ?? '');
+      atualizarContador(el);
+      limpar();
+    });
+  }
+  el.querySelector('[data-limpar]')?.addEventListener('click', () => {
+    caixasDe(el).filter((c) => !c.disabled).forEach((c) => porCaixa(c, ''));
+    atualizarContador(el);
+    limpar();
+  });
+}
+
 // Preenche a resposta certa (quando o aluno pede para ver a resolução).
 function preencher(el: Element, passo: Passo) {
-  if (passo.tipo === 'escolha') {
+  if (passo.tipo === 'orbitais') {
+    const solucao = solucaoOrbitais(passo);
+    const contadorPorNivel: Record<string, number> = {};
+    for (const caixa of caixasDe(el)) {
+      const nivel = caixa.dataset.nivel!;
+      const k = (contadorPorNivel[nivel] = (contadorPorNivel[nivel] ?? -1) + 1);
+      porCaixa(caixa, solucao[Number(nivel)][k]);
+    }
+    atualizarContador(el);
+    el.querySelector('[data-orbitais]')?.setAttribute('data-estado', 'certo');
+  } else if (passo.tipo === 'escolha') {
     el.querySelectorAll('label[data-estado]').forEach((l) => l.removeAttribute('data-estado'));
     el.querySelector<HTMLInputElement>(`input[value="${passo.resposta}"]`)!.checked = true;
   } else if (passo.tipo === 'numero') {
@@ -47,6 +94,13 @@ function lerResposta(el: Element, passo: Passo): { resposta: Resposta } | { avis
     const valor = lerNumero(el.querySelector<HTMLInputElement>('[data-numero]')!.value);
     return valor === null ? { aviso: 'Escreve só o número (por exemplo, 16,7).' } : { resposta: valor };
   }
+  if (passo.tipo === 'orbitais') {
+    const livres = caixasDe(el).filter((c) => !c.disabled);
+    if (livres.every((c) => !c.dataset.conteudo)) return { aviso: 'Clica nas caixas para colocar os eletrões antes de verificar.' };
+    const estado: string[][] = passo.niveis.map(() => []);
+    for (const c of caixasDe(el)) estado[Number(c.dataset.nivel)].push(c.dataset.conteudo ?? '');
+    return { resposta: estado };
+  }
   const resposta: Record<string, string> = {};
   for (const s of el.querySelectorAll<HTMLSelectElement>('[data-escolha]')) {
     if (!s.value) return { aviso: 'Escolhe uma opção para cada item antes de verificar.' };
@@ -63,6 +117,8 @@ function marcar(el: Element, passo: Passo, resposta: Resposta, porItem?: Record<
     }
   } else if (passo.tipo === 'numero') {
     el.querySelector('[data-numero]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
+  } else if (passo.tipo === 'orbitais') {
+    el.querySelector('[data-orbitais]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
   } else if (passo.tipo === 'escolha' && !correto) {
     el.querySelector(`input[value="${resposta}"]`)?.closest('label')?.setAttribute('data-estado', 'errado');
   }
@@ -105,6 +161,7 @@ export function iniciarDesafio() {
     let dicasVistas = 0;
 
     ligarLimpeza(el);
+    ligarOrbitais(el);
 
     botaoVerificar.addEventListener('click', () => {
       caixa.querySelectorAll('[data-resultado]').forEach((p) => p.remove());

@@ -46,9 +46,9 @@ const desenhoSeta = (dx: number, cima: boolean) => {
           <text x="0" y={LADO / 2 + 5} class="fill-tinta-suave font-formula text-[14px]">{n.rotulo}</text>
           {n.caixas.map((c, j) => (
             <g transform={`translate(${44 + j * (LADO + GAP)} 0)`}>
-              <rect width={LADO} height={LADO} rx="4" class="fill-cartao stroke-quimica" stroke-width="1.8" />
+              <rect width={LADO} height={LADO} rx="4" class="fill-cartao stroke-quimica-tinta" stroke-width="1.8" />
               {setas(c).map((s) => (
-                <path d={desenhoSeta(s.dx, s.cima)} class="stroke-quimica" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path d={desenhoSeta(s.dx, s.cima)} class="stroke-quimica-tinta" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
               ))}
             </g>
           ))}

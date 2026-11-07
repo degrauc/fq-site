@@ -38,7 +38,7 @@ const visual = z.discriminatedUnion('tipo', [
     // Níveis do menos para o mais energético; cada caixa é "", "↑" ou "↑↓".
     atomos: z.array(z.object({
       nome: z.string(),
-      niveis: z.array(z.object({ rotulo: z.string(), caixas: z.array(z.enum(['', '↑', '↓', '↑↓'])) })),
+      niveis: z.array(z.object({ rotulo: z.string(), caixas: z.array(z.enum(['', '↑', '↓', '↑↓', '↑↑'])) })), // ↑↑ só para mostrar o erro de Pauli
     })).min(1),
   }),
   z.object({
@@ -146,6 +146,22 @@ const passo = z.discriminatedUnion('tipo', [
   }),
   z.object({
     ...passoComum,
+    // O aluno arruma os eletrões clicando nas caixas. A verificação é feita pelas
+    // três regras (Pauli, Construção, maximização de eletrões desemparelhados),
+    // por isso qualquer arrumação correta é aceite e o erro é diagnosticado sozinho.
+    tipo: z.literal('orbitais'),
+    elemento: z.string(), // por ex. "Carbono (C)"
+    eletroes: z.number().int().positive(), // total de eletrões do átomo
+    // Subníveis do MENOS para o MAIS energético (por ex. 4s antes de 3d).
+    // "dado: true" = já vem preenchido (só no início, para poupar cliques).
+    niveis: z.array(z.object({
+      rotulo: z.string(),
+      caixas: z.number().int().min(1).max(7),
+      dado: z.boolean().default(false),
+    })).min(1),
+  }),
+  z.object({
+    ...passoComum,
     tipo: z.literal('associar'),
     rotulo_escolha: z.string().default('Resposta'),
     itens: z.array(z.object({ id: z.string(), rotulo: z.string(), visual: visual.optional() })).min(2),
@@ -174,6 +190,20 @@ const desafios = defineCollection({
       // Verificações que ligam campos entre si.
       d.passos.forEach((p, i) => {
         const onde = ['passos', i];
+        if (p.tipo === 'orbitais') {
+          const capacidade = p.niveis.reduce((s, n) => s + 2 * n.caixas, 0);
+          if (capacidade < p.eletroes) {
+            ctx.addIssue({ code: 'custom', path: [...onde, 'niveis'], message: `As caixas só levam ${capacidade} eletrões, mas o átomo tem ${p.eletroes}` });
+          }
+          const primeiroLivre = p.niveis.findIndex((n) => !n.dado);
+          if (primeiroLivre >= 0 && p.niveis.slice(primeiroLivre).some((n) => n.dado)) {
+            ctx.addIssue({ code: 'custom', path: [...onde, 'niveis'], message: 'Os subníveis "dado: true" têm de vir todos no início' });
+          }
+          const dados = p.niveis.filter((n) => n.dado).reduce((s, n) => s + 2 * n.caixas, 0);
+          if (dados > p.eletroes) {
+            ctx.addIssue({ code: 'custom', path: [...onde, 'niveis'], message: 'Os subníveis já preenchidos têm mais eletrões do que o átomo' });
+          }
+        }
         if (p.tipo === 'escolha' && !p.opcoes.some((o) => o.id === p.resposta)) {
           ctx.addIssue({ code: 'custom', path: [...onde, 'resposta'], message: `"${p.resposta}" não é uma das opções` });
         }

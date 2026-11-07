@@ -5,8 +5,70 @@ import type { CollectionEntry } from 'astro:content';
 export type Passo = CollectionEntry<'desafios'>['data']['passos'][number];
 type Erro = Passo['erros'][number];
 
-// escolha → id da opção; numero → valor; associar → { item: opção }
-export type Resposta = string | number | Record<string, string>;
+// escolha → id da opção; numero → valor; associar → { item: opção };
+// orbitais → conteúdo de cada caixa, por subnível (por ex. [["↑↓"], ["↑↓"], ["↑", "↑", ""]])
+export type Resposta = string | number | Record<string, string> | string[][];
+
+type PassoOrbitais = Extract<Passo, { tipo: 'orbitais' }>;
+const contar = (caixa: string) => [...caixa].length;
+const indice = (n: number) => String(n).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
+
+// Arrumação correta: por ordem de energia, um eletrão em cada caixa do subnível
+// antes de emparelhar. É a que se mostra em "Ver resolução".
+export function solucaoOrbitais(passo: PassoOrbitais): string[][] {
+  let resto = passo.eletroes;
+  return passo.niveis.map((nv) => {
+    const n = Math.min(resto, 2 * nv.caixas);
+    resto -= n;
+    return Array.from({ length: nv.caixas }, (_, k) => (k < n - nv.caixas ? '↑↓' : k < n ? '↑' : ''));
+  });
+}
+
+// "1s² 2s² 2p²"
+export function configuracaoEletronica(passo: PassoOrbitais): string {
+  return solucaoOrbitais(passo)
+    .map((caixas, i) => [passo.niveis[i].rotulo, caixas.reduce((s, c) => s + contar(c), 0)] as const)
+    .filter(([, n]) => n > 0)
+    .map(([rotulo, n]) => `${rotulo}${indice(n)}`)
+    .join(' ');
+}
+
+// Verifica uma arrumação pelas três regras e diz qual foi quebrada.
+function verificarOrbitais(passo: PassoOrbitais, estado: string[][]): Resultado {
+  const mensagens: string[] = [];
+  const conceitos: string[] = [];
+  const porNivel = estado.map((caixas) => caixas.reduce((s, c) => s + contar(c), 0));
+  const total = porNivel.reduce((s, n) => s + n, 0);
+
+  if (total !== passo.eletroes) {
+    mensagens.push(`Colocaste ${total} ${total === 1 ? 'eletrão' : 'eletrões'}, mas o átomo tem ${passo.eletroes}.`);
+    conceitos.push('contagem-eletroes');
+  }
+
+  // Pauli: dois eletrões na mesma orbital têm spins opostos.
+  const pauli = estado.findIndex((caixas) => caixas.some((c) => c === '↑↑' || c === '↓↓'));
+  if (pauli >= 0) {
+    mensagens.push(`Na ${passo.niveis[pauli].rotulo} há uma orbital com dois eletrões com o mesmo spin. Numa orbital, dois eletrões têm de ter spins opostos (↑↓): é o **Princípio de Exclusão de Pauli**.`);
+    conceitos.push('principio-pauli');
+  }
+
+  // Construção: um subnível só recebe eletrões quando os de menor energia estão cheios.
+  const porEncher = passo.niveis.findIndex((nv, i) => porNivel[i] < 2 * nv.caixas && porNivel.slice(i + 1).some((n) => n > 0));
+  if (porEncher >= 0) {
+    const acima = passo.niveis.findIndex((_, j) => j > porEncher && porNivel[j] > 0);
+    mensagens.push(`A ${passo.niveis[acima].rotulo} já tem eletrões, mas a ${passo.niveis[porEncher].rotulo}, de menor energia, ainda não está cheia. As orbitais enchem por ordem crescente de energia: é o **Princípio da Construção**.`);
+    conceitos.push('principio-construcao');
+  }
+
+  // Maximização: em orbitais com a mesma energia, um eletrão em cada antes de emparelhar.
+  const emparelhouCedo = estado.findIndex((caixas) => caixas.some((c) => contar(c) === 2) && caixas.some((c) => c === ''));
+  if (emparelhouCedo >= 0) {
+    mensagens.push(`Na ${passo.niveis[emparelhouCedo].rotulo} há uma orbital com dois eletrões e outra vazia. Em orbitais com a mesma energia, os eletrões ficam primeiro um em cada: é a **maximização do número de eletrões desemparelhados**.`);
+    conceitos.push('maximizacao-desemparelhados');
+  }
+
+  return { correto: mensagens.length === 0, mensagens, conceitos };
+}
 
 export interface Resultado {
   correto: boolean;
@@ -53,6 +115,9 @@ function corresponde(erro: Erro, passo: Passo, resposta: Resposta, errados: Set<
 }
 
 export function verificarPasso(passo: Passo, resposta: Resposta): Resultado {
+  // Orbitais: o diagnóstico vem das três regras, não de uma lista de erros.
+  if (passo.tipo === 'orbitais') return verificarOrbitais(passo, resposta as string[][]);
+
   let correto: boolean;
   let extra: Partial<Resultado> = {};
   const errados = new Set<string>();
@@ -61,7 +126,7 @@ export function verificarPasso(passo: Passo, resposta: Resposta): Resultado {
     correto = resposta === passo.resposta;
   } else if (passo.tipo === 'numero') {
     correto = Math.abs((resposta as number) - passo.resposta.valor) <= passo.resposta.tolerancia;
-  } else {
+  } else if (passo.tipo === 'associar') {
     const r = resposta as Record<string, string>;
     const porItem: Record<string, boolean> = {};
     for (const it of passo.itens) {
@@ -71,6 +136,8 @@ export function verificarPasso(passo: Passo, resposta: Resposta): Resultado {
     const certos = passo.itens.length - errados.size;
     correto = errados.size === 0;
     extra = { porItem, certos, total: passo.itens.length };
+  } else {
+    correto = false;
   }
 
   if (correto) return { correto, ...extra, mensagens: [], conceitos: [] };
@@ -98,6 +165,7 @@ export function textoDaResposta(passo: Passo): string {
     const { valor, unidade } = passo.resposta;
     return `${String(valor).replace('.', ',')}${unidade ? ` ${unidade}` : ''}`;
   }
+  if (passo.tipo === 'orbitais') return configuracaoEletronica(passo);
   const nomeOpcao = (id: string) => passo.opcoes.find((o) => o.id === id)?.texto ?? id;
   return passo.itens.map((it) => `${it.rotulo} → ${nomeOpcao(passo.resposta[it.id])}`).join('; ');
 }

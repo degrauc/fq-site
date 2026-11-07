@@ -22,7 +22,7 @@ interface Props {
 }
 const { visual: v, uid, rotulo } = Astro.props;
 // Desenhos pequenos (dentro de cartões) não levam moldura.
-const emCartao = v.tipo === 'orbital' || (v.tipo === 'molecula' && rotulo !== undefined);
+const emCartao = v.tipo === 'orbital' || rotulo !== undefined;
 ---
 
 <figure class:list={['grid gap-2', !emCartao && 'rounded-3xl border border-linha bg-cartao p-4']}>

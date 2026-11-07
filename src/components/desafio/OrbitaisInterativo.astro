@@ -1,0 +1,67 @@
+---
+// Diagrama de orbitais em que o aluno arruma os eletrões, clicando nas caixas.
+// Cada clique muda a caixa: vazia → ↑ → ↑↓ → ↑↑ → vazia.
+// (↑↑ existe de propósito: é o erro que o Princípio de Exclusão de Pauli proíbe.)
+// Os subníveis mais energéticos ficam em cima, como num diagrama de energia.
+// A interação está em src/lib/jogo.ts; a verificação em src/lib/verificar.ts.
+import type { CollectionEntry } from 'astro:content';
+import { solucaoOrbitais } from '../../lib/verificar';
+
+type Passo = Extract<CollectionEntry<'desafios'>['data']['passos'][number], { tipo: 'orbitais' }>;
+interface Props {
+  passo: Passo;
+}
+const { passo } = Astro.props;
+const solucao = solucaoOrbitais(passo);
+const niveis = passo.niveis.map((nv, i) => ({ ...nv, i, caixas: nv.dado ? solucao[i] : Array(nv.caixas).fill('') })).reverse();
+const jaColocados = passo.niveis.reduce((s, nv, i) => s + (nv.dado ? solucao[i].join('').length : 0), 0);
+---
+
+<div
+  data-orbitais
+  data-total={passo.eletroes}
+  class="grid max-w-2xl gap-5 rounded-3xl border border-linha bg-cartao p-6 transition data-[estado=certo]:bg-certo-suave data-[estado=certo]:ring-2 data-[estado=certo]:ring-certo data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <p class="font-titulo text-3xl font-extrabold">{passo.elemento}</p>
+    <p class="rounded-full bg-(--cor-suave) px-3 py-1 font-formula text-sm font-semibold text-(--cor-tinta)">
+      <span data-contador>{jaColocados}</span> de {passo.eletroes} eletrões colocados
+    </p>
+  </div>
+
+  <div class="flex gap-4">
+    <!-- eixo da energia -->
+    <div class="flex flex-col items-center gap-1 text-xs text-tinta-suave" aria-hidden="true">
+      <span class="text-base leading-none">▲</span>
+      <span class="w-px flex-1 bg-linha-forte"></span>
+      <span class="[writing-mode:vertical-rl] rotate-180">Energia</span>
+    </div>
+
+    <div class="grid flex-1 gap-2.5">
+      {niveis.map((nv) => (
+        <div class="flex items-center gap-4">
+          <span class="w-10 font-formula text-lg text-tinta-suave">{nv.rotulo}</span>
+          <div class="flex flex-wrap gap-1.5">
+            {nv.caixas.map((c, k) => (
+              <button
+                type="button"
+                data-caixa
+                data-nivel={nv.i}
+                data-conteudo={c}
+                disabled={nv.dado}
+                aria-label={`${nv.rotulo}, orbital ${k + 1}`}
+                class="grid size-12 place-items-center rounded-xl border-2 border-(--cor-tinta)/50 bg-cartao font-formula text-2xl leading-none font-semibold tracking-[-0.15em] text-(--cor-tinta) transition hover:border-(--cor-tinta) hover:bg-(--cor-suave) active:scale-95 disabled:border-linha-forte disabled:bg-trilho/60 disabled:text-tinta-suave data-[conteudo=↑↑]:border-errado data-[conteudo=↑↑]:text-errado-texto"
+              >{c}</button>
+            ))}
+          </div>
+          {nv.dado && <span class="text-xs font-medium text-tinta-suave">já preenchida</span>}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-4 text-sm text-tinta-suave">
+    <p>Clica numa caixa para pôr um eletrão. Cada clique muda: <span class="font-formula">vazia → ↑ → ↑↓ → ↑↑ → vazia</span>.</p>
+    <button type="button" data-limpar class="font-semibold text-tinta underline-offset-4 hover:underline">Limpar</button>
+  </div>
+</div>

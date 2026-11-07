@@ -62,11 +62,11 @@ if (molecula === 'h2o') {
 
 const raio = { O: 19, C: 17, H: 12 };
 const estilo = {
-  O: 'fill-quimica stroke-quimica',
+  O: 'fill-quimica stroke-quimica-tinta',
   C: 'fill-tinta stroke-tinta',
   H: 'fill-cartao stroke-linha-forte',
 };
-const texto = { O: 'fill-white', C: 'fill-white', H: 'fill-tinta' };
+const texto = { O: 'fill-quimica-sobre', C: 'fill-white', H: 'fill-tinta' };
 const nomes = { h2o: 'água, angular', ch4: 'metano, tetraédrica', co2: 'dióxido de carbono, linear', 'agua-ligacoes-h': 'moléculas de água unidas por ligações de hidrogénio' };
 
 // Linhas paralelas para ligações duplas.
@@ -85,11 +85,11 @@ const cunha = (l: Ligacao) => {
 <svg viewBox={vb} role="img" aria-label={`Molécula: ${nomes[molecula]}`} class="mx-auto block h-auto w-full max-w-xs">
   {pontesH.map((p) => (
     <g>
-      <line {...p} class="stroke-quimica" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" />
+      <line {...p} class="stroke-quimica-tinta" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" />
     </g>
   ))}
   {pontesH.length > 0 && (
-    <text x="20" y="258" class="fill-quimica text-[13px] font-semibold">- - - ligação de hidrogénio</text>
+    <text x="20" y="258" class="fill-quimica-tinta text-[13px] font-semibold">- - - ligação de hidrogénio</text>
   )}
 
   {ligacoes.map((l) =>
@@ -99,7 +99,7 @@ const cunha = (l: Ligacao) => {
   )}
 
   {pares.map((p) => (
-    <g class="fill-quimica">
+    <g class="fill-quimica-tinta">
       <circle cx={p.x - 4} cy={p.y} r="2.6" />
       <circle cx={p.x + 4} cy={p.y} r="2.6" />
     </g>

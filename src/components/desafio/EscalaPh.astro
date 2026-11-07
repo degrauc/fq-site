@@ -16,7 +16,7 @@ const ordenadas = [...marcas].sort((a, b) => a.ph - b.ph).map((m, i) => ({ ...m,
 <svg viewBox="0 0 640 170" role="img" aria-label={descricao} class="block h-auto w-full">
   <defs>
     <linearGradient id={`ph-${uid}`} x1="0" x2="1">
-      <stop offset="0%" style="stop-color: var(--color-quimica)" />
+      <stop offset="0%" style="stop-color: var(--color-errado)" />
       <stop offset="50%" style="stop-color: var(--color-trilho)" />
       <stop offset="100%" style="stop-color: var(--color-fisica)" />
     </linearGradient>
@@ -29,7 +29,7 @@ const ordenadas = [...marcas].sort((a, b) => a.ph - b.ph).map((m, i) => ({ ...m,
       <text x={X(ph)} y={yBarra + 44} text-anchor="middle" class="fill-tinta-suave font-formula text-[11px]">{ph}</text>
     </g>
   ))}
-  <text x={x0} y="164" class="fill-quimica text-[12px] font-semibold">← mais ácido</text>
+  <text x={x0} y="164" class="fill-errado-texto text-[12px] font-semibold">← mais ácido</text>
   <text x={X(7)} y="164" text-anchor="middle" class="fill-tinta-suave text-[12px] font-semibold">neutro</text>
   <text x={x1} y="164" text-anchor="end" class="fill-fisica text-[12px] font-semibold">mais básico →</text>
 
