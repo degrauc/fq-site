@@ -1,0 +1,93 @@
+---
+// Diagrama de níveis de energia em que o aluno escolhe a energia de um fotão.
+// A seta do fotão cresce a partir do eletrão, com o tamanho dessa energia.
+// Ao verificar, o diagrama mostra o que o fotão faz (ver src/lib/jogo.ts).
+import type { CollectionEntry } from 'astro:content';
+import { GEO, escalaFotao, formatarEnergia } from '../../lib/fotao';
+
+type Passo = Extract<CollectionEntry<'desafios'>['data']['passos'][number], { tipo: 'fotao' }>;
+interface Props {
+  passo: Passo;
+}
+const { passo } = Astro.props;
+const { y, emax, ei } = escalaFotao(passo);
+const yi = y(ei);
+const y0 = y(0);
+---
+
+<div data-fotao class="grid max-w-3xl gap-5 rounded-3xl border border-linha bg-cartao p-6 transition data-[estado=certo]:ring-2 data-[estado=certo]:ring-certo data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado">
+  <svg viewBox={`0 0 ${GEO.largura} ${GEO.altura}`} role="img" aria-label="Diagrama de níveis de energia do átomo, com o eletrão e o fotão" class="block h-auto w-full">
+    <!-- eletrão livre: acima de 0 -->
+    <rect x={GEO.xNiveis0} y={y(emax)} width={GEO.xNiveis1 - GEO.xNiveis0} height={y0 - y(emax)} class="fill-trilho/70" />
+    <text x={GEO.xNiveis0 + 10} y={y(emax) + 18} class="fill-tinta-suave text-[12px] font-semibold">eletrão livre (átomo ionizado)</text>
+
+    <!-- eixo da energia -->
+    <line x1="34" y1={GEO.base} x2="34" y2={GEO.topo + 8} class="stroke-tinta-suave" stroke-width="1.5" />
+    <path d={`M 34 ${GEO.topo} l -5 10 l 10 0 Z`} class="fill-tinta-suave" />
+    <text x="26" y={(GEO.topo + GEO.base) / 2} transform={`rotate(-90 26 ${(GEO.topo + GEO.base) / 2})`} text-anchor="middle" class="fill-tinta-suave text-[12px]">Energia ({passo.unidade})</text>
+
+    <!-- n = ∞ (energia 0) -->
+    <line x1={GEO.xNiveis0} y1={y0} x2={GEO.xNiveis1} y2={y0} class="stroke-tinta" stroke-width="1.5" stroke-dasharray="6 5" />
+    <text x={GEO.xNiveis0 - 10} y={y0 + 4} text-anchor="end" class="fill-tinta font-formula text-[13px]">n = ∞</text>
+    <text x={GEO.xNiveis1 + 10} y={y0 + 4} class="fill-tinta-suave font-formula text-[12px]">0</text>
+
+    <!-- níveis -->
+    {passo.niveis.map((nv) => (
+      <g>
+        <line x1={GEO.xNiveis0} y1={y(nv.energia)} x2={GEO.xNiveis1} y2={y(nv.energia)} class="stroke-tinta" stroke-width="2.5" />
+        <text x={GEO.xNiveis0 - 10} y={y(nv.energia) + 4} text-anchor="end" class="fill-tinta font-formula text-[13px]">n = {nv.n}</text>
+        <text x={GEO.xNiveis1 + 10} y={y(nv.energia) + 4} class="fill-tinta-suave font-formula text-[12px]">{formatarEnergia(nv.energia)}</text>
+      </g>
+    ))}
+
+    <!-- guia horizontal à altura da ponta da seta -->
+    <line data-fotao-guia x1={GEO.xNiveis0} y1={yi} x2={GEO.xNiveis1} y2={yi} class="stroke-estrela" stroke-width="1.2" stroke-dasharray="3 4" opacity="0" />
+
+    <!-- energia cinética (só quando o eletrão é removido) -->
+    <g data-fotao-ec opacity="0" class="stroke-certo fill-certo">
+      <line data-fotao-ec-linha x1={GEO.xEc} y1={y0} x2={GEO.xEc} y2={y0} stroke-width="3" />
+      <text data-fotao-ec-texto x={GEO.xEc + 10} y={y0} stroke="none" class="font-formula text-[13px] font-bold"></text>
+    </g>
+
+    <!-- fotão -->
+    <g data-fotao-seta class="fill-estrela stroke-estrela transition-opacity">
+      <line data-fotao-linha x1={GEO.xFotao} y1={yi} x2={GEO.xFotao} y2={yi} stroke-width="4" stroke-linecap="round" />
+      <path data-fotao-ponta d="" stroke="none" />
+      <text data-fotao-texto x={GEO.xFotao + 12} y={yi - 6} stroke="none" class="fill-treinar-texto font-formula text-[13px] font-bold"></text>
+    </g>
+
+    <!-- eletrão (a bola e a etiqueta movem-se juntas) -->
+    <g data-fotao-eletrao class="transition-transform duration-700 ease-out">
+      <circle cx={GEO.xEletrao} cy={yi} r="9" class="fill-(--cor-tinta) stroke-cartao" stroke-width="3" />
+      <text x={GEO.xEletrao + 16} y={yi + 4} class="fill-tinta-suave text-[12px] font-semibold">e⁻</text>
+    </g>
+  </svg>
+
+  <div class="grid gap-3 border-t border-linha pt-4">
+    <label class="flex flex-wrap items-center gap-3 text-sm font-semibold">
+      Energia do fotão
+      <input
+        type="range"
+        data-fotao-controlo
+        min="0"
+        max={passo.max}
+        step="0.01"
+        value="0"
+        class="min-w-48 flex-1 accent-(--cor-tinta)"
+      />
+    </label>
+    <label class="flex items-center gap-3">
+      <span class="sr-only">Energia do fotão</span>
+      <input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        data-fotao-valor
+        placeholder="ex.: 1,50"
+        class="w-36 rounded-full border border-linha-forte bg-cartao px-4 py-2.5 font-formula text-lg tabular-nums focus:border-(--cor-tinta) focus:outline-none"
+      />
+      <span class="font-formula text-tinta-suave">{passo.unidade}</span>
+    </label>
+    <p data-fotao-resultado aria-live="polite" class="min-h-6 font-medium"></p>
+  </div>
+</div>

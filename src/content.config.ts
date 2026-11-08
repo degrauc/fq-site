@@ -162,6 +162,24 @@ const passo = z.discriminatedUnion('tipo', [
   }),
   z.object({
     ...passoComum,
+    // O aluno escolhe a energia de um fotão (controlo deslizante ou valor escrito)
+    // e vê, num diagrama de níveis, o que esse fotão faz ao eletrão: é absorvido
+    // (transição), não é absorvido, ou remove o eletrão (com energia cinética).
+    // Está certo quando o resultado corresponde ao "objetivo".
+    tipo: z.literal('fotao'),
+    // Níveis de energia (energias negativas, na "unidade"), por ex. { n: 1, energia: -2.18 }.
+    niveis: z.array(z.object({ n: z.number().int().positive(), energia: z.number().negative() })).min(2),
+    unidade: z.string().default('× 10⁻¹⁸ J'),
+    inicial: z.number().int().positive(), // nível onde está o eletrão
+    max: z.number().positive(), // energia máxima do controlo deslizante
+    objetivo: z.discriminatedUnion('tipo', [
+      z.object({ tipo: z.literal('excitar'), para: z.number().int().positive() }),
+      // minimo: o eletrão tem de sair com energia cinética (quase) nula
+      z.object({ tipo: z.literal('ionizar'), minimo: z.boolean().default(false), tolerancia: z.number().min(0).default(0.01) }),
+    ]),
+  }),
+  z.object({
+    ...passoComum,
     tipo: z.literal('associar'),
     rotulo_escolha: z.string().default('Resposta'),
     itens: z.array(z.object({ id: z.string(), rotulo: z.string(), visual: visual.optional() })).min(2),
@@ -185,11 +203,20 @@ const desafios = defineCollection({
       revelacao: z.object({ titulo: z.string(), visual: visual.optional() }).optional(),
       autoria: z.enum(['pessoa', 'ia']),
       revisto: z.boolean(),
+      // Notas da equipa (por ex. "nível exame"). Nunca aparecem no site.
+      notas_internas: z.string().optional(),
     })
     .superRefine((d, ctx) => {
       // Verificações que ligam campos entre si.
       d.passos.forEach((p, i) => {
         const onde = ['passos', i];
+        if (p.tipo === 'fotao') {
+          const ns = p.niveis.map((nv) => nv.n);
+          if (!ns.includes(p.inicial)) ctx.addIssue({ code: 'custom', path: [...onde, 'inicial'], message: `Não há nível n = ${p.inicial}` });
+          if (p.objetivo.tipo === 'excitar' && !ns.includes(p.objetivo.para)) {
+            ctx.addIssue({ code: 'custom', path: [...onde, 'objetivo'], message: `Não há nível n = ${p.objetivo.para}` });
+          }
+        }
         if (p.tipo === 'orbitais') {
           const capacidade = p.niveis.reduce((s, n) => s + 2 * n.caixas, 0);
           if (capacidade < p.eletroes) {

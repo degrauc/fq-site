@@ -7,6 +7,7 @@ import type { CollectionEntry } from 'astro:content';
 import Visual from './Visual.astro';
 import Dados from './Dados.astro';
 import OrbitaisInterativo from './OrbitaisInterativo.astro';
+import FotaoInterativo from './FotaoInterativo.astro';
 import { formatar, paragrafos } from '../../lib/texto';
 import { arrumacaoDe } from '../../lib/desafios';
 
@@ -115,6 +116,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
         )}
 
         {p.tipo === 'orbitais' && <OrbitaisInterativo passo={p} />}
+        {p.tipo === 'fotao' && <FotaoInterativo passo={p} />}
 
         {p.tipo === 'associar' && (
           <div class:list={[

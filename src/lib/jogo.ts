@@ -1,7 +1,8 @@
 // A parte interativa de um desafio (corre no browser do aluno):
 // lê as respostas, verifica-as, mostra feedback e dicas, desbloqueia o
 // passo seguinte e guarda o progresso.
-import { verificarPasso, calcularEstrelas, textoDaResposta, solucaoOrbitais, type Passo, type Resposta } from './verificar';
+import { verificarPasso, calcularEstrelas, textoDaResposta, solucaoOrbitais, resultadoFotao, solucaoFotao, type Passo, type Resposta } from './verificar';
+import { GEO, escalaFotao, formatarEnergia } from './fotao';
 import { registarTentativa, registarConclusao } from './progresso';
 import { formatar, lerNumero } from './texto';
 
@@ -51,9 +52,109 @@ function ligarOrbitais(el: Element) {
   });
 }
 
+// Diagrama do fotão: a seta cresce com a energia escolhida; ao verificar,
+// mostra o que o fotão faz ao eletrão (sobe de nível, sai do átomo ou nada).
+interface ControloFotao {
+  definir(energia: number): void;
+  mostrar(energia: number): void;
+}
+const controlosFotao = new WeakMap<Element, ControloFotao>();
+
+function ligarFotao(el: Element, passo: Passo) {
+  if (passo.tipo !== 'fotao') return;
+  const raiz = el.querySelector<HTMLElement>('[data-fotao]')!;
+  const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+  const linha = q<SVGLineElement>('[data-fotao-linha]');
+  const ponta = q<SVGPathElement>('[data-fotao-ponta]');
+  const texto = q<SVGTextElement>('[data-fotao-texto]');
+  const guia = q<SVGLineElement>('[data-fotao-guia]');
+  const seta = q<SVGGElement>('[data-fotao-seta]');
+  const eletrao = q<SVGGElement>('[data-fotao-eletrao]');
+  const ec = q<SVGGElement>('[data-fotao-ec]');
+  const ecLinha = q<SVGLineElement>('[data-fotao-ec-linha]');
+  const ecTexto = q<SVGTextElement>('[data-fotao-ec-texto]');
+  const controlo = q<HTMLInputElement>('[data-fotao-controlo]');
+  const campo = q<HTMLInputElement>('[data-fotao-valor]');
+  const resultado = q<HTMLElement>('[data-fotao-resultado]');
+  const { y, emax, ei } = escalaFotao(passo);
+  const yi = y(ei);
+  const y0 = y(0);
+  const pontaY = (e: number) => y(Math.min(ei + e, emax));
+  // Energias maiores do que o desenho mostra: a seta para no topo, com um aviso.
+  const foraDaEscala = (e: number) => ei + e > emax;
+
+  const desenhar = (e: number) => {
+    const yt = pontaY(e);
+    const visivel = e > 0.03;
+    linha.setAttribute('y2', String(visivel ? yt + 10 : yi));
+    ponta.setAttribute('d', visivel ? `M ${GEO.xFotao} ${yt} l -7 13 l 14 0 Z` : '');
+    texto.setAttribute('y', String(Math.max(yt - 8, GEO.topo + 12)));
+    texto.textContent = e > 0 ? `fotão: ${formatarEnergia(e)}${foraDaEscala(e) ? ' (fora da escala)' : ''}` : '';
+    guia.setAttribute('y1', String(yt));
+    guia.setAttribute('y2', String(yt));
+    guia.setAttribute('opacity', e > 0 ? '1' : '0');
+    // Uma energia nova apaga o resultado anterior.
+    eletrao.style.transform = '';
+    seta.style.opacity = '';
+    ec.setAttribute('opacity', '0');
+    resultado.textContent = '';
+    raiz.removeAttribute('data-estado');
+  };
+
+  const mostrar = (e: number) => {
+    const r = resultadoFotao(passo, e);
+    seta.style.opacity = '0.3';
+    if (r.tipo === 'absorvido') {
+      const yn = y(passo.niveis.find((nv) => nv.n === r.para)!.energia);
+      eletrao.style.transform = `translateY(${yn - yi}px)`;
+      resultado.textContent = `O fotão foi absorvido: o eletrão passou para o nível n = ${r.para}.`;
+    } else if (r.tipo === 'ionizado') {
+      eletrao.style.transform = `translate(40px, ${y0 - 34 - yi}px)`;
+      if (r.ec > 0.001) {
+        const yt = pontaY(e);
+        ecLinha.setAttribute('y2', String(yt));
+        ecTexto.setAttribute('y', String((y0 + yt) / 2 + 4));
+        ecTexto.textContent = `Ec = ${formatarEnergia(r.ec)}`;
+        ec.setAttribute('opacity', '1');
+        resultado.textContent = `O eletrão foi removido: o átomo ficou ionizado. O excesso de energia fica como energia cinética do eletrão: Ec = ${formatarEnergia(r.ec)} ${passo.unidade}.`;
+      } else {
+        resultado.textContent = 'O eletrão foi removido com energia cinética nula: é a energia mínima para o remover deste nível.';
+      }
+    } else {
+      resultado.textContent = 'O fotão não foi absorvido: a energia não corresponde a nenhuma transição entre níveis e não chega para remover o eletrão. O eletrão fica onde estava.';
+    }
+  };
+
+  controlo.addEventListener('input', () => {
+    campo.value = formatarEnergia(Number(controlo.value));
+    desenhar(Number(controlo.value));
+  });
+  campo.addEventListener('input', () => {
+    const v = lerNumero(campo.value);
+    if (v !== null && v >= 0) {
+      controlo.value = String(v);
+      desenhar(v);
+    }
+  });
+  controlosFotao.set(el, {
+    definir: (e) => {
+      controlo.value = String(e);
+      campo.value = formatarEnergia(e);
+      desenhar(e);
+    },
+    mostrar,
+  });
+}
+
 // Preenche a resposta certa (quando o aluno pede para ver a resolução).
 function preencher(el: Element, passo: Passo) {
-  if (passo.tipo === 'orbitais') {
+  if (passo.tipo === 'fotao') {
+    const c = controlosFotao.get(el)!;
+    const e = solucaoFotao(passo);
+    c.definir(e);
+    c.mostrar(e);
+    el.querySelector('[data-fotao]')?.setAttribute('data-estado', 'certo');
+  } else if (passo.tipo === 'orbitais') {
     const solucao = solucaoOrbitais(passo);
     const contadorPorNivel: Record<string, number> = {};
     for (const caixa of caixasDe(el)) {
@@ -94,6 +195,10 @@ function lerResposta(el: Element, passo: Passo): { resposta: Resposta } | { avis
     const valor = lerNumero(el.querySelector<HTMLInputElement>('[data-numero]')!.value);
     return valor === null ? { aviso: 'Escreve só o número (por exemplo, 16,7).' } : { resposta: valor };
   }
+  if (passo.tipo === 'fotao') {
+    const valor = lerNumero(el.querySelector<HTMLInputElement>('[data-fotao-valor]')!.value);
+    return valor === null ? { aviso: 'Escolhe a energia do fotão: arrasta o controlo ou escreve o valor.' } : { resposta: valor };
+  }
   if (passo.tipo === 'orbitais') {
     const livres = caixasDe(el).filter((c) => !c.disabled);
     if (livres.every((c) => !c.dataset.conteudo)) return { aviso: 'Clica nas caixas para colocar os eletrões antes de verificar.' };
@@ -119,6 +224,9 @@ function marcar(el: Element, passo: Passo, resposta: Resposta, porItem?: Record<
     el.querySelector('[data-numero]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
   } else if (passo.tipo === 'orbitais') {
     el.querySelector('[data-orbitais]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
+  } else if (passo.tipo === 'fotao') {
+    el.querySelector('[data-fotao]')?.setAttribute('data-estado', correto ? 'certo' : 'errado');
+    controlosFotao.get(el)?.mostrar(resposta as number);
   } else if (passo.tipo === 'escolha' && !correto) {
     el.querySelector(`input[value="${resposta}"]`)?.closest('label')?.setAttribute('data-estado', 'errado');
   }
@@ -162,6 +270,7 @@ export function iniciarDesafio() {
 
     ligarLimpeza(el);
     ligarOrbitais(el);
+    ligarFotao(el, passo);
 
     botaoVerificar.addEventListener('click', () => {
       caixa.querySelectorAll('[data-resultado]').forEach((p) => p.remove());

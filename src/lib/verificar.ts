@@ -10,6 +10,39 @@ type Erro = Passo['erros'][number];
 export type Resposta = string | number | Record<string, string> | string[][];
 
 type PassoOrbitais = Extract<Passo, { tipo: 'orbitais' }>;
+export type PassoFotao = Extract<Passo, { tipo: 'fotao' }>;
+
+// O que um fotão de energia E faz a um eletrão no nível "inicial":
+// - absorvido: E corresponde (com uma pequena margem) à diferença para um nível superior;
+// - ionizado: E chega para remover o eletrão; o excesso fica como energia cinética;
+// - nao-absorvido: nenhum dos casos anteriores (a energia é quantizada).
+export type ResultadoFotao =
+  | { tipo: 'absorvido'; para: number }
+  | { tipo: 'ionizado'; ec: number }
+  | { tipo: 'nao-absorvido' };
+
+const MARGEM_TRANSICAO = 0.01;
+
+export function resultadoFotao(passo: PassoFotao, energia: number): ResultadoFotao {
+  const ei = passo.niveis.find((nv) => nv.n === passo.inicial)!.energia;
+  if (energia >= -ei - 1e-9) return { tipo: 'ionizado', ec: Math.max(0, energia + ei) };
+  const nivel = passo.niveis.find((nv) => nv.energia > ei && Math.abs(energia - (nv.energia - ei)) <= MARGEM_TRANSICAO);
+  return nivel ? { tipo: 'absorvido', para: nivel.n } : { tipo: 'nao-absorvido' };
+}
+
+// Energia do fotão que cumpre o objetivo (a mostrada em "Ver resolução").
+export function solucaoFotao(passo: PassoFotao): number {
+  const energia = (n: number) => passo.niveis.find((nv) => nv.n === n)!.energia;
+  const ei = energia(passo.inicial);
+  const e = passo.objetivo.tipo === 'excitar' ? energia(passo.objetivo.para) - ei : -ei;
+  return Math.round(e * 1000) / 1000;
+}
+
+function cumpreObjetivo(passo: PassoFotao, energia: number): boolean {
+  const r = resultadoFotao(passo, energia);
+  if (passo.objetivo.tipo === 'excitar') return r.tipo === 'absorvido' && r.para === passo.objetivo.para;
+  return r.tipo === 'ionizado' && (!passo.objetivo.minimo || r.ec <= passo.objetivo.tolerancia);
+}
 const contar = (caixa: string) => [...caixa].length;
 const indice = (n: number) => String(n).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
 
@@ -88,7 +121,7 @@ function corresponde(erro: Erro, passo: Passo, resposta: Resposta, errados: Set<
     return q.escolheu !== undefined && lista(q.escolheu).includes(resposta as string);
   }
 
-  if (passo.tipo === 'numero') {
+  if (passo.tipo === 'numero' || passo.tipo === 'fotao') {
     const v = resposta as number;
     return q.entre !== undefined && v >= q.entre[0] && v <= q.entre[1];
   }
@@ -126,6 +159,8 @@ export function verificarPasso(passo: Passo, resposta: Resposta): Resultado {
     correto = resposta === passo.resposta;
   } else if (passo.tipo === 'numero') {
     correto = Math.abs((resposta as number) - passo.resposta.valor) <= passo.resposta.tolerancia;
+  } else if (passo.tipo === 'fotao') {
+    correto = cumpreObjetivo(passo, resposta as number);
   } else if (passo.tipo === 'associar') {
     const r = resposta as Record<string, string>;
     const porItem: Record<string, boolean> = {};
@@ -166,6 +201,7 @@ export function textoDaResposta(passo: Passo): string {
     return `${String(valor).replace('.', ',')}${unidade ? ` ${unidade}` : ''}`;
   }
   if (passo.tipo === 'orbitais') return configuracaoEletronica(passo);
+  if (passo.tipo === 'fotao') return `${String(solucaoFotao(passo)).replace('.', ',')} ${passo.unidade}`;
   const nomeOpcao = (id: string) => passo.opcoes.find((o) => o.id === id)?.texto ?? id;
   return passo.itens.map((it) => `${it.rotulo} → ${nomeOpcao(passo.resposta[it.id])}`).join('; ');
 }
