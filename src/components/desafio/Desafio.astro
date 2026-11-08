@@ -43,15 +43,29 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
       </p>
       <h1 class="mt-3 font-titulo text-6xl leading-[0.98] font-extrabold max-md:text-5xl">{titulo}</h1>
     </div>
-    <div class="flex shrink-0 items-center gap-4 rounded-full border border-linha bg-cartao px-4 py-2">
-      <span class="flex gap-0.5" aria-label="Estrelas" data-estrelas>
-        {[0, 1, 2].map(() => (
-          <svg class="size-5 text-estrela transition data-apagada:text-trilho" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d={estrela} />
-          </svg>
-        ))}
-      </span>
-      <span class="text-sm font-medium text-tinta-suave" data-progresso>Passo 1 de {n}</span>
+    <!-- Estrelas em jogo, com a explicação das regras ao passar o rato, tocar ou focar (ver jogo.ts). -->
+    <div class="group relative shrink-0" data-ajuda-estrelas>
+      <button
+        type="button"
+        aria-describedby="ajuda-estrelas"
+        class="flex cursor-help items-center gap-0.5 rounded-full border border-linha bg-cartao px-4 py-2.5 transition hover:border-linha-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--cor-tinta)"
+      >
+        <span class="sr-only">Estrelas deste desafio</span>
+        <span class="flex gap-0.5" data-estrelas>
+          {[0, 1, 2].map(() => (
+            <svg class="size-5 text-estrela transition data-apagada:text-trilho" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={estrela} />
+            </svg>
+          ))}
+        </span>
+      </button>
+      <p
+        id="ajuda-estrelas"
+        role="tooltip"
+        class="invisible absolute top-full right-0 z-20 mt-2 w-72 rounded-2xl border border-linha bg-cartao p-4 text-sm leading-relaxed text-tinta-suave opacity-0 shadow-[0_12px_28px_rgb(38_38_38/0.12)] transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-aberto:visible group-data-aberto:opacity-100 max-md:right-auto max-md:left-0"
+      >
+        Começas com <b class="text-tinta">3 estrelas</b>. Cada dica custa 1 (ficas sempre com pelo menos 1). Ver a resolução deixa-te com 0.{' '}<b class="text-tinta">Errar não custa nada</b>: tenta à vontade!
+      </p>
     </div>
   </header>
 

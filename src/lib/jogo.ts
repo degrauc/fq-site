@@ -250,7 +250,12 @@ export function iniciarDesafio() {
   const { id, passos } = JSON.parse(json) as { id: string; passos: Passo[] };
 
   const seccoes = [...raiz.querySelectorAll('[data-passo]')];
-  const progresso = raiz.querySelector('[data-progresso]')!;
+  // Explicação das estrelas: no telemóvel não há "passar o rato", por isso abre e fecha ao tocar.
+  const ajudaEstrelas = raiz.querySelector<HTMLElement>('[data-ajuda-estrelas]');
+  ajudaEstrelas?.querySelector('button')?.addEventListener('click', () => ajudaEstrelas.toggleAttribute('data-aberto'));
+  document.addEventListener('click', (ev) => {
+    if (ajudaEstrelas && !ajudaEstrelas.contains(ev.target as Node)) ajudaEstrelas.removeAttribute('data-aberto');
+  });
   const estrelasEl = [...raiz.querySelectorAll('[data-estrelas] svg')];
   let dicasTotal = 0;
   let resolucoesVistas = 0;
@@ -346,14 +351,12 @@ export function iniciarDesafio() {
     if (seguinte) {
       seguinte.removeAttribute('data-bloqueado');
       seguinte.removeAttribute('aria-disabled');
-      progresso.textContent = `Passo ${i + 2} de ${seccoes.length}`;
       setTimeout(() => seguinte.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), 600);
       return;
     }
 
     const estrelas = calcularEstrelas(dicasTotal, resolucoesVistas);
     registarConclusao(id, estrelas);
-    progresso.textContent = 'Concluído';
     const revelacao = raiz!.querySelector<HTMLElement>('[data-revelacao]')!;
     const final = revelacao.querySelector('[data-estrelas-final]')!;
     final.textContent = String(estrelas);
