@@ -323,8 +323,6 @@ export function iniciarDesafio() {
           mostrar(caixa, 'certo', passo.sucesso ?? 'Certo!');
           concluirPasso(i);
         } else {
-          // Depois de tentar, o aluno pode sempre ver a resolução e seguir em frente.
-          if (botaoResolver) botaoResolver.hidden = false;
           if (r.total) mostrar(caixa, 'errado', `${r.certos} de ${r.total} certas.`);
           else if (r.mensagens.length === 0) mostrar(caixa, 'errado', 'Ainda não. Revê o teu raciocínio ou pede uma dica.');
           r.mensagens.forEach((m) => mostrar(caixa, 'errado', m));

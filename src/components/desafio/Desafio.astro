@@ -174,8 +174,8 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
               Pedir uma dica <span class="font-medium text-tinta-suave">(−1 ★)</span>
             </button>
           )}
-          <!-- Aparece depois da primeira resposta errada (ver src/lib/jogo.ts) -->
-          <button type="button" data-resolver hidden class="rounded-full px-4 py-3 font-semibold text-tinta-suave underline-offset-4 transition hover:text-tinta hover:underline disabled:pointer-events-none disabled:opacity-40">
+          <!-- Sempre disponível: custa as estrelas todas (ver src/lib/jogo.ts) -->
+          <button type="button" data-resolver class="rounded-full px-4 py-3 font-semibold text-tinta-suave underline-offset-4 transition hover:text-tinta hover:underline disabled:pointer-events-none disabled:opacity-40">
             Ver resolução <span class="font-medium">(fica com 0 ★)</span>
           </button>
           <!-- Salta para o passo seguinte; este fica aberto para voltar mais tarde (ver jogo.ts). -->
