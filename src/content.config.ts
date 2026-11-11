@@ -96,6 +96,18 @@ const visual = z.discriminatedUnion('tipo', [
     cor: z.enum(['sem-amostra', 'amarelo-alaranjado', 'violeta', 'vermelho-carmim', 'vermelho-alaranjado', 'verde-azulado', 'verde-amarelado']),
     descricao: z.string(),
   }),
+  z.object({
+    ...comLegenda,
+    // Espetros de emissão de riscas, alinhados na mesma escala (nm), para comparar.
+    tipo: z.literal('espetro-riscas'),
+    descricao: z.string(),
+    min: z.number().default(400),
+    max: z.number().default(700),
+    espetros: z.array(z.object({
+      nome: z.string(),
+      riscas: z.array(z.object({ nm: z.number(), intensidade: z.number().min(0).max(1).default(1) })),
+    })).min(1),
+  }),
 ]);
 
 // Valores de referência mostrados como "fichas" (por ex. dados de um problema).
