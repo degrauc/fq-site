@@ -38,7 +38,7 @@ passos:
       - { id: ca, texto: "Cálcio" }
       - { id: cu, texto: "Cobre" }
       - { id: sr, texto: "Estrôncio" }
-      - { id: li-ou-sr, texto: "Lítio ou estrôncio (só pela cor não se sabe)" }
+      - { id: li-ou-sr, texto: "Lítio ou estrôncio" }
     resposta: { a: na, b: cu, c: k, d: li-ou-sr }
     erros:
       - quando: { item: d, escolheu: [li, sr] }

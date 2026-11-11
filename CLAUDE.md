@@ -19,7 +19,7 @@ live in `docs/visao-produto.md`. Read it before product-level changes, and follo
 - **Website, not an app.** Opens in the browser, nothing to install.
 - **Desktop-first.** Base Tailwind classes target desktop; use `max-md:` variants to adapt for small screens. Must still work on phones.
 - **No detective/Murdle theme.** No case files, stamps, typewriter fonts, "caso", "pistas" or "detetive". The unit is a "desafio" made of "passos" (steps).
-- **Game mechanics:** steps that unlock, instant feedback per step, hints that cost stars (⭐⭐⭐), final explanation.
+- **Game mechanics:** steps that unlock (a step can be skipped and stays open to come back to; the challenge ends when every step is solved or its resolution seen), instant feedback per step, hints that cost stars (⭐⭐⭐), final explanation.
 - **No "desafio da semana".** Students look for exercises when they are studying and want them right away, so every challenge is always available from the top menu ("Desafios"). Don't build weekly-drop features.
 - **Profile (MVP = option A):** stored in the student's browser (localStorage), no accounts, no database, no personal data on servers. Store progress in a fixed, stable format so it can later move to a database.
 - **Phase B (near future):** real accounts + database (likely Supabase, EU region) and live AI personalisation. Do not build this yet, but don't make choices that block it.

@@ -1,6 +1,8 @@
 // A parte interativa de um desafio (corre no browser do aluno):
 // lê as respostas, verifica-as, mostra feedback e dicas, desbloqueia o
-// passo seguinte e guarda o progresso.
+// passo seguinte e guarda o progresso. Um passo pode ser saltado: fica aberto
+// para voltar mais tarde, e o desafio só termina quando todos estiverem resolvidos
+// (ou com a resolução vista). Saltar não regista nada no perfil.
 import { verificarPasso, calcularEstrelas, textoDaResposta, solucaoOrbitais, resultadoFotao, solucaoFotao, type Passo, type Resposta } from './verificar';
 import { GEO, escalaFotao, formatarEnergia } from './fotao';
 import { registarTentativa, registarConclusao } from './progresso';
@@ -173,7 +175,7 @@ function preencher(el: Element, passo: Passo) {
     campo.setAttribute('data-estado', 'certo');
   } else {
     for (const it of passo.itens) {
-      el.querySelector<HTMLSelectElement>(`[data-escolha="${it.id}"]`)!.value = passo.resposta[it.id];
+      el.querySelector<HTMLInputElement>(`[data-escolha="${it.id}"][value="${passo.resposta[it.id]}"]`)!.checked = true;
       el.querySelector(`[data-item="${it.id}"]`)?.setAttribute('data-estado', 'certo');
     }
   }
@@ -207,9 +209,10 @@ function lerResposta(el: Element, passo: Passo): { resposta: Resposta } | { avis
     return { resposta: estado };
   }
   const resposta: Record<string, string> = {};
-  for (const s of el.querySelectorAll<HTMLSelectElement>('[data-escolha]')) {
-    if (!s.value) return { aviso: 'Escolhe uma opção para cada item antes de verificar.' };
-    resposta[s.dataset.escolha!] = s.value;
+  for (const it of passo.itens) {
+    const marcado = el.querySelector<HTMLInputElement>(`[data-escolha="${it.id}"]:checked`);
+    if (!marcado) return { aviso: 'Escolhe uma opção para cada item antes de verificar.' };
+    resposta[it.id] = marcado.value;
   }
   return { resposta };
 }
@@ -259,6 +262,26 @@ export function iniciarDesafio() {
   const estrelasEl = [...raiz.querySelectorAll('[data-estrelas] svg')];
   let dicasTotal = 0;
   let resolucoesVistas = 0;
+  const concluidos = new Set<number>();
+
+  // O passo por fazer a seguir a i (ou, se não houver, o primeiro por fazer antes de i).
+  const proximoPorFazer = (i: number) => {
+    const porFazer = seccoes.map((_, j) => j).filter((j) => j !== i && !concluidos.has(j));
+    return porFazer.find((j) => j > i) ?? porFazer[0];
+  };
+  const irPara = (j: number, espera: number) => {
+    const s = seccoes[j];
+    s.removeAttribute('data-bloqueado');
+    s.removeAttribute('aria-disabled');
+    setTimeout(() => s.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), espera);
+  };
+  // "Saltar" só aparece se houver outro passo por fazer para onde ir.
+  const atualizarSaltar = () => {
+    seccoes.forEach((s, j) => {
+      const b = s.querySelector<HTMLButtonElement>('[data-saltar]');
+      if (b && !concluidos.has(j)) b.disabled = proximoPorFazer(j) === undefined;
+    });
+  };
 
   const atualizarEstrelas = () => {
     const n = calcularEstrelas(dicasTotal, resolucoesVistas);
@@ -323,6 +346,12 @@ export function iniciarDesafio() {
       }
     });
 
+    el.querySelector('[data-saltar]')?.addEventListener('click', () => {
+      el.setAttribute('data-saltado', '');
+      const j = proximoPorFazer(i);
+      if (j !== undefined) irPara(j, 100);
+    });
+
     botaoResolver?.addEventListener('click', () => {
       caixa.querySelectorAll('[data-resultado]').forEach((p) => p.remove());
       preencher(el, passo);
@@ -343,15 +372,19 @@ export function iniciarDesafio() {
     });
   });
 
+  atualizarSaltar();
+
   function concluirPasso(i: number) {
     const el = seccoes[i];
     el.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button').forEach((c) => (c.disabled = true));
+    el.removeAttribute('data-saltado');
+    concluidos.add(i);
 
-    const seguinte = seccoes[i + 1] as HTMLElement | undefined;
-    if (seguinte) {
-      seguinte.removeAttribute('data-bloqueado');
-      seguinte.removeAttribute('aria-disabled');
-      setTimeout(() => seguinte.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), 600);
+    // Segue para o próximo passo por fazer (pode ser um que o aluno saltou antes).
+    const j = proximoPorFazer(i);
+    if (j !== undefined) {
+      irPara(j, 600);
+      atualizarSaltar();
       return;
     }
 
