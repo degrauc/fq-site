@@ -269,11 +269,15 @@ export function iniciarDesafio() {
     const porFazer = seccoes.map((_, j) => j).filter((j) => j !== i && !concluidos.has(j));
     return porFazer.find((j) => j > i) ?? porFazer[0];
   };
-  const irPara = (j: number, espera: number) => {
-    const s = seccoes[j];
-    s.removeAttribute('data-bloqueado');
-    s.removeAttribute('aria-disabled');
+  const rolarPara = (s: Element, espera = 0) =>
     setTimeout(() => s.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), espera);
+  const desbloquear = (j: number) => {
+    seccoes[j].removeAttribute('data-bloqueado');
+    seccoes[j].removeAttribute('aria-disabled');
+  };
+  const irPara = (j: number, espera: number) => {
+    desbloquear(j);
+    rolarPara(seccoes[j], espera);
   };
   // "Saltar" só aparece se houver outro passo por fazer para onde ir.
   const atualizarSaltar = () => {
@@ -378,11 +382,17 @@ export function iniciarDesafio() {
     el.removeAttribute('data-saltado');
     concluidos.add(i);
 
-    // Segue para o próximo passo por fazer (pode ser um que o aluno saltou antes).
+    // Não avança sozinho: desbloqueia o próximo passo por fazer (pode ser um que
+    // o aluno saltou antes) e mostra um botão para o aluno avançar quando quiser.
+    const continuar = el.querySelector<HTMLButtonElement>('[data-continuar]')!;
+    continuar.disabled = false;
+    continuar.hidden = false;
     const j = proximoPorFazer(i);
     if (j !== undefined) {
-      irPara(j, 600);
+      desbloquear(j);
       atualizarSaltar();
+      continuar.textContent = j > i ? 'Passo seguinte ↓' : `Voltar ao passo ${j + 1} ↑`;
+      continuar.onclick = () => rolarPara(seccoes[j]);
       return;
     }
 
@@ -394,7 +404,10 @@ export function iniciarDesafio() {
     if (estrelas === 0) {
       final.closest('p')!.textContent = 'Concluído com ajuda. Repete para ganhar estrelas!';
     }
-    revelacao.hidden = false;
-    setTimeout(() => revelacao.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' }), 600);
+    continuar.textContent = 'Ver resultado ↓';
+    continuar.onclick = () => {
+      revelacao.hidden = false;
+      rolarPara(revelacao);
+    };
   }
 }
