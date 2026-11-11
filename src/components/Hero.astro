@@ -37,9 +37,9 @@ const n = (await getDesafios()).length;
       class="group flex items-center justify-between gap-6 rounded-3xl border border-linha bg-cartao p-7 transition hover:border-linha-forte"
     >
       <span>
-        <span class="flex gap-1" aria-hidden="true">
-          <span class="size-2.5 rounded-full bg-fisica"></span>
-          <span class="size-2.5 rounded-full bg-quimica"></span>
+        <span class="flex gap-px" aria-hidden="true">
+          <span class="size-2.5 rounded-[2.5px] bg-fisica"></span>
+          <span class="size-2.5 rounded-[2.5px] bg-quimica"></span>
         </span>
         <span class="mt-4 block font-titulo text-5xl leading-[0.95] font-extrabold">Física e Química A</span>
         <span class="mt-2 block text-tinta-suave">10.º e 11.º ano · {n === 1 ? '1 desafio' : `${n} desafios`}</span>
@@ -57,7 +57,7 @@ const n = (await getDesafios()).length;
       class="cor-matematica group flex items-center justify-between gap-6 rounded-3xl bg-(--cor-suave) p-7 text-left max-sm:flex-col max-sm:items-start max-sm:gap-4"
     >
       <span>
-        <span class="block size-2.5 rounded-full bg-(--cor)" aria-hidden="true"></span>
+        <span class="block size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
         <span class="mt-4 block font-titulo text-5xl leading-[0.95] font-extrabold">Matemática A</span>
         <span class="mt-2 block text-tinta-suave">Em breve. Os primeiros desafios estão a caminho.</span>
       </span>

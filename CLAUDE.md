@@ -63,6 +63,8 @@ src/pages/perfil.astro      "O meu perfil"
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
 Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,
 `.cor-quimica`) live in `global.css`. Use them, not Tailwind's default palette.
+Subject markers (small colour swatches next to "Física e Química A", "Matemática A") are rounded
+squares like the cubes in the logo (`size-2.5 rounded-[2.5px]`, side by side with `gap-px`), never dots.
 
 The aesthetics session also restyles game/challenge components (`Desafio.astro`,
 `CartaoDesafio.astro`, `desafios/index.astro`). Both sessions may touch these: keep logic

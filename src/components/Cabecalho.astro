@@ -27,9 +27,10 @@ const { ativo = 'inicio' } = Astro.props;
       aria-current={ativo === 'desafios' ? 'page' : undefined}
       class="flex items-center gap-2 rounded-full px-3 py-2 transition hover:bg-trilho hover:text-tinta aria-[current=page]:bg-trilho aria-[current=page]:font-semibold aria-[current=page]:text-tinta"
     >
-      <span class="flex" aria-hidden="true">
-        <span class="size-2.5 rounded-full bg-fisica"></span>
-        <span class="-ml-1 size-2.5 rounded-full bg-quimica"></span>
+      <!-- Quadrados como os cubos do logótipo (uma cor por disciplina) -->
+      <span class="flex gap-px" aria-hidden="true">
+        <span class="size-2.5 rounded-[2.5px] bg-fisica"></span>
+        <span class="size-2.5 rounded-[2.5px] bg-quimica"></span>
       </span>
       Física e Química A
     </a>
@@ -39,7 +40,7 @@ const { ativo = 'inicio' } = Astro.props;
       data-umami-event="interesse-matematica-a"
       class="cor-matematica group flex items-center gap-2 rounded-full px-3 py-2 transition hover:bg-(--cor-suave) hover:text-(--cor-tinta)"
     >
-      <span class="size-2.5 rounded-full bg-(--cor)" aria-hidden="true"></span>
+      <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
       Matemática A
       <span class="rounded-full bg-(--cor-suave) px-1.5 py-0.5 text-[11px] font-bold text-(--cor-tinta) group-data-clicado:hidden">Em breve</span>
       <span class="hidden rounded-full bg-(--cor) px-1.5 py-0.5 text-[11px] font-bold text-(--cor-sobre) group-data-clicado:inline" aria-live="polite">A caminho!</span>
