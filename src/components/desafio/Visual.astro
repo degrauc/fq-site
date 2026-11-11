@@ -12,6 +12,7 @@ import Molecula from './Molecula.astro';
 import DiagramaForcas from './DiagramaForcas.astro';
 import Onda from './Onda.astro';
 import EscalaPh from './EscalaPh.astro';
+import Chama from './Chama.astro';
 import { formatar } from '../../lib/texto';
 
 type Passo = CollectionEntry<'desafios'>['data']['passos'][number];
@@ -36,5 +37,6 @@ const emCartao = v.tipo === 'orbital' || rotulo !== undefined;
   {v.tipo === 'diagrama-forcas' && <DiagramaForcas forcas={v.forcas} unidade={v.unidade} aceleracao={v.aceleracao} />}
   {v.tipo === 'onda' && <Onda descricao={v.descricao} segmentos={v.segmentos} />}
   {v.tipo === 'escala-ph' && <EscalaPh descricao={v.descricao} marcas={v.marcas} uid={uid} />}
+  {v.tipo === 'chama' && <Chama cor={v.cor} descricao={v.descricao} uid={uid} />}
   {v.legenda && <figcaption class="px-1 text-sm text-tinta-suave" set:html={formatar(v.legenda)} />}
 </figure>

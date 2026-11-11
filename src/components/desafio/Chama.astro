@@ -1,0 +1,77 @@
+---
+// Teste de chama: bico de Bunsen com a chama da cor que um sal lhe dá,
+// e o fio (ansa) com a amostra a entrar na chama.
+// As cores são as cores reais das chamas (dados do fenómeno, não estilo do site),
+// por isso ficam aqui e não em global.css. Para uma cor nova: acrescentá-la aqui
+// e na lista "chama" de src/content.config.ts.
+const CORES = {
+  'sem-amostra': { fora: '#6f9bf0', dentro: '#3f6fd8' },
+  'amarelo-alaranjado': { fora: '#ffb21f', dentro: '#ffd76a' },
+  'violeta': { fora: '#b07ee6', dentro: '#8a6fe0' },
+  'vermelho-carmim': { fora: '#d81f4f', dentro: '#ff6a7d' },
+  'vermelho-alaranjado': { fora: '#ec5a22', dentro: '#ff9a52' },
+  'verde-azulado': { fora: '#1fbf9c', dentro: '#5fd6e0' },
+  'verde-amarelado': { fora: '#9fcf2f', dentro: '#d4ea7a' },
+} as const;
+
+interface Props {
+  cor: keyof typeof CORES;
+  descricao: string;
+  uid: string;
+}
+const { cor, descricao, uid } = Astro.props;
+const c = CORES[cor];
+const comAmostra = cor !== 'sem-amostra';
+
+const chama = 'M80 16 C 96 48, 113 78, 107 103 C 103 118, 93 125, 80 125 C 67 125, 57 118, 53 103 C 47 78, 64 48, 80 16 Z';
+const cone = 'M80 74 C 88 90, 92 104, 88 114 C 86 120, 74 120, 72 114 C 68 104, 72 90, 80 74 Z';
+---
+
+<svg viewBox="0 0 170 200" role="img" aria-label={descricao} class="chama mx-auto block h-auto w-full max-w-[190px]">
+  <defs>
+    <linearGradient id={`chama-${uid}`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color={c.fora} stop-opacity="0.95" />
+      <stop offset="100%" stop-color={c.fora} stop-opacity="0.35" />
+    </linearGradient>
+    <filter id={`brilho-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+  </defs>
+
+  <!-- Chama (com brilho por trás) -->
+  <g class="chama-tremer">
+    <path d={chama} fill={c.fora} opacity="0.45" filter={`url(#brilho-${uid})`} />
+    <path d={chama} fill={`url(#chama-${uid})`} />
+    <path d={cone} fill={comAmostra ? c.dentro : '#2f5fd0'} opacity={comAmostra ? 0.75 : 0.9} />
+  </g>
+
+  <!-- Bico de Bunsen -->
+  <rect x="70" y="125" width="20" height="50" rx="2" class="fill-linha-forte stroke-tinta-suave" stroke-width="1.5" />
+  <rect x="65" y="148" width="30" height="9" rx="2" class="fill-trilho stroke-tinta-suave" stroke-width="1.5" />
+  <rect x="48" y="175" width="64" height="11" rx="4" class="fill-linha-forte stroke-tinta-suave" stroke-width="1.5" />
+
+  <!-- Fio com a amostra (ansa) -->
+  {comAmostra && (
+    <g>
+      <line x1="160" y1="62" x2="93" y2="96" class="stroke-tinta-suave" stroke-width="2" stroke-linecap="round" />
+      <circle cx="89" cy="98" r="4.5" fill="none" class="stroke-tinta-suave" stroke-width="2" />
+      <rect x="148" y="52" width="20" height="10" rx="3" transform="rotate(-27 158 57)" class="fill-tinta-suave" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .chama-tremer {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tremer 2.4s ease-in-out infinite;
+  }
+  @keyframes tremer {
+    0%, 100% { transform: scale(1, 1); }
+    35% { transform: scale(0.97, 1.04); }
+    70% { transform: scale(1.02, 0.97); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chama-tremer { animation: none; }
+  }
+</style>

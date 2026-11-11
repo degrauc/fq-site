@@ -48,5 +48,11 @@
   "pares-conjugados": "Pares ácido-base conjugados",
   "definicao-ph": "pH = −log[H₃O⁺]",
   "diluicao-ph": "Efeito da diluição no pH",
-  "kw-relacao": "Produto iónico da água (Kw)"
+  "kw-relacao": "Produto iónico da água (Kw)",
+
+  "emissao-vs-absorcao": "No teste de chama vê-se luz emitida, não absorvida",
+  "cor-chama-combustao": "A cor da chama não vem da combustão do sal",
+  "cor-vem-do-catiao": "No teste de chama, a cor vem do catião metálico",
+  "limitacoes-teste-chama": "Limitações do teste de chama (cores parecidas, o sódio encobre outras)",
+  "espetro-riscas-elemento": "Cada elemento tem um espetro de riscas próprio"
 }

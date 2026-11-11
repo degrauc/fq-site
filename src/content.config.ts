@@ -89,6 +89,13 @@ const visual = z.discriminatedUnion('tipo', [
     descricao: z.string(),
     marcas: z.array(z.object({ ph: z.number().min(0).max(14), rotulo: z.string() })).min(1),
   }),
+  z.object({
+    ...comLegenda,
+    // Teste de chama: a cor que o sal dá à chama (cores reais, em Chama.astro).
+    tipo: z.literal('chama'),
+    cor: z.enum(['sem-amostra', 'amarelo-alaranjado', 'violeta', 'vermelho-carmim', 'vermelho-alaranjado', 'verde-azulado', 'verde-amarelado']),
+    descricao: z.string(),
+  }),
 ]);
 
 // Valores de referência mostrados como "fichas" (por ex. dados de um problema).
