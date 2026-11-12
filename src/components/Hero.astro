@@ -6,7 +6,6 @@
 import { getDesafios } from '../lib/desafios';
 
 const desafios = await getDesafios();
-const n = desafios.length;
 const exemplo = desafios.find((d) => d.id === 'tres-diagramas-tres-erros');
 
 // Diagramas de orbitais do exemplo: [rótulo, caixas por nível].
@@ -38,7 +37,6 @@ const niveis = ['1s', '2s', '2p'];
     </a>
     <a href="#como-funciona" class="text-[17px] text-ligacao hover:underline">Como funciona ›</a>
   </div>
-  <p class="mt-5 text-sm text-tinta-suave">10.º e 11.º ano · {n === 1 ? '1 desafio' : `${n} desafios`} · sem conta</p>
 </section>
 
 {exemplo && (
