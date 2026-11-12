@@ -105,15 +105,15 @@ passos:
     competencia: q10-eletroes-espectros-elementos
     visual:
       tipo: espetro-riscas
-      descricao: "Espetros de emissão, na mesma escala de 400 a 700 nm. Dispositivo: riscas a 511, 515, 522, 569, 578, 589 e 615 nm. Lítio: 460, 610 e 671 nm. Sódio: 569, 589 e 615 nm. Cobre: 511, 515, 522 e 578 nm. Bário: 455, 493, 554, 614 e 650 nm."
-      legenda: "Espetros simplificados: apresentam-se apenas as riscas mais intensas na região do visível. A risca dupla do sódio (589,0 nm e 589,6 nm) é representada como uma só."
+      descricao: "Espetros de emissão, na mesma escala de 400 a 700 nm. Dispositivo: riscas a 511, 515, 522, 569, 578, 589, 590 e 615 nm. Lítio: 460, 610 e 671 nm. Sódio: 569, 589, 590 e 615 nm. Cobre: 511, 515, 522 e 578 nm. Bário: 455, 493, 554, 614 e 650 nm."
+      legenda: "Espetros simplificados: apresentam-se apenas as riscas mais intensas na região do visível."
       espetros:
         - nome: "Dispositivo"
-          riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 568.8, intensidade: 0.3 }, { nm: 578.2, intensidade: 0.5 }, { nm: 589.3, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
+          riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 568.8, intensidade: 0.3 }, { nm: 578.2, intensidade: 0.5 }, { nm: 589.0, intensidade: 1 }, { nm: 589.6, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
         - nome: "Lítio"
           riscas: [{ nm: 460.3, intensidade: 0.3 }, { nm: 610.4, intensidade: 0.45 }, { nm: 670.8, intensidade: 1 }]
         - nome: "Sódio"
-          riscas: [{ nm: 568.8, intensidade: 0.3 }, { nm: 589.3, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
+          riscas: [{ nm: 568.8, intensidade: 0.3 }, { nm: 589.0, intensidade: 1 }, { nm: 589.6, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
         - nome: "Cobre"
           riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 578.2, intensidade: 0.5 }]
         - nome: "Bário"
@@ -130,7 +130,7 @@ passos:
     resposta: { li: nao, na: sim, cu: sim, ba: nao }
     erros:
       - quando: { item: ba, escolheu: sim }
-        mensagem: "Uma das riscas do bário coincide com uma risca do dispositivo, mas as restantes, incluindo a mais intensa (554 nm), não surgem no espetro do dispositivo. Um elemento só está presente se **todas** as riscas do seu espetro surgirem no espetro da amostra."
+        mensagem: "A risca do dispositivo próxima de 614 nm pertence ao espetro do sódio. No espetro do dispositivo não surge a risca mais intensa do bário (554 nm). Um elemento só está presente se **todas** as riscas do seu espetro surgirem no espetro da amostra."
         conceito_errado: espetro-mistura
       - quando: { item: li, escolheu: sim }
         mensagem: "A risca mais intensa do espetro do lítio (671 nm) não surge no espetro do dispositivo."
@@ -142,7 +142,7 @@ passos:
       - "Verifique, para cada elemento, se todas as riscas do seu espetro surgem, na mesma posição, no espetro do dispositivo."
       - "A coincidência de uma única risca não é suficiente para concluir que um elemento está presente."
     sucesso: "Correto. O dispositivo contém cobre e sódio. A presença de sódio, possivelmente como impureza, pode alterar a cor verde pretendida."
-    resolucao: "Todas as riscas dos espetros do sódio (569, 589 e 615 nm) e do cobre (511, 515, 522 e 578 nm) surgem no espetro do dispositivo, pelo que estes elementos estão presentes. A risca mais intensa do lítio (671 nm) não surge. No caso do bário, apenas a risca próxima de 615 nm coincide com uma risca do dispositivo, mas essa risca é explicada pela presença de sódio, e faltam todas as outras riscas do bário, incluindo a mais intensa (554 nm). A coincidência de uma única risca não permite concluir que um elemento está presente."
+    resolucao: "Todas as riscas dos espetros do sódio (569, 589, 590 e 615 nm) e do cobre (511, 515, 522 e 578 nm) surgem no espetro do dispositivo, pelo que estes elementos estão presentes. A risca de 671 nm do lítio não surge, e do espetro do bário falta a maioria das riscas, incluindo a mais intensa (554 nm). A risca de 615 nm do dispositivo pertence ao espetro do sódio, e não ao do bário (614 nm)."
 
   - tipo: escolha
     titulo: "Limitações do teste de chama"
@@ -150,11 +150,11 @@ passos:
     competencia: q10-eletroes-teste-chama
     visual: { tipo: chama, cor: vermelho-carmim, descricao: "Chama de cor vermelho-carmim", legenda: "Teste de chama de uma amostra do lote" }
     opcoes:
-      - { id: colega, texto: "A hipótese não pode ser excluída, uma vez que o lítio e o estrôncio conferem à chama cores semelhantes. A identificação requer a comparação do espetro de emissão da amostra com os espetros dos dois elementos." }
+      - { id: espetro, texto: "A hipótese não pode ser excluída, uma vez que o lítio e o estrôncio conferem à chama cores semelhantes. A identificação requer a comparação do espetro de emissão da amostra com os espetros dos dois elementos." }
       - { id: confirmado, texto: "A hipótese deve ser excluída, uma vez que a cor da chama permite identificar inequivocamente o elemento presente." }
       - { id: aniao, texto: "A hipótese deve ser excluída, uma vez que a cor da chama é determinada pelo anião carbonato." }
       - { id: repetir, texto: "A hipótese pode ser testada repetindo o ensaio com uma maior quantidade de amostra, o que permite distinguir as cores das chamas dos dois elementos." }
-    resposta: colega
+    resposta: espetro
     erros:
       - quando: { escolheu: confirmado }
         mensagem: "Cada elemento tem um espetro de emissão característico, mas a cor observada a olho nu resulta da sobreposição das várias radiações emitidas. Elementos diferentes podem conferir à chama cores semelhantes."
