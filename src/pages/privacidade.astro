@@ -1,0 +1,230 @@
+---
+// Página de privacidade. Descreve SÓ o que o site faz hoje (sem contas, sem cookies,
+// sem analytics, progresso guardado no browser). Quando houver contas, ranking ou
+// desafio diário, esta página tem de ser atualizada ANTES de a primeira conta existir.
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+
+const ATUALIZADA = '12 de novembro de 2026';
+const EMAIL = 'odegrauc@gmail.com';
+
+const cartao = 'rounded-[20px] bg-cartao p-7 max-md:p-5';
+const h2 = 'text-[28px] font-semibold tracking-[-0.02em] max-md:text-2xl';
+const texto = 'mt-3 grid gap-3 text-[17px] leading-relaxed';
+const lista = 'grid list-disc gap-2 pl-5 marker:text-tinta-suave';
+const ligacao = 'text-ligacao hover:underline';
+---
+
+<Base
+  titulo="Privacidade · deGRAU °C"
+  descricao="O que o deGRAU °C guarda, onde guarda e o que não faz com os teus dados. Sem conta, sem cookies de rastreio, sem publicidade."
+>
+  <Cabecalho />
+
+  <main class="mx-auto max-w-3xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
+    <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">Privacidade</h1>
+    <p class="mt-1 text-[17px] text-tinta-suave">Última atualização: {ATUALIZADA}</p>
+
+    <!-- 1. Resumo -->
+    <section class="mt-10 rounded-[28px] bg-tinta p-8 text-cartao max-md:p-6" aria-labelledby="resumo">
+      <h2 id="resumo" class="text-sm font-semibold tracking-normal text-escuro-suave">Em resumo</h2>
+      <ul class="mt-4 grid gap-3 text-[19px] leading-snug">
+        <li>Não pedimos o teu nome nem o teu email. Não há contas.</li>
+        <li>O teu progresso fica guardado só no teu browser. Não o recebemos.</li>
+        <li>Não usamos cookies de rastreio, não temos publicidade e não vendemos dados.</li>
+        <li>Podes apagar o teu progresso quando quiseres.</li>
+      </ul>
+    </section>
+
+    <div class="mt-14 grid gap-12">
+      <!-- 2. O que guardamos e onde -->
+      <section aria-labelledby="guardamos">
+        <h2 id="guardamos" class={h2}>O que guardamos e onde</h2>
+        <div class={texto}>
+          <p>
+            Quando resolves desafios, o site guarda o teu progresso para te mostrar o teu perfil
+            e te sugerir os próximos exercícios:
+          </p>
+          <ul class={lista}>
+            <li>as respostas que deste em cada passo (certas ou erradas) e quando;</li>
+            <li>as dicas que viste e se viste a resolução;</li>
+            <li>os erros mais comuns que fizeste;</li>
+            <li>os desafios que concluíste e as estrelas que ganhaste.</li>
+          </ul>
+          <p>
+            Isto fica guardado <strong class="font-semibold">só no teu browser</strong>, no teu computador ou
+            telemóvel (numa coisa chamada <em>armazenamento local</em>, ou <span class="font-formula text-[15px]">localStorage</span>).
+            Não é enviado para nenhum servidor: nós não o vemos. As contas do perfil (percentagens e
+            recomendações) também são feitas no teu browser.
+          </p>
+          <p>Por isso:</p>
+          <ul class={lista}>
+            <li>se mudares de computador ou de browser, o progresso não vem contigo;</li>
+            <li>se limpares os dados do browser, o progresso desaparece;</li>
+            <li>numa janela anónima ou privada, o progresso perde-se quando a fechas.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Como apagar -->
+      <section aria-labelledby="apagar">
+        <h2 id="apagar" class={h2}>Como apagar o teu progresso</h2>
+        <div class={texto}>
+          <p>Tens duas formas:</p>
+          <ol class="grid list-decimal gap-2 pl-5 marker:text-tinta-suave">
+            <li>
+              Na página <a href="/perfil" class={ligacao}>O meu perfil</a>, carrega em{' '}
+              <strong class="font-semibold">«Apagar o meu progresso»</strong> (aparece quando já resolveste algum passo).
+            </li>
+            <li>
+              Nas definições do teu browser, apaga os dados deste site (procura por «dados de sites»,
+              «cookies e dados de sites» ou «limpar dados de navegação»).
+            </li>
+          </ol>
+          <p>Depois de apagado, não é possível recuperar. Nós também não temos cópia.</p>
+        </div>
+      </section>
+
+      <!-- 3. O que não fazemos -->
+      <section aria-labelledby="naofazemos">
+        <h2 id="naofazemos" class={h2}>O que não fazemos</h2>
+        <ul class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+          <li class={cartao}>
+            <p class="font-semibold">Sem cookies de rastreio</p>
+            <p class="mt-1 text-[15px] leading-relaxed text-tinta-suave">Por isso não te mostramos nenhum aviso de cookies.</p>
+          </li>
+          <li class={cartao}>
+            <p class="font-semibold">Sem estatísticas de visitas</p>
+            <p class="mt-1 text-[15px] leading-relaxed text-tinta-suave">Não usamos ferramentas que contam ou seguem o que fazes no site.</p>
+          </li>
+          <li class={cartao}>
+            <p class="font-semibold">Sem publicidade</p>
+            <p class="mt-1 text-[15px] leading-relaxed text-tinta-suave">Não há anúncios nem redes de publicidade no site.</p>
+          </li>
+          <li class={cartao}>
+            <p class="font-semibold">Sem venda de dados</p>
+            <p class="mt-1 text-[15px] leading-relaxed text-tinta-suave">Não vendemos nem partilhamos dados com ninguém para ganhar dinheiro.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. Serviços externos -->
+      <section aria-labelledby="alojamento">
+        <h2 id="alojamento" class={h2}>Quem aloja o site</h2>
+        <div class={texto}>
+          <p>
+            O site está alojado na <strong class="font-semibold">Vercel</strong>, uma empresa que guarda as páginas
+            e as envia para o teu browser. Como acontece com qualquer site, quando abres uma página o servidor
+            recebe dados técnicos do pedido: o endereço IP, o browser que usas e a página pedida. Servem
+            para o site funcionar e estar protegido contra abusos. Não juntamos estes dados ao teu progresso
+            (que, de qualquer forma, não recebemos).
+          </p>
+          <p>
+            Sobre o que a Vercel faz com estes dados e durante quanto tempo os guarda, vê a{' '}
+            <a href="https://vercel.com/legal/privacy-policy" class={ligacao} rel="noopener">política de privacidade da Vercel</a>.
+          </p>
+          <p>As letras (fontes) e tudo o resto que o site precisa vêm do próprio site, sem pedidos a outras empresas.</p>
+        </div>
+      </section>
+
+      <!-- Email -->
+      <section aria-labelledby="escrever">
+        <h2 id="escrever" class={h2}>Se nos escreveres</h2>
+        <div class={texto}>
+          <p>
+            Se nos mandares um email, ficamos com o teu endereço e a tua mensagem, só para te responder.
+            O nosso email é do Gmail (um serviço da Google). Apagamos a conversa se nos pedires.
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. Direitos -->
+      <section aria-labelledby="direitos">
+        <h2 id="direitos" class={h2}>Os teus direitos</h2>
+        <div class={texto}>
+          <p>
+            A lei europeia de proteção de dados (o RGPD) dá-te o direito de saber que dados temos sobre ti,
+            de os corrigir, de os apagar e de te opores a que os usemos. Como o teu progresso não sai do teu
+            browser, quase sempre és tu que controlas os teus dados.
+          </p>
+          <p>
+            Para qualquer pergunta ou pedido sobre privacidade, escreve para{' '}
+            <a href={`mailto:${EMAIL}`} class={ligacao}>{EMAIL}</a>.
+          </p>
+          <p>
+            Se achares que não tratámos bem os teus dados, podes queixar-te à Comissão Nacional de Proteção de
+            Dados (CNPD), em <a href="https://www.cnpd.pt" class={ligacao} rel="noopener">cnpd.pt</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Contas (futuro) -->
+      <section class={cartao} aria-labelledby="contas">
+        <h2 id="contas" class="text-xl font-semibold tracking-[-0.02em]">E se um dia houver contas?</h2>
+        <p class="mt-2 text-[17px] leading-relaxed text-tinta-suave">
+          Hoje não há contas. Quando houver, esta página será atualizada antes, a explicar que dados passam a
+          ser guardados e porquê.
+        </p>
+      </section>
+
+      <!-- Para pais -->
+      <section aria-labelledby="pais" class="border-t border-linha-forte pt-12">
+        <h2 id="pais" class={h2}>Para pais e encarregados de educação</h2>
+        <p class="mt-3 text-[17px] leading-relaxed text-tinta-suave">
+          Informação mais formal, nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD).
+        </p>
+        <dl class="mt-6 grid gap-5 text-[15px] leading-relaxed">
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Responsável pelo tratamento</dt>
+            <dd>
+              <mark class="rounded bg-matematica-suave px-1.5 py-0.5 font-semibold text-matematica-tinta">[RESPONSÁVEL: nome a confirmar]</mark>
+              · contacto: <a href={`mailto:${EMAIL}`} class={ligacao}>{EMAIL}</a>
+            </dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Contas e dados pessoais</dt>
+            <dd>O site não tem contas nem formulários e não pede nome, email, idade ou escola.</dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Progresso do aluno</dt>
+            <dd>
+              Guardado exclusivamente no armazenamento local do browser (<span class="font-formula text-[14px]">localStorage</span>)
+              do dispositivo do aluno, e não é transmitido ao responsável nem a terceiros. Conserva-se até o aluno o
+              apagar (na página «O meu perfil» ou nas definições do browser).
+            </dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Registos técnicos do servidor</dt>
+            <dd>
+              O fornecedor de alojamento (Vercel Inc.) recebe o endereço IP e dados técnicos de cada pedido, necessários
+              para entregar as páginas e garantir a segurança do serviço (interesse legítimo, art. 6.º, n.º 1, al. f) do RGPD).
+              A conservação e as garantias aplicáveis a transferências internacionais são as descritas na{' '}
+              <a href="https://vercel.com/legal/privacy-policy" class={ligacao} rel="noopener">política de privacidade da Vercel</a>.
+            </dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Correio eletrónico</dt>
+            <dd>
+              Quem nos escreve fornece o endereço de email e o conteúdo da mensagem, usados apenas para responder.
+              O email é gerido através do Gmail (Google).
+            </dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Cookies e analytics</dt>
+            <dd>Não são usados cookies, ferramentas de análise de tráfego, publicidade nem recursos de terceiros nas páginas.</dd>
+          </div>
+          <div class="grid grid-cols-[13rem_1fr] gap-4 max-md:grid-cols-1 max-md:gap-1">
+            <dt class="font-semibold">Direitos</dt>
+            <dd>
+              Acesso, retificação, apagamento, limitação, oposição e portabilidade, através de{' '}
+              <a href={`mailto:${EMAIL}`} class={ligacao}>{EMAIL}</a>. Direito de apresentar reclamação à
+              Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" class={ligacao} rel="noopener">www.cnpd.pt</a>).
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <Rodape />
+</Base>
