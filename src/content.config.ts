@@ -98,6 +98,16 @@ const visual = z.discriminatedUnion('tipo', [
   }),
   z.object({
     ...comLegenda,
+    // Fogo de artifício: explosões coloridas num céu noturno (cores reais, em FogoArtificio.astro).
+    tipo: z.literal('fogo-artificio'),
+    descricao: z.string(),
+    explosoes: z.array(z.object({
+      cor: z.enum(['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'violeta']),
+      rotulo: z.string().optional(),
+    })).min(1).max(4),
+  }),
+  z.object({
+    ...comLegenda,
     // Espetros de emissão de riscas, alinhados na mesma escala (nm), para comparar.
     tipo: z.literal('espetro-riscas'),
     descricao: z.string(),
@@ -201,6 +211,8 @@ const passo = z.discriminatedUnion('tipo', [
     ...passoComum,
     tipo: z.literal('associar'),
     rotulo_escolha: z.string().default('Resposta'),
+    // cartoes: um cartão por item, com as opções em botões; tabela: uma linha por item, uma coluna por opção.
+    apresentacao: z.enum(['cartoes', 'tabela']).default('cartoes'),
     itens: z.array(z.object({ id: z.string(), rotulo: z.string(), visual: visual.optional() })).min(2),
     opcoes: z.array(opcao).min(2),
     resposta: z.record(z.string(), z.string()),

@@ -40,16 +40,21 @@ passos:
     titulo: "Radiação vermelha e radiação azul"
     enunciado: "Num espetáculo de fogo de artifício, observam-se explosões de cor vermelha e de cor azul. Compare a radiação vermelha com a radiação azul, que se propagam no ar, quanto a cada uma das grandezas indicadas."
     competencia: q10-eletroes-fotoes
-    rotulo_escolha: "Comparação"
+    visual:
+      tipo: fogo-artificio
+      descricao: "Céu noturno com duas explosões de fogo de artifício: uma vermelha e uma azul."
+      explosoes: [{ cor: vermelho }, { cor: azul }]
+    apresentacao: tabela
+    rotulo_escolha: "Grandeza"
     itens:
       - { id: energia, rotulo: "Energia dos fotões" }
       - { id: frequencia, rotulo: "Frequência" }
       - { id: comprimento, rotulo: "Comprimento de onda" }
       - { id: velocidade, rotulo: "Velocidade de propagação" }
     opcoes:
-      - { id: vermelha, texto: "Maior na radiação vermelha" }
-      - { id: azul, texto: "Maior na radiação azul" }
-      - { id: igual, texto: "Igual nas duas" }
+      - { id: vermelha, texto: "Maior na vermelha" }
+      - { id: igual, texto: "Igual" }
+      - { id: azul, texto: "Maior na azul" }
     resposta: { energia: azul, frequencia: azul, comprimento: vermelha, velocidade: igual }
     erros:
       - quando: { itens: [energia, frequencia], escolheu: vermelha }

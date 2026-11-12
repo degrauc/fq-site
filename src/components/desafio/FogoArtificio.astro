@@ -1,0 +1,108 @@
+---
+// Fogo de artifício: explosões coloridas num céu noturno.
+// As cores são as cores reais da luz (dados do fenómeno, não estilo do site),
+// por isso ficam aqui e não em global.css. Para uma cor nova: acrescentá-la aqui
+// e na lista "fogo-artificio" de src/content.config.ts.
+// O desenho só mostra as cores: não sugere frequências, comprimentos de onda nem energias.
+const CORES = {
+  vermelho: { forte: '#ff3b4f', claro: '#ff9aa5' },
+  laranja: { forte: '#ff8a1f', claro: '#ffc48a' },
+  amarelo: { forte: '#ffcf3a', claro: '#ffe79a' },
+  verde: { forte: '#3fe07a', claro: '#a6f2c2' },
+  azul: { forte: '#3d7bff', claro: '#9dbcff' },
+  violeta: { forte: '#b46bff', claro: '#dbb8ff' },
+} as const;
+
+interface Props {
+  explosoes: { cor: keyof typeof CORES; rotulo?: string }[];
+  descricao: string;
+  uid: string;
+}
+const { explosoes, descricao, uid } = Astro.props;
+
+const L = 640, A = 280;
+const n = explosoes.length;
+// Centros espalhados pela largura, com alturas ligeiramente diferentes para parecer natural.
+const centros = explosoes.map((_, i) => ({ x: (L * (i + 0.5)) / n, y: i % 2 === 0 ? 112 : 128 }));
+const raio = Math.min(92, L / n / 2 - 16);
+
+// Raios da explosão: um anel exterior e um interior, desfasados.
+function raios(cx: number, cy: number, quantos: number, r: number, desvio: number) {
+  return Array.from({ length: quantos }, (_, k) => {
+    const ang = (2 * Math.PI * k) / quantos + desvio;
+    return {
+      x1: cx + Math.cos(ang) * r * 0.28,
+      y1: cy + Math.sin(ang) * r * 0.28,
+      x2: cx + Math.cos(ang) * r,
+      y2: cy + Math.sin(ang) * r + r * 0.06, // a gravidade puxa um pouco para baixo
+    };
+  });
+}
+
+// Estrelas fixas no céu (posições fixas para o desenho ser sempre igual).
+const estrelas = [
+  [34, 30], [96, 74], [158, 22], [214, 236], [262, 48], [318, 18], [372, 250], [428, 60],
+  [486, 28], [542, 220], [598, 46], [612, 160], [24, 196], [140, 252], [300, 200], [470, 244],
+];
+---
+
+<svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={descricao} class="block h-auto w-full">
+  <defs>
+    <linearGradient id={`ceu-${uid}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070b1c" />
+      <stop offset="100%" stop-color="#1a2246" />
+    </linearGradient>
+    <filter id={`brilho-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width={L} height={A} rx="18" fill={`url(#ceu-${uid})`} />
+  {estrelas.map(([x, y]) => <circle cx={x} cy={y} r="1.2" fill="#ffffff" opacity="0.55" />)}
+
+  {explosoes.map((e, i) => {
+    const c = CORES[e.cor];
+    const { x, y } = centros[i];
+    return (
+      <g class="fogo" style={`animation-delay: ${i * 0.9}s`}>
+        <!-- Rasto do foguete -->
+        <line x1={x} y1={A - 8} x2={x} y2={y + raio * 0.35} stroke={c.claro} stroke-width="1.5" stroke-dasharray="2 6" opacity="0.45" />
+        <!-- Brilho por trás -->
+        <circle cx={x} cy={y} r={raio * 0.75} fill={c.forte} opacity="0.35" filter={`url(#brilho-${uid})`} />
+        <!-- Anel exterior -->
+        {raios(x, y, 18, raio, 0).map((r) => (
+          <g>
+            <line x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} stroke={c.forte} stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+            <circle cx={r.x2} cy={r.y2} r="3" fill={c.claro} />
+          </g>
+        ))}
+        <!-- Anel interior -->
+        {raios(x, y, 12, raio * 0.58, Math.PI / 12).map((r) => (
+          <g>
+            <line x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} stroke={c.claro} stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+            <circle cx={r.x2} cy={r.y2} r="2" fill="#ffffff" opacity="0.9" />
+          </g>
+        ))}
+        <circle cx={x} cy={y} r="4" fill="#ffffff" />
+        {e.rotulo && (
+          <text x={x} y={A - 16} text-anchor="middle" fill="#ffffff" opacity="0.85" class="text-[14px] font-semibold">{e.rotulo}</text>
+        )}
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .fogo {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: cintilar 3.2s ease-in-out infinite;
+  }
+  @keyframes cintilar {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.82; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fogo { animation: none; }
+  }
+</style>

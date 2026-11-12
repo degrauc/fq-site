@@ -1,0 +1,53 @@
+---
+// Passo "associar" apresentado como tabela (apresentacao: tabela):
+// uma linha por item, uma coluna por opção, um círculo para escolher em cada linha.
+// Usa os mesmos atributos que os cartões (data-item, data-escolha), por isso
+// a interação em src/lib/jogo.ts é a mesma.
+import type { CollectionEntry } from 'astro:content';
+import { formatar } from '../../lib/texto';
+
+type Passo = CollectionEntry<'desafios'>['data']['passos'][number];
+interface Props {
+  passo: Extract<Passo, { tipo: 'associar' }>;
+  indice: number;
+}
+const { passo: p, indice: i } = Astro.props;
+
+// Fundo de cada célula: muda quando a linha é marcada como certa ou errada.
+const celula = 'bg-fundo transition group-data-[estado=certo]:bg-certo-suave group-data-[estado=errado]:bg-errado-suave';
+---
+
+<table class="w-full max-w-3xl border-separate border-spacing-y-1.5">
+  <thead>
+    <tr>
+      <th scope="col" class="px-4 pb-1 text-left text-xs font-medium text-tinta-suave">{p.rotulo_escolha}</th>
+      {p.opcoes.map((o) => (
+        <th scope="col" class="w-[22%] px-2 pb-1 text-center text-sm font-medium text-tinta-suave max-sm:text-xs" set:html={formatar(o.texto)} />
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {p.itens.map((it) => (
+      <tr data-item={it.id} class="group">
+        <th scope="row" class={`${celula} rounded-l-2xl px-4 py-3 text-left text-[17px] font-semibold max-sm:px-3 max-sm:text-[15px]`}>{it.rotulo}</th>
+        {p.opcoes.map((o) => (
+          <td class={`${celula} text-center last:rounded-r-2xl`}>
+            <label class="inline-grid size-11 cursor-pointer place-items-center rounded-full transition hover:bg-trilho has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primaria has-disabled:cursor-default has-disabled:hover:bg-transparent">
+              <input
+                type="radio"
+                name={`passo-${i}-${it.id}`}
+                value={o.id}
+                data-escolha={it.id}
+                aria-label={`${it.rotulo}: ${o.texto}`}
+                class="peer sr-only"
+              />
+              <span aria-hidden="true" class="grid size-6 place-items-center rounded-full border-2 border-linha-forte bg-cartao transition peer-checked:border-tinta peer-checked:bg-tinta peer-checked:*:opacity-100">
+                <span class="size-2 rounded-full bg-white opacity-0 transition"></span>
+              </span>
+            </label>
+          </td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>
