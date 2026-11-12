@@ -8,24 +8,53 @@
 // Desenhado primeiro para computador; as classes "max-*:" ajustam para ecrãs pequenos.
 import { getDesafios, arrumacaoDe } from '../lib/desafios';
 import { formatar } from '../lib/texto';
+import DiagramaForcas from './desafio/DiagramaForcas.astro';
+import ParticulasOnda from './desafio/ParticulasOnda.astro';
 
 // desafio + n.º do passo (0 = primeiro). "contexto"/"pergunta" só quando o passo,
 // sozinho, não se percebe (p. ex. porque depende do passo anterior).
-const PERGUNTAS = [
+// "desenhos": transforma um passo de escolha múltipla numa escolha entre desenhos;
+// cada desenho corresponde a uma opção do passo (a resposta e o feedback vêm do ficheiro).
+const PERGUNTAS: Config[] = [
   { separador: 'Orbitais', desafio: 'tres-diagramas-tres-erros', passo: 0, regra: 'construcao' },
-  { separador: 'Ondas', desafio: 'relampago-e-trovao', passo: 0 },
+  {
+    separador: 'Ondas',
+    desafio: 'relampago-e-trovao',
+    passo: 0,
+    pergunta: 'Como oscilam as partículas do ar quando passa o som do trovão?',
+    desenhos: [
+      { opcao: 'mec-long', desenho: { tipo: 'onda', modo: 'longitudinal' } },
+      { opcao: 'mec-trans', desenho: { tipo: 'onda', modo: 'transversal' } },
+      { opcao: 'em-trans', desenho: { tipo: 'onda', modo: 'vazio' } },
+    ],
+  },
   {
     separador: 'Forças',
     desafio: 'elevador-e-balanca',
     passo: 1,
     contexto: 'A Marta pesa 600 N e está em cima de uma balança, dentro de um elevador.',
-    pergunta: 'O elevador sobe com velocidade constante. O que marca a balança?',
+    pergunta: 'O elevador sobe com velocidade constante. Qual é o diagrama de forças certo?',
+    desenhos: [
+      { opcao: 'mais', desenho: { tipo: 'forcas', normal: 720 } },
+      { opcao: 'igual', desenho: { tipo: 'forcas', normal: 600 } },
+      { opcao: 'menos', desenho: { tipo: 'forcas', normal: 480 } },
+    ],
   },
 ];
 
-interface Opcao { id: string; certo: boolean; feedback: string; texto?: string; niveis?: { rotulo: string; caixas: string[] }[] }
+type Desenho =
+  | { tipo: 'orbitais'; niveis: { rotulo: string; caixas: string[] }[] }
+  | { tipo: 'onda'; modo: 'longitudinal' | 'transversal' | 'vazio' }
+  | { tipo: 'forcas'; normal: number };
+interface Config {
+  separador: string; desafio: string; passo: number; regra?: string; contexto?: string; pergunta?: string;
+  desenhos?: { opcao: string; desenho: Desenho }[];
+}
+interface Opcao { id: string; certo: boolean; feedback: string; texto?: string; desenho?: Desenho }
 interface Pergunta { separador: string; desafio: string; disciplina: string; contexto?: string; pergunta: string; diagramas: boolean; opcoes: Opcao[] }
 
+// Legenda por baixo de cada diagrama de forças (o peso da Marta é 600 N).
+const relacao = (normal: number) => (normal > 600 ? 'N > P' : normal === 600 ? 'N = P' : 'N < P');
 const primeiraFrase = (t: string) => t.split(/(?<=[.!?])\s+/)[0] ?? t;
 const ultimaFrase = (t: string) => t.split(/(?<=[.!?])\s+/).pop() ?? t;
 
@@ -50,7 +79,7 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
         return {
           id: it.id,
           certo,
-          niveis: it.visual?.tipo === 'diagrama-orbitais' ? it.visual.atomos[0].niveis : [],
+          desenho: { tipo: 'orbitais', niveis: it.visual?.tipo === 'diagrama-orbitais' ? it.visual.atomos[0].niveis : [] },
           feedback: certo ? `<b>Certo!</b> ${formatar(ultimaFrase(mensagem))}` : `<b>Não é este.</b> Regra quebrada: ${formatar(regraDoItem)}.`,
         };
       }),
@@ -59,30 +88,38 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
 
   // Escolha múltipla: certo → frase de sucesso; errado → 1.ª frase da mensagem de erro.
   if (p.tipo === 'escolha') {
+    const feedback = (id: string, artigo: 'este' | 'esta') => {
+      if (id === p.resposta) {
+        // A 1.ª frase do sucesso ("Certo!", "Isso mesmo.") a negrito, como nas outras respostas.
+        const t = p.sucesso ?? 'Certo!';
+        const f = primeiraFrase(t);
+        return `<b>${formatar(f)}</b> ${formatar(t.slice(f.length).trim())}`.trim();
+      }
+      const erro = p.erros.find((e) => {
+        const escolheu = (e.quando as { escolheu?: string | string[] }).escolheu;
+        return Array.isArray(escolheu) ? escolheu.includes(id) : escolheu === id;
+      });
+      return `<b>Não é ${artigo}.</b> ${erro ? formatar(primeiraFrase(erro.mensagem)) : 'Tenta outra vez.'}`;
+    };
+    // Com desenhos: as opções são desenhos (A, B, C), cada um ligado a uma opção do passo.
+    if (q.desenhos) {
+      return [{
+        ...base,
+        pergunta: q.pergunta ?? formatar(p.enunciado ?? p.titulo),
+        diagramas: true,
+        opcoes: q.desenhos.map((x, i) => ({
+          id: 'ABCD'[i],
+          certo: x.opcao === p.resposta,
+          desenho: x.desenho,
+          feedback: feedback(x.opcao, 'este'),
+        })),
+      }];
+    }
     return [{
       ...base,
       pergunta: q.pergunta ?? formatar(p.enunciado ?? p.titulo),
       diagramas: false,
-      opcoes: p.opcoes.map((o) => {
-        const certo = o.id === p.resposta;
-        const erro = p.erros.find((e) => {
-          const escolheu = (e.quando as { escolheu?: string | string[] }).escolheu;
-          return Array.isArray(escolheu) ? escolheu.includes(o.id) : escolheu === o.id;
-        });
-        return {
-          id: o.id,
-          certo,
-          texto: formatar(o.texto),
-          feedback: certo
-            ? (() => {
-                // A 1.ª frase do sucesso ("Certo!", "Isso mesmo.") a negrito, como nas outras respostas.
-                const t = p.sucesso ?? 'Certo!';
-                const f = primeiraFrase(t);
-                return `<b>${formatar(f)}</b> ${formatar(t.slice(f.length).trim())}`.trim();
-              })()
-            : `<b>Não é esta.</b> ${erro ? formatar(primeiraFrase(erro.mensagem)) : 'Tenta outra vez.'}`,
-        };
-      }),
+      opcoes: p.opcoes.map((o) => ({ id: o.id, certo: o.id === p.resposta, texto: formatar(o.texto), feedback: feedback(o.id, 'esta') })),
     }];
   }
   return [];
@@ -140,15 +177,16 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
             {q.contexto && <p class="text-[15px] text-tinta-suave">{q.contexto}</p>}
             <h2 class="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]" set:html={q.pergunta} />
 
+            <!-- Opções em desenho (os diagramas de forças, altos e estreitos, ficam lado a lado mesmo no telemóvel) ou em texto. -->
             {q.diagramas ? (
-              <div class="mt-6 grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+              <div class:list={['mt-6 grid grid-cols-3 gap-3 max-sm:gap-2', q.opcoes[0]?.desenho?.tipo !== 'forcas' && 'max-sm:grid-cols-1']}>
                 {q.opcoes.map((o) => (
-                  <button type="button" data-opcao data-certo={o.certo ? '' : undefined} data-feedback={o.feedback} aria-label={`Diagrama ${o.id}`} class="opcao group grid content-start gap-2 p-4 text-[13px] text-tinta-suave">
+                  <button type="button" data-opcao data-certo={o.certo ? '' : undefined} data-feedback={o.feedback} aria-label={`Diagrama ${o.id}`} class="opcao group grid content-start gap-2 p-4 text-[13px] text-tinta-suave max-sm:p-2.5">
                     <span class="flex items-center justify-between text-[15px] font-semibold text-tinta">
                       {o.id}
                       <span class="hidden text-certo group-data-[estado=certo]:inline" aria-hidden="true">✓</span>
                     </span>
-                    {o.niveis?.map((nivel) => (
+                    {o.desenho?.tipo === 'orbitais' && o.desenho.niveis.map((nivel) => (
                       <span class="flex items-center gap-2">
                         <span class="w-5">{nivel.rotulo}</span>
                         <span class="flex">
@@ -158,6 +196,17 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
                         </span>
                       </span>
                     ))}
+                    {o.desenho?.tipo === 'onda' && <span class="block rounded-xl bg-cartao p-2"><ParticulasOnda modo={o.desenho.modo} /></span>}
+                    {o.desenho?.tipo === 'forcas' && (
+                      <span class="block rounded-xl bg-cartao p-1 max-sm:p-0">
+                        <DiagramaForcas unidade="N" forcas={[{ nome: 'N', sentido: 'cima', valor: o.desenho.normal }, { nome: 'P', sentido: 'baixo', valor: 600 }]} />
+                      </span>
+                    )}
+                    {o.desenho?.tipo === 'forcas' && (
+                      <span class="text-center font-formula text-[17px] font-semibold text-tinta max-sm:text-[15px]">
+                        {relacao(o.desenho.normal)}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>

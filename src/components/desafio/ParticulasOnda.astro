@@ -1,0 +1,60 @@
+---
+// Como oscilam as partículas de um meio quando passa uma onda (usado nas perguntas do topo da página inicial).
+//   longitudinal: as partículas oscilam na direção de propagação (compressões e rarefações), como no som;
+//   transversal:  as partículas oscilam perpendicularmente à propagação;
+//   vazio:        não há partículas (onda eletromagnética, que também se propaga no vazio).
+// O desenho não diz qual é o som: só mostra o movimento das partículas.
+interface Props {
+  modo: 'longitudinal' | 'transversal' | 'vazio';
+}
+const { modo } = Astro.props;
+
+const W = 240, H = 130, meio = 58, x0 = 14, passo = 9.5, n = 23;
+const lambda = 86;
+
+// Longitudinal: três filas de partículas, deslocadas na horizontal (ficam agrupadas e afastadas).
+const filas = [meio - 18, meio, meio + 18];
+const longitudinal = filas.flatMap((y) =>
+  Array.from({ length: n }, (_, i) => ({ x: x0 + i * passo + 6 * Math.sin((2 * Math.PI * i * passo) / lambda), y })),
+);
+// Transversal: uma fila de partículas, deslocadas na vertical (desenham a onda).
+const transversal = Array.from({ length: n }, (_, i) => ({
+  x: x0 + i * passo,
+  y: meio - 22 * Math.sin((2 * Math.PI * i * passo) / lambda),
+}));
+let curva = '';
+for (let x = 0; x <= W - 2 * x0; x += 2) curva += `${curva ? ' L' : 'M'} ${x0 + x} ${(meio - 22 * Math.sin((2 * Math.PI * x) / lambda)).toFixed(1)}`;
+
+const descricao = {
+  longitudinal: 'Partículas que oscilam para a frente e para trás, na mesma direção em que a onda avança',
+  transversal: 'Partículas que oscilam para cima e para baixo, perpendicularmente à direção em que a onda avança',
+  vazio: 'Uma onda sem partículas: nada material oscila',
+}[modo];
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={descricao} class="block h-auto w-full">
+  {modo === 'longitudinal' && (
+    <g>
+      {longitudinal.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y} r="3.2" class="fill-fisica" />)}
+      <!-- oscilação: para a frente e para trás -->
+      <text x={W / 2} y="22" text-anchor="middle" class="fill-tinta text-[20px]">↔</text>
+    </g>
+  )}
+  {modo === 'transversal' && (
+    <g>
+      {transversal.map((p) => <circle cx={p.x} cy={p.y.toFixed(1)} r="3.2" class="fill-fisica" />)}
+      <!-- oscilação: para cima e para baixo -->
+      <text x={x0 + lambda / 4} y="22" text-anchor="middle" class="fill-tinta text-[20px]">↕</text>
+    </g>
+  )}
+  {modo === 'vazio' && (
+    <g>
+      <path d={curva} fill="none" class="stroke-fisica" stroke-width="2.5" stroke-dasharray="6 5" />
+      <text x={W / 2} y="22" text-anchor="middle" class="fill-tinta-suave text-[12px]">sem partículas</text>
+    </g>
+  )}
+  <!-- direção de propagação (igual nos três) -->
+  <line x1={x0} y1={H - 18} x2={W - x0 - 8} y2={H - 18} class="stroke-tinta-suave" stroke-width="1.5" />
+  <path d={`M ${W - x0} ${H - 18} l -9 -5 v 10 z`} class="fill-tinta-suave" />
+  <text x={x0} y={H - 4} class="fill-tinta-suave text-[11px]">a onda avança</text>
+</svg>
