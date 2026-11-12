@@ -16,6 +16,9 @@
   --color-linha: #e5e5ea;          /* separadores finos */
   --color-linha-forte: #d2d2d7;    /* contornos de campos e botões secundários */
   --color-trilho: #e8e8ed;         /* fundo de barras de progresso e de seletores */
+  --color-menu: #fbfbfd;           /* barra do menu (translúcida) */
+  --color-escuro-suave: #a1a1a6;   /* rótulos pequenos sobre cartões escuros (bg-tinta) */
+  --color-escuro-texto: #c7c7cc;   /* texto secundário sobre cartões escuros */
 
   /* Cor das ações: botões principais e ligações */
   --color-primaria: #0071e3;

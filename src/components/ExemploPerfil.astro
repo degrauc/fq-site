@@ -1,8 +1,7 @@
 ---
 // Pré-visualização do perfil com dados de exemplo (página principal).
 // Mostra a personalização: pontos fortes/fracos e o próximo desafio recomendado.
-
-// A cor de cada barra vem da disciplina (ver .cor-* em global.css).
+// Lista agrupada, como nas Definições do iPhone; o quadrado marca a disciplina.
 const competencias = [
   { nome: 'Energia e calor', disciplina: 'fisica', mestria: 82, treinar: false },
   { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: false },
@@ -10,22 +9,25 @@ const competencias = [
 ];
 ---
 
-<div class="grid gap-5 rounded-3xl border border-linha bg-cartao p-7" aria-label="Exemplo de perfil de um aluno">
-  <p class="flex justify-between gap-2 text-sm font-semibold text-tinta-suave">
-    <span>O teu perfil</span><span class="font-medium">exemplo</span>
-  </p>
-  {competencias.map((c) => (
-    <div class={`cor-${c.disciplina} grid grid-cols-[1fr_auto] gap-x-2 gap-y-1.5`}>
-      <span>{c.nome}</span>
-      <span class:list={['font-formula text-sm tabular-nums', c.treinar ? 'font-medium text-treinar-texto' : 'text-tinta-suave']}>
-        {c.mestria}%{c.treinar && ' · a treinar'}
-      </span>
-      <span class="col-span-full h-2 overflow-hidden rounded-full bg-trilho">
-        <i class:list={['block h-full rounded-full', c.treinar ? 'bg-treinar' : 'bg-(--cor)']} style={`width: ${c.mestria}%`}></i>
-      </span>
-    </div>
-  ))}
-  <p class="border-t border-linha pt-5 text-tinta-suave">
-    A seguir: <span class="font-semibold text-tinta">O pH do ácido da piscina</span>
-  </p>
+<div aria-label="Exemplo de perfil de um aluno">
+  <p class="mb-2 px-4 text-[13px] text-tinta-suave">O teu perfil · exemplo</p>
+  <div class="overflow-hidden rounded-2xl bg-cartao">
+    {competencias.map((c, i) => (
+      <div class={`cor-${c.disciplina} flex items-center gap-3.5 pl-4`}>
+        <span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
+        <span class:list={['flex flex-1 flex-wrap items-center gap-x-4 gap-y-2 border-linha py-3.5 pr-4', i > 0 && 'border-t']}>
+          <span class="min-w-40 flex-1 text-[17px]">{c.nome}</span>
+          <span class="h-1 w-32 overflow-hidden rounded-full bg-trilho">
+            <i class:list={['block h-full', c.treinar ? 'bg-errado' : 'bg-tinta']} style={`width: ${c.mestria}%`}></i>
+          </span>
+          <span class:list={['w-11 text-right text-[15px] tabular-nums', c.treinar ? 'text-errado' : 'text-tinta']}>{c.mestria}%</span>
+        </span>
+      </div>
+    ))}
+  </div>
+  <div class="mt-4 rounded-2xl bg-tinta p-5 text-fundo">
+    <p class="text-[13px] text-escuro-suave">A seguir, para ti</p>
+    <p class="mt-1 text-xl font-semibold tracking-[-0.015em]">Ácido clorídrico: do frasco à diluição</p>
+    <p class="mt-1 text-[15px] text-escuro-texto">Porque pH e ácido-base está abaixo de 40%.</p>
+  </div>
 </div>

@@ -1,77 +1,85 @@
 ---
-// Topo da página: frase-chave + as disciplinas por onde escolher.
-// Física e Química A está disponível; Matemática A aparece como "Em breve"
-// (o clique fica pronto a ser contado pelo Umami: data-umami-event).
+// Topo da página: frase-chave centrada e, por baixo, um passo de desafio
+// mostrado como se mostra um produto (é só uma imagem, leva ao desafio verdadeiro).
+// Matemática A ("Em breve") está no menu do topo.
 // Desenhado primeiro para computador; as classes "max-*:" ajustam para ecrãs pequenos.
 import { getDesafios } from '../lib/desafios';
 
-const n = (await getDesafios()).length;
+const desafios = await getDesafios();
+const n = desafios.length;
+const exemplo = desafios.find((d) => d.id === 'tres-diagramas-tres-erros');
+
+// Diagramas de orbitais do exemplo: [rótulo, caixas por nível].
+const diagramas: [string, string[][]][] = [
+  ['A', [['↑↑'], ['↑↓'], ['↑', '↑', '']]],
+  ['B', [['↑↓'], ['↑'], ['↑', '↑', '↑']]],
+  ['C', [['↑↓'], ['↑↓'], ['↑↓', '', '']]],
+];
+const niveis = ['1s', '2s', '2p'];
 ---
 
-<section class="mx-auto grid max-w-6xl grid-cols-[1fr_1fr] items-center gap-16 px-8 pt-16 pb-28 max-lg:grid-cols-1 max-lg:gap-12 max-md:px-5 max-md:pt-8 max-md:pb-16">
-  <div>
-    <h1 class="font-titulo text-[84px] leading-[0.92] font-extrabold max-md:text-[52px]">
-      Ciências e Tecnologias, <span class="text-primaria">um degrau de cada vez.</span>
-    </h1>
-
-    <p class="mt-6 max-w-md text-lg text-tinta-suave">
-      Desafios curtos do mundo real, resolvidos passo a passo. Sem conta, começa já.
-    </p>
-
-    <div class="mt-9 flex flex-wrap items-center gap-6">
-      <a
-        href="#desafio"
-        class="rounded-full bg-primaria px-7 py-3.5 font-bold text-white transition hover:-translate-y-0.5"
-      >
-        Experimentar um desafio
-      </a>
-      <a href="#como-funciona" class="font-semibold text-tinta-suave transition hover:text-tinta">Como funciona ↓</a>
-    </div>
-  </div>
-
-  <!-- As disciplinas -->
-  <div class="grid gap-4">
-    <!-- Física e Química A: disponível -->
-    <a
-      href="/desafios"
-      class="group flex items-center justify-between gap-6 rounded-3xl border border-linha bg-cartao p-7 transition hover:border-linha-forte"
-    >
-      <span>
-        <span class="flex gap-px" aria-hidden="true">
-          <span class="size-2.5 rounded-[2.5px] bg-fisica"></span>
-          <span class="size-2.5 rounded-[2.5px] bg-quimica"></span>
-        </span>
-        <span class="mt-4 block font-titulo text-5xl leading-[0.95] font-extrabold">Física e Química A</span>
-        <span class="mt-2 block text-tinta-suave">10.º e 11.º ano · {n === 1 ? '1 desafio' : `${n} desafios`}</span>
-      </span>
-      <span class="grid size-12 shrink-0 place-items-center rounded-full bg-tinta text-white transition group-hover:translate-x-1" aria-hidden="true">
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </span>
+<section class="px-6 pt-24 pb-14 text-center max-md:px-5 max-md:pt-14">
+  <p class="inline-flex items-center gap-2 text-[17px] font-semibold">
+    <span class="flex gap-px" aria-hidden="true">
+      <span class="size-2.5 rounded-[2.5px] bg-fisica"></span>
+      <span class="size-2.5 rounded-[2.5px] bg-quimica"></span>
+    </span>
+    Física e Química A
+  </p>
+  <h1 class="mx-auto mt-3.5 max-w-4xl text-[80px] leading-[1.04] font-bold tracking-[-0.035em] max-md:text-[44px]">
+    Um degrau de cada vez.
+  </h1>
+  <p class="mx-auto mt-5 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] text-tinta-suave max-md:text-[19px]">
+    Desafios curtos do mundo real, resolvidos passo a passo e escolhidos a partir do que já sabes.
+  </p>
+  <div class="mt-8 flex flex-wrap items-center justify-center gap-7">
+    <a href="#desafio" class="rounded-full bg-primaria px-5.5 py-3 text-[17px] text-white transition hover:bg-primaria/90">
+      Começar um desafio
     </a>
-
-    <!-- Matemática A: em breve (o clique só mostra uma mensagem; fica contado quando o Umami estiver instalado) -->
-    <button
-      type="button"
-      data-interesse
-      data-umami-event="interesse-matematica-a"
-      class="cor-matematica group flex items-center justify-between gap-6 rounded-3xl bg-(--cor-suave) p-7 text-left max-sm:flex-col max-sm:items-start max-sm:gap-4"
-    >
-      <span>
-        <span class="block size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
-        <span class="mt-4 block font-titulo text-5xl leading-[0.95] font-extrabold">Matemática A</span>
-        <span class="mt-2 block text-tinta-suave">Em breve. Os primeiros desafios estão a caminho.</span>
-      </span>
-      <span class="shrink-0 text-sm font-bold whitespace-nowrap text-(--cor-tinta)">
-        <span class="group-data-clicado:hidden">Quero Matemática A</span>
-        <span class="hidden group-data-clicado:inline" aria-live="polite">Está a caminho!</span>
-      </span>
-    </button>
+    <a href="#como-funciona" class="text-[17px] text-ligacao hover:underline">Como funciona ›</a>
   </div>
+  <p class="mt-5 text-sm text-tinta-suave">10.º e 11.º ano · {n === 1 ? '1 desafio' : `${n} desafios`} · sem conta</p>
 </section>
 
-<script>
-  // Matemática A ainda não tem desafios: o clique só mostra uma mensagem.
-  document.querySelectorAll<HTMLElement>('[data-interesse]').forEach((b) =>
-    b.addEventListener('click', () => b.setAttribute('data-clicado', '')),
-  );
-</script>
+{exemplo && (
+  <section class="px-6 pb-24 max-md:px-5 max-md:pb-16" aria-label="Exemplo de um passo de desafio">
+    <a
+      href={`/desafios/${exemplo.id}`}
+      class="group mx-auto block max-w-[820px] rounded-[28px] bg-cartao p-9 text-left shadow-[0_30px_60px_-30px_rgb(0_0_0/0.18)] transition hover:shadow-[0_30px_60px_-24px_rgb(0_0_0/0.24)] max-md:p-5"
+    >
+      <span class="flex items-center justify-between gap-3 text-[13px] text-tinta-suave">
+        <span>{exemplo.data.titulo} · Passo 2 de 3</span>
+        <span class="text-[15px] tracking-[1px] text-tinta" aria-label="3 estrelas">★★★</span>
+      </span>
+      <span class="mt-3 grid grid-cols-3 gap-1.5" aria-hidden="true">
+        <span class="h-1 rounded-full bg-tinta"></span>
+        <span class="h-1 rounded-full bg-primaria"></span>
+        <span class="h-1 rounded-full bg-trilho"></span>
+      </span>
+      <span class="mt-7 block text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]">
+        Qual dos diagramas quebra o Princípio da Construção?
+      </span>
+      <span class="mt-6 grid grid-cols-3 gap-3 max-sm:grid-cols-1" aria-hidden="true">
+        {diagramas.map(([rotulo, caixas]) => (
+          <span class:list={[
+            'grid gap-2 rounded-2xl p-4 text-[13px] text-tinta-suave',
+            rotulo === 'B' ? 'bg-cartao ring-2 ring-primaria ring-inset' : 'bg-fundo',
+          ]}>
+            <span class="text-[15px] font-semibold text-tinta">{rotulo}</span>
+            {caixas.map((nivel, i) => (
+              <span class="flex items-center gap-2">
+                <span class="w-5">{niveis[i]}</span>
+                <span class="flex">
+                  {nivel.map((c) => (
+                    <span class="-ml-px grid size-[30px] place-items-center border border-linha-forte bg-cartao text-sm text-tinta first:ml-0">{c}</span>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+      <span class="mt-6 block text-[15px] text-ligacao group-hover:underline">Experimentar este desafio ›</span>
+    </a>
+  </section>
+)}

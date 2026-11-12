@@ -9,10 +9,11 @@ import { getDesafios } from '../lib/desafios';
 
 const desafios = await getDesafios();
 
+// "destaque": o elemento grande no topo de cada cartão.
 const passos = [
-  { titulo: 'Escolhe um desafio', texto: 'Ou deixa o site escolher, com base no que já sabes.' },
-  { titulo: 'Resolve passo a passo', texto: 'Cada passo diz logo se acertaste. As dicas custam estrelas.' },
-  { titulo: 'Vê o teu perfil crescer', texto: 'Pontos fortes, pontos fracos e o que treinar a seguir.' },
+  { destaque: '1 → 3', titulo: 'Passo a passo.', texto: 'Cada passo diz logo se acertaste. Podes saltar e voltar depois.' },
+  { destaque: '★★☆', titulo: 'Dicas com custo.', texto: 'Pedes ajuda quando precisas. Cada dica custa uma estrela.' },
+  { destaque: '82%', titulo: 'Um perfil que te conhece.', texto: 'Vê onde estás forte e recebe o próximo desafio, sempre com o motivo.' },
 ];
 ---
 
@@ -22,47 +23,53 @@ const passos = [
   <main>
     <Hero />
 
-    <section id="como-funciona" class="mx-auto max-w-6xl scroll-mt-6 border-t border-linha px-8 py-24 max-md:px-5 max-md:py-16">
-      <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Como funciona</h2>
-      <ol class="mt-12 grid grid-cols-3 gap-12 max-md:mt-8 max-md:grid-cols-1 max-md:gap-8">
-        {passos.map((p, i) => (
-          <li class="grid content-start gap-2">
-            <span class="font-titulo text-5xl leading-none font-extrabold text-primaria">{i + 1}</span>
-            <h3 class="mt-2 font-titulo text-3xl leading-[1.02] font-extrabold">{p.titulo}</h3>
-            <p class="max-w-xs text-tinta-suave">{p.texto}</p>
-          </li>
-        ))}
-      </ol>
+    <section id="como-funciona" class="scroll-mt-14 bg-cartao px-6 py-24 max-md:px-5 max-md:py-16">
+      <div class="mx-auto max-w-5xl">
+        <h2 class="max-w-xl text-5xl leading-[1.08] font-bold tracking-[-0.03em] max-md:text-[32px]">Pensado para quando estás a estudar.</h2>
+        <ol class="mt-12 grid grid-cols-3 gap-5 max-lg:grid-cols-1">
+          {passos.map((p) => (
+            <li class="flex min-h-60 flex-col justify-between gap-6 rounded-3xl bg-fundo p-8">
+              <span class="text-[40px] leading-none font-semibold tracking-[-0.03em]" aria-hidden="true">{p.destaque}</span>
+              <span>
+                <span class="block text-[21px] font-semibold tracking-[-0.015em]">{p.titulo}</span>
+                <span class="mt-1.5 block text-[17px] leading-relaxed text-tinta-suave">{p.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
 
-    <section class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-16 border-t border-linha px-8 py-24 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:py-16">
+    <section class="mx-auto grid max-w-5xl grid-cols-2 items-center gap-16 px-6 py-24 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:py-16">
       <div>
-        <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Feito à tua medida</h2>
-        <p class="mt-5 max-w-md text-lg text-tinta-suave">
+        <h2 class="text-5xl leading-[1.08] font-bold tracking-[-0.03em] max-md:text-[32px]">Feito à tua medida.</h2>
+        <p class="mt-4 max-w-md text-[19px] leading-snug text-tinta-suave">
           O site percebe em que és forte e onde precisas de treino, e recomenda o próximo desafio, sempre com o motivo.
         </p>
-        <a href="/perfil" class="mt-6 inline-block font-semibold text-primaria hover:underline">Ver o meu perfil →</a>
+        <a href="/perfil" class="mt-5 inline-block text-[17px] text-ligacao hover:underline">Ver o meu perfil ›</a>
       </div>
       <ExemploPerfil />
     </section>
 
-    <section id="desafio" class="mx-auto max-w-6xl scroll-mt-6 border-t border-linha px-8 py-24 max-md:px-5 max-md:py-16">
-      <div class="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
-        <div>
-          <h2 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Experimenta um desafio</h2>
-          <p class="mt-3 text-lg text-tinta-suave">Sem conta. Começa já.</p>
+    <section id="desafio" class="scroll-mt-14 bg-cartao px-6 py-24 max-md:px-5 max-md:py-16">
+      <div class="mx-auto max-w-5xl">
+        <div class="flex items-end justify-between gap-4 max-md:flex-col max-md:items-start">
+          <div>
+            <h2 class="text-5xl leading-[1.08] font-bold tracking-[-0.03em] max-md:text-[32px]">Experimenta um desafio.</h2>
+            <p class="mt-3 text-[19px] text-tinta-suave">Sem conta. Começa já.</p>
+          </div>
+          <a href="/desafios" class="text-[17px] whitespace-nowrap text-ligacao hover:underline">Ver todos os desafios ›</a>
         </div>
-        <a href="/desafios" class="font-semibold whitespace-nowrap text-primaria hover:underline">Ver todos os desafios →</a>
+        <ul class="mt-10 grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1">
+          {desafios.slice(0, 3).map((d) => <li><CartaoDesafio desafio={d} /></li>)}
+        </ul>
       </div>
-      <ul class="mt-10 grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1">
-        {desafios.slice(0, 3).map((d) => <li><CartaoDesafio desafio={d} /></li>)}
-      </ul>
     </section>
 
-    <section id="passe-exame" class="mx-auto max-w-6xl border-t border-linha px-8 py-20 max-md:px-5 max-md:py-14">
-      <p class="text-sm font-semibold text-tinta-suave">Em breve</p>
-      <h2 class="mt-2 font-titulo text-5xl font-extrabold max-md:text-4xl">Passe Exame</h2>
-      <p class="mt-3 max-w-xl text-tinta-suave">Preparação para o exame nacional de Física e Química A, com desafios ao estilo das provas.</p>
+    <section id="passe-exame" class="mx-auto max-w-5xl px-6 py-24 text-center max-md:px-5 max-md:py-16">
+      <p class="text-[13px] font-semibold text-tinta-suave">Em breve</p>
+      <h2 class="mt-2 text-5xl font-bold tracking-[-0.03em] max-md:text-[32px]">Passe Exame.</h2>
+      <p class="mx-auto mt-3 max-w-xl text-[19px] leading-snug text-tinta-suave">Preparação para o exame nacional de Física e Química A, com desafios ao estilo das provas.</p>
     </section>
   </main>
 
