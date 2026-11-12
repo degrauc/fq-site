@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 3
 minutos: 12
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Nível exame. Contexto da AL do teste de chama (q10-eletroes-teste-chama), com espetros e energia dos fotões. Espetros simplificados: só as riscas visíveis mais intensas (valores reais aproximados, em nm). Linguagem no registo dos exames nacionais."
 
 enunciado: "As cores dos fogos de artifício devem-se à presença de sais de diferentes elementos metálicos. Durante a explosão, os átomos desses elementos recebem energia e emitem radiação, parte da qual na região do visível. A cor observada é característica de cada elemento. O mesmo fenómeno está na base do teste de chama, uma técnica laboratorial que permite identificar elementos químicos em amostras de sais."
