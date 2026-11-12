@@ -39,18 +39,18 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 <Base titulo="Desafios · deGRAU °C">
   <Cabecalho ativo="desafios" />
 
-  <main class="mx-auto max-w-6xl px-8 pt-4 pb-24 max-md:px-5">
+  <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
     <div class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
       <div>
-        <h1 class="font-titulo text-6xl font-extrabold max-md:text-5xl">Desafios</h1>
-        <p class="mt-2 text-lg text-tinta-suave">O que estás a estudar?</p>
+        <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">Desafios</h1>
+        <p class="mt-1 text-[19px] text-tinta-suave">O que estás a estudar?</p>
       </div>
       <button
         type="button"
         data-aleatorio
-        class="flex shrink-0 items-center gap-2.5 rounded-full bg-tinta px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgb(21_32_58/0.2)] transition hover:-translate-y-0.5 active:scale-[.97]"
+        class="flex shrink-0 items-center gap-2 rounded-full bg-primaria px-5 py-3 text-[17px] text-white transition hover:bg-primaria/90"
       >
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
           <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
           <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
@@ -63,31 +63,21 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
     </div>
 
     <!-- 1. Blocos grandes (a disciplina escolhe-se no menu do topo) -->
-    <div class="mt-10 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-md:grid-cols-2">
+    <div class="mt-10 grid grid-cols-5 gap-1 rounded-2xl bg-trilho p-1 max-lg:grid-cols-3 max-md:grid-cols-2" aria-label="Ano e componente">
       <button type="button" data-bloco data-ano="" data-componente="" class="bloco bloco-tudo">
-        <span class="icone" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
-        </span>
-        <span class="font-titulo text-3xl leading-none font-extrabold">Tudo</span>
-        <span class="text-sm opacity-75">{desafios.length === 1 ? '1 exercício' : `${desafios.length} exercícios`}</span>
+        <span class="text-[15px] font-semibold">Tudo</span>
+        <span class="text-[13px] text-tinta-suave">{desafios.length === 1 ? '1 exercício' : `${desafios.length} exercícios`}</span>
       </button>
       {blocos.map((b) => (
         <button type="button" data-bloco data-ano={b.ano} data-componente={b.componente} class={`bloco cor-${b.componente}`}>
-          <span class="icone" aria-hidden="true">
-            {b.componente === 'fisica' ? (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /><circle cx="19.6" cy="9.3" r="1.1" fill="currentColor" stroke="none" /></svg>
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.3 18a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-9.3V3.5" /><path d="M7.6 14.5h8.8" /></svg>
-            )}
-          </span>
-          <span class="font-titulo text-3xl leading-none font-extrabold">{b.ano}.º {nomeComponente[b.componente]}</span>
-          <span class="text-sm opacity-75">{b.n === 0 ? 'Em breve' : b.n === 1 ? '1 exercício' : `${b.n} exercícios`}</span>
+          <span class="flex items-center gap-2 text-[15px] font-semibold"><span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{b.ano}.º {nomeComponente[b.componente]}</span>
+          <span class="text-[13px] text-tinta-suave">{b.n === 0 ? 'Em breve' : b.n === 1 ? '1 exercício' : `${b.n} exercícios`}</span>
         </button>
       ))}
     </div>
 
     <!-- 2. Capítulos com exercícios -->
-    <h2 class="mt-14 font-titulo text-4xl font-extrabold">Capítulos</h2>
+    <h2 class="mt-16 text-[28px] font-semibold tracking-[-0.02em]">Capítulos</h2>
     <div class="mt-5 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
       {comExercicios.map((s) => (
         <button
@@ -96,26 +86,24 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
           data-nome={s.nome}
           data-ano={s.ano}
           data-componente={s.componente}
-          class={`cor-${s.componente} group flex flex-col gap-2 rounded-3xl border border-linha bg-cartao p-5 text-left shadow-[0_2px_10px_rgb(21_32_58/0.06)] transition hover:-translate-y-1 hover:border-(--cor) hover:shadow-[0_10px_24px_rgb(21_32_58/0.1)] active:scale-[.98] aria-pressed:border-(--cor) aria-pressed:ring-2 aria-pressed:ring-(--cor)`}
+          class={`cor-${s.componente} group flex flex-col gap-2 rounded-3xl bg-cartao p-6 text-left ring-1 ring-linha transition hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)] aria-pressed:ring-2 aria-pressed:ring-primaria`}
         >
-          <span class="self-start rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor-tinta)">{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
-          <span class="font-titulo text-[28px] leading-[1.02] font-extrabold">{s.nome}</span>
+          <span class="flex items-center gap-2 text-[13px] text-tinta-suave"><span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
+          <span class="text-[21px] leading-snug font-semibold tracking-[-0.015em]">{s.nome}</span>
           <span class="mt-auto flex items-center justify-between gap-3 pt-3">
-            <span class="text-sm text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
-            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-(--cor) text-(--cor-sobre) transition group-hover:translate-x-0.5" aria-hidden="true">
-              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
+            <span class="text-[13px] text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
+            <span class="text-xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
           </span>
-          <span class="h-1.5 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-(--cor) transition-[width] duration-500"></i></span>
+          <span class="h-1 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-tinta transition-[width] duration-500"></i></span>
         </button>
       ))}
     </div>
-    <p data-sem-capitulos hidden class="mt-5 rounded-3xl border border-dashed border-linha-forte p-8 text-center text-tinta-suave">
+    <p data-sem-capitulos hidden class="mt-5 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">
       Ainda não há exercícios deste bloco. Estamos a escrevê-los!
     </p>
 
     <details class="group/breve mt-5 text-sm text-tinta-suave">
-      <summary class="w-fit cursor-pointer list-none font-medium hover:text-tinta">
+      <summary class="w-fit cursor-pointer list-none text-ligacao hover:underline">
         <span data-n-breve></span> capítulos em breve <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
       </summary>
       <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
@@ -126,15 +114,15 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
     </details>
 
     <!-- 3. Exercícios -->
-    <section id="exercicios" class="mt-14 scroll-mt-6" aria-live="polite">
+    <section id="exercicios" class="mt-16 scroll-mt-16" aria-live="polite">
       <div class="flex flex-wrap items-center gap-3">
-        <h2 class="font-titulo text-4xl font-extrabold">Exercícios</h2>
-        <span data-contagem class="rounded-full bg-trilho px-3 py-1 text-sm font-semibold text-tinta-suave"></span>
+        <h2 class="text-[28px] font-semibold tracking-[-0.02em]">Exercícios</h2>
+        <span data-contagem class="rounded-full bg-trilho px-2.5 py-0.5 text-[13px] text-tinta-suave"></span>
         <button
           type="button"
           data-limpar-capitulo
           hidden
-          class="flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-sm font-semibold text-white hover:bg-tinta/80"
+          class="flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-[13px] text-white hover:bg-tinta/80"
         >
           <span data-capitulo-nome></span> <span aria-hidden="true">×</span><span class="sr-only">(ver todos os capítulos)</span>
         </button>
@@ -149,27 +137,13 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
 
 <style>
   @reference "../../styles/global.css";
-  /* Cada bloco tem a cor da sua disciplina (.cor-fisica / .cor-quimica); "Tudo" é neutro. */
+  /* Blocos de ano/componente: um seletor segmentado, como nos ecrãs da Apple.
+     O escolhido fica branco, com uma sombra leve; o quadrado marca a disciplina. */
   .bloco {
-    @apply flex flex-col items-start gap-2 rounded-3xl border-2 border-transparent bg-(--cor-suave) p-5 text-left transition hover:-translate-y-1 hover:border-(--cor) active:scale-[.98];
-  }
-  .bloco-tudo {
-    --cor: var(--color-tinta);
-    --cor-suave: var(--color-cartao);
-    --cor-sobre: var(--color-cartao);
-    @apply border-linha;
+    @apply flex flex-col items-start gap-0.5 rounded-xl px-4 py-3 text-left transition hover:bg-cartao/60;
   }
   .bloco[aria-pressed='true'] {
-    @apply border-(--cor) bg-(--cor) text-(--cor-sobre) ring-2 ring-tinta ring-offset-2 ring-offset-fundo;
-  }
-  .icone {
-    @apply mb-2 grid size-11 place-items-center rounded-2xl bg-(--cor) text-(--cor-sobre);
-  }
-  .bloco[aria-pressed='true'] .icone {
-    @apply bg-white/25 text-(--cor-sobre);
-  }
-  .icone svg {
-    @apply size-6;
+    @apply bg-cartao shadow-[0_1px_4px_rgb(0_0_0/0.12)];
   }
 </style>
 
