@@ -294,7 +294,9 @@ const nomesCores: Record<string, string> = {
       editarPasta(aEditar, { nome, cor });
       desenharPasta();
     } else {
-      navegar(criarPasta(nome, cor).id);
+      // Fica na grelha: a pasta nova aparece no fim, sem abrir.
+      criarPasta(nome, cor);
+      desenharLista();
     }
   });
 
