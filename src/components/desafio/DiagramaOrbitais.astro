@@ -40,7 +40,7 @@ const desenhoSeta = (dx: number, cima: boolean) => {
 
   {colunas.map((a) => (
     <g>
-      <text x={a.x} y="22" class="fill-tinta font-titulo text-[22px] font-extrabold">{a.nome}</text>
+      <text x={a.x} y="22" class="fill-tinta font-titulo text-[20px] font-semibold">{a.nome}</text>
       {a.niveis.map((n, i) => (
         <g transform={`translate(${a.x} ${yNivel(i)})`}>
           <text x="0" y={LADO / 2 + 5} class="fill-tinta-suave font-formula text-[14px]">{n.rotulo}</text>

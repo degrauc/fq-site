@@ -19,8 +19,8 @@ const { Content } = await render(desafio);
 
 <Base titulo={`${desafio.data.titulo} · deGRAU °C`} descricao={desafio.data.resumo}>
   <Cabecalho ativo="desafios" />
-  <div class="mx-auto max-w-5xl px-8 max-md:px-5">
-    <a href="/desafios" class="text-sm font-semibold text-tinta-suave hover:text-tinta">← Todos os desafios</a>
+  <div class="mx-auto max-w-4xl px-6 pt-6 max-md:px-5">
+    <a href="/desafios" class="text-[15px] text-ligacao hover:underline">‹ Todos os desafios</a>
   </div>
   <Desafio desafio={desafio}>
     <Content />

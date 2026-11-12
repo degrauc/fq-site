@@ -18,7 +18,7 @@ const { desafio } = Astro.props;
 const { titulo, ano, minutos, enunciado, dados, passos, revelacao, revisto } = desafio.data;
 const n = passos.length;
 
-// Cor da disciplina (Física azul, Química coral): ver .cor-* em global.css.
+// Cor da disciplina (só no quadrado junto ao nome e nos desenhos): ver .cor-* em global.css.
 const disciplina = arrumacaoDe(desafio).componentes[0] ?? 'fisica';
 const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
 
@@ -28,7 +28,7 @@ const dadosCliente = JSON.stringify({ id: desafio.id, passos }).replace(/</g, '\
 const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 ---
 
-<article data-desafio={desafio.id} class={`cor-${disciplina} mx-auto max-w-5xl px-8 pt-8 pb-24 max-md:px-5`}>
+<article data-desafio={desafio.id} class={`cor-${disciplina} mx-auto max-w-4xl px-6 pt-10 pb-24 max-md:px-5`}>
   {!revisto && (
     <p class="mb-8 rounded-2xl border border-treinar/40 bg-treinar/10 px-4 py-3 text-sm text-treinar-texto">
       <b>Rascunho por rever.</b> Este desafio ainda não foi revisto por um professor e só aparece em modo de desenvolvimento.
@@ -37,23 +37,23 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
 
   <header class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
     <div>
-      <p class="flex flex-wrap items-center gap-2.5 text-sm font-semibold text-tinta-suave">
-        <span class="rounded-full bg-(--cor) px-2.5 py-1 text-xs font-bold text-(--cor-sobre)">{nomeDisciplina} · {ano}.º ano</span>
-        cerca de {minutos} min
+      <p class="flex flex-wrap items-center gap-2 text-[13px] text-tinta-suave">
+        <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
+        {nomeDisciplina} · {ano}.º ano · cerca de {minutos} min
       </p>
-      <h1 class="mt-3 font-titulo text-6xl leading-[0.98] font-extrabold max-md:text-5xl">{titulo}</h1>
+      <h1 class="mt-2 text-5xl leading-[1.08] font-bold tracking-[-0.035em] max-md:text-[34px]">{titulo}</h1>
     </div>
     <!-- Estrelas em jogo, com a explicação das regras ao passar o rato, tocar ou focar (ver jogo.ts). -->
     <div class="group relative shrink-0" data-ajuda-estrelas>
       <button
         type="button"
         aria-describedby="ajuda-estrelas"
-        class="flex cursor-help items-center gap-0.5 rounded-full border border-linha bg-cartao px-4 py-2.5 transition hover:border-linha-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--cor-tinta)"
+        class="flex cursor-help items-center gap-0.5 rounded-full bg-cartao px-4 py-2.5 ring-1 ring-linha transition hover:ring-linha-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
       >
         <span class="sr-only">Estrelas deste desafio</span>
         <span class="flex gap-0.5" data-estrelas>
           {[0, 1, 2].map(() => (
-            <svg class="size-5 text-estrela transition data-apagada:text-trilho" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg class="size-[18px] text-tinta transition data-apagada:text-linha-forte" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d={estrela} />
             </svg>
           ))}
@@ -62,7 +62,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
       <p
         id="ajuda-estrelas"
         role="tooltip"
-        class="invisible absolute top-full right-0 z-20 mt-2 w-72 rounded-2xl border border-linha bg-cartao p-4 text-sm leading-relaxed text-tinta-suave opacity-0 shadow-[0_12px_28px_rgb(38_38_38/0.12)] transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-aberto:visible group-data-aberto:opacity-100 max-md:right-auto max-md:left-0"
+        class="invisible absolute top-full right-0 z-20 mt-2 w-72 rounded-2xl bg-cartao p-4 ring-1 ring-linha text-sm leading-relaxed text-tinta-suave opacity-0 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.25)] transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-aberto:visible group-data-aberto:opacity-100 max-md:right-auto max-md:left-0"
       >
         Começas com <b class="text-tinta">3 estrelas</b>. Cada dica custa 1 (ficas sempre com pelo menos 1). Ver a resolução deixa-te com 0.{' '}<b class="text-tinta">Errar não custa nada</b>: tenta à vontade!
       </p>
@@ -70,34 +70,34 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
   </header>
 
   {enunciado && (
-    <div class="mt-6 grid max-w-[68ch] gap-3 text-lg text-tinta-suave">
+    <div class="mt-6 grid max-w-[68ch] gap-3 text-[19px] leading-relaxed text-tinta-suave">
       {paragrafos(enunciado).map((p) => <p set:html={p} />)}
     </div>
   )}
   {dados && <div class="mt-6"><Dados dados={dados} /></div>}
 
-  <div class="mt-12 grid gap-16">
+  <div class="mt-12 grid gap-6">
     {passos.map((p, i) => (
       <section
         data-passo={i}
         data-bloqueado={i > 0 ? '' : undefined}
         aria-disabled={i > 0 ? 'true' : undefined}
-        class="grid scroll-mt-8 gap-6 transition duration-300 data-bloqueado:pointer-events-none data-bloqueado:opacity-50 data-bloqueado:grayscale data-bloqueado:*:not-first:hidden"
+        class="grid scroll-mt-20 gap-6 rounded-[28px] bg-cartao p-8 transition max-md:p-5 duration-300 data-bloqueado:pointer-events-none data-bloqueado:opacity-50 data-bloqueado:grayscale data-bloqueado:*:not-first:hidden"
       >
         <!-- Num passo bloqueado só se vê este cabeçalho (o resto podia revelar respostas anteriores). -->
         <div class="max-w-[64ch]">
           <div class="flex flex-wrap gap-2">
-            <p class="inline-flex rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor-tinta)">Passo {i + 1} de {n}</p>
+            <p class="text-[13px] text-tinta-suave">Passo {i + 1} de {n}</p>
             <!-- Aparece quando o aluno salta este passo e desaparece quando o resolve (ver jogo.ts). -->
-            <p class="hidden rounded-full bg-treinar/15 px-2.5 py-1 text-xs font-bold text-treinar-texto [[data-saltado]_&]:inline-flex">Saltado · podes voltar</p>
+            <p class="hidden text-[13px] font-semibold text-treinar-texto [[data-saltado]_&]:inline-flex">Saltado · podes voltar</p>
           </div>
-          <h2 class="mt-2 font-titulo text-4xl leading-[1.02] font-extrabold max-md:text-3xl">{p.titulo}</h2>
+          <h2 class="mt-1.5 text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-2xl">{p.titulo}</h2>
           <p class="mt-2 hidden items-center gap-1.5 text-sm font-medium text-tinta-suave [[data-bloqueado]_&]:flex">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
             Desbloqueia quando resolveres ou saltares o passo anterior.
           </p>
           {p.enunciado && (
-            <div class="mt-3 grid gap-3 text-[17px] text-tinta-suave [[data-bloqueado]_&]:hidden">
+            <div class="mt-3 grid gap-3 text-[17px] leading-relaxed text-tinta-suave [[data-bloqueado]_&]:hidden">
               {paragrafos(p.enunciado).map((t) => <p set:html={t} />)}
             </div>
           )}
@@ -110,8 +110,8 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
           <fieldset class="grid max-w-2xl gap-2">
             <legend class="sr-only">{p.titulo}</legend>
             {p.opcoes.map((o) => (
-              <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-linha bg-cartao px-4 py-3 transition hover:border-linha-forte has-checked:border-(--cor) has-checked:bg-(--cor-suave) data-[estado=errado]:border-errado data-[estado=errado]:bg-errado-suave">
-                <input type="radio" name={`passo-${i}`} value={o.id} class="size-4 accent-(--cor)" />
+              <label class="flex cursor-pointer items-center gap-3 rounded-2xl bg-fundo px-4 py-3.5 ring-inset transition hover:bg-trilho has-checked:bg-cartao has-checked:ring-2 has-checked:ring-primaria data-[estado=errado]:bg-errado-suave data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado">
+                <input type="radio" name={`passo-${i}`} value={o.id} class="size-4 accent-primaria" />
                 <span set:html={formatar(o.texto)} />
               </label>
             ))}
@@ -127,7 +127,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
               autocomplete="off"
               data-numero
               placeholder="ex.: 12,5"
-              class="w-52 rounded-full border border-linha-forte bg-cartao px-5 py-3 font-formula text-lg tabular-nums transition focus:border-(--cor) focus:outline-none data-[estado=certo]:border-certo data-[estado=certo]:bg-certo-suave data-[estado=errado]:border-errado data-[estado=errado]:bg-errado-suave"
+              class="w-52 rounded-full border border-linha-forte bg-cartao px-5 py-3 font-formula text-lg tabular-nums transition focus:border-primaria focus:outline-none data-[estado=certo]:border-certo data-[estado=certo]:bg-certo-suave data-[estado=errado]:border-errado data-[estado=errado]:bg-errado-suave"
             />
             {p.resposta.unidade && <span class="font-formula text-lg text-tinta-suave">{p.resposta.unidade}</span>}
           </label>
@@ -144,7 +144,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
             {p.itens.map((it) => (
               <div
                 data-item={it.id}
-                class="grid content-start gap-2.5 rounded-3xl bg-trilho/60 p-3 transition data-[estado=certo]:bg-certo-suave data-[estado=certo]:ring-2 data-[estado=certo]:ring-certo data-[estado=errado]:bg-errado-suave data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado"
+                class="grid content-start gap-2.5 rounded-2xl bg-fundo p-3 transition data-[estado=certo]:bg-certo-suave data-[estado=certo]:ring-2 data-[estado=certo]:ring-certo data-[estado=errado]:bg-errado-suave data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado"
               >
                 {it.visual && <Visual visual={it.visual} uid={`p${i}-${it.id}`} rotulo={it.rotulo} />}
                 <p class="px-1 text-sm font-semibold">{it.rotulo}</p>
@@ -153,7 +153,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
                   <legend class="mb-1.5 px-1 text-xs font-medium text-tinta-suave">{p.rotulo_escolha}</legend>
                   <div class="flex flex-wrap gap-1.5">
                     {p.opcoes.map((o) => (
-                      <label class="cursor-pointer rounded-full border border-linha-forte bg-cartao px-3 py-1.5 text-sm font-medium transition hover:border-tinta has-checked:border-(--cor-tinta) has-checked:bg-(--cor) has-checked:text-(--cor-sobre) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--cor-tinta) has-disabled:cursor-default has-disabled:not-has-checked:opacity-50">
+                      <label class="cursor-pointer rounded-full border border-linha-forte bg-cartao px-3 py-1.5 text-sm transition hover:border-tinta has-checked:border-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primaria has-disabled:cursor-default has-disabled:not-has-checked:opacity-50">
                         <input type="radio" name={`passo-${i}-${it.id}`} value={o.id} data-escolha={it.id} class="sr-only" />
                         <span set:html={formatar(o.texto)} />
                       </label>
@@ -166,44 +166,44 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
         )}
 
         <div class="flex flex-wrap gap-2.5">
-          <button type="button" data-verificar class="rounded-full bg-tinta px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 active:scale-[.97] disabled:pointer-events-none disabled:opacity-40">
+          <button type="button" data-verificar class="rounded-full bg-primaria px-6 py-3 text-[17px] text-white transition hover:bg-primaria/90 disabled:pointer-events-none disabled:opacity-40">
             Verificar
           </button>
           {p.dicas.length > 0 && (
-            <button type="button" data-dica class="rounded-full border border-linha-forte bg-cartao px-6 py-3 font-semibold transition hover:border-tinta disabled:pointer-events-none disabled:opacity-40">
-              Pedir uma dica <span class="font-medium text-tinta-suave">(−1 ★)</span>
+            <button type="button" data-dica class="rounded-full px-4 py-3 text-[17px] text-ligacao transition hover:underline disabled:pointer-events-none disabled:opacity-40">
+              Pedir uma dica <span class="text-tinta-suave">(−1 ★)</span>
             </button>
           )}
           <!-- Sempre disponível: custa as estrelas todas (ver src/lib/jogo.ts) -->
-          <button type="button" data-resolver class="rounded-full px-4 py-3 font-semibold text-tinta-suave underline-offset-4 transition hover:text-tinta hover:underline disabled:pointer-events-none disabled:opacity-40">
-            Ver resolução <span class="font-medium">(fica com 0 ★)</span>
+          <button type="button" data-resolver class="rounded-full px-4 py-3 text-[17px] text-ligacao transition hover:underline disabled:pointer-events-none disabled:opacity-40">
+            Ver resolução <span class="text-tinta-suave">(fica com 0 ★)</span>
           </button>
           <!-- Salta para o passo seguinte; este fica aberto para voltar mais tarde (ver jogo.ts). -->
-          <button type="button" data-saltar class="ml-auto rounded-full px-4 py-3 font-semibold text-tinta-suave underline-offset-4 transition hover:text-tinta hover:underline disabled:hidden max-md:ml-0">
-            Saltar passo →
+          <button type="button" data-saltar class="ml-auto rounded-full px-4 py-3 text-[17px] text-tinta-suave transition hover:text-tinta hover:underline disabled:hidden max-md:ml-0">
+            Saltar passo ›
           </button>
         </div>
         <div data-feedback aria-live="polite" class="grid max-w-[72ch] gap-2"></div>
         <!-- Aparece quando o passo fica concluído: é o aluno que decide quando avança (ver jogo.ts). -->
-        <button type="button" data-continuar hidden class="justify-self-start rounded-full bg-(--cor) px-6 py-3 font-semibold text-(--cor-sobre) transition hover:-translate-y-0.5 active:scale-[.97]"></button>
+        <button type="button" data-continuar hidden class="justify-self-start rounded-full bg-primaria px-6 py-3 text-[17px] text-white transition hover:bg-primaria/90"></button>
       </section>
     ))}
   </div>
 
-  <section data-revelacao hidden class="mt-20 grid scroll-mt-8 gap-6">
+  <section data-revelacao hidden class="mt-6 grid scroll-mt-20 gap-6 rounded-[28px] bg-cartao p-8 max-md:p-5">
     <div>
-      <p class="inline-flex rounded-full bg-certo-suave px-2.5 py-1 text-xs font-bold text-certo">Resultado</p>
-      <h2 class="mt-2 font-titulo text-5xl leading-[1.02] font-extrabold max-md:text-4xl">{revelacao?.titulo ?? 'Desafio resolvido!'}</h2>
+      <p class="text-[13px] font-semibold text-certo">✓ Resultado</p>
+      <h2 class="mt-1.5 text-4xl leading-tight font-bold tracking-[-0.03em] max-md:text-3xl">{revelacao?.titulo ?? 'Desafio resolvido!'}</h2>
     </div>
     {revelacao?.visual && <Visual visual={revelacao.visual} uid="revelacao" />}
     <div class="max-w-[68ch] text-lg leading-relaxed [&_li]:mt-1 [&_p+p]:mt-4 [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6">
       <slot />
     </div>
-    <div class="flex items-center justify-between gap-4 rounded-3xl bg-(--cor) p-6 text-(--cor-sobre) max-md:flex-col max-md:items-start">
-      <p class="font-titulo text-4xl font-extrabold">Ganhaste <span data-estrelas-final>3</span> <span class="text-estrela">★</span></p>
+    <div class="flex items-center justify-between gap-4 rounded-2xl bg-tinta p-6 text-white max-md:flex-col max-md:items-start">
+      <p class="text-2xl font-semibold tracking-[-0.02em]">Ganhaste <span data-estrelas-final>3</span> ★</p>
       <div class="flex flex-wrap gap-2.5">
-        <a href="/perfil" class="rounded-full border border-(--cor-sobre)/40 px-5 py-2.5 font-semibold text-(--cor-sobre) transition hover:-translate-y-0.5 hover:bg-white/15">Ver o meu perfil</a>
-        <a href="/desafios" class="rounded-full bg-white px-5 py-2.5 font-semibold text-tinta transition hover:-translate-y-0.5">Mais desafios</a>
+        <a href="/perfil" class="rounded-full border border-white/30 px-5 py-2.5 text-white transition hover:bg-white/10">Ver o meu perfil</a>
+        <a href="/desafios" class="rounded-full bg-white px-5 py-2.5 text-tinta transition hover:bg-white/90">Mais desafios</a>
       </div>
     </div>
   </section>

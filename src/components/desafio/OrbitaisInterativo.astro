@@ -23,7 +23,7 @@ const jaColocados = passo.niveis.reduce((s, nv, i) => s + (nv.dado ? solucao[i].
   class="grid max-w-2xl gap-5 rounded-3xl border border-linha bg-cartao p-6 transition data-[estado=certo]:bg-certo-suave data-[estado=certo]:ring-2 data-[estado=certo]:ring-certo data-[estado=errado]:ring-2 data-[estado=errado]:ring-errado"
 >
   <div class="flex flex-wrap items-baseline justify-between gap-3">
-    <p class="font-titulo text-3xl font-extrabold">{passo.elemento}</p>
+    <p class="text-3xl font-bold tracking-[-0.03em]">{passo.elemento}</p>
     <p class="rounded-full bg-(--cor-suave) px-3 py-1 font-formula text-sm font-semibold text-(--cor-tinta)">
       <span data-contador>{jaColocados}</span> de {passo.eletroes} eletrões colocados
     </p>
