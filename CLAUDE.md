@@ -60,6 +60,9 @@ src/lib/mestria.ts          0–100% score per skill (explainable rules, shown o
 src/lib/recomendacao.ts     picks next challenges, always with a reason
 src/data/conceitos.json     readable names for common mistakes ("conceito_errado")
 src/pages/perfil.astro      "O meu perfil"
+src/lib/pastas.ts           "As minhas pastas": folders with saved challenges + notes, in localStorage (versioned)
+src/pages/pastas.astro      /pastas (folder grid; one folder at /pastas?p=<id>); colours --color-pasta-* in global.css
+                            "Guardar" button on each challenge: components/desafio/GuardarDesafio.astro
 src/content/laboratorio/     one page per lab activity (AL); linked to challenges by its laboratorial competência
 src/pages/laboratorio/       /laboratorio/<id>; a challenge with a step in that competência shows a link to it at the top
 ```

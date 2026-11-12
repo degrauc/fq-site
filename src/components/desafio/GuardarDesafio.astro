@@ -1,0 +1,125 @@
+---
+// Botão "Guardar" de um desafio: abre um pequeno menu com as pastas do aluno
+// (src/lib/pastas.ts). Tocar numa pasta põe o desafio lá, ou tira-o se já lá estiver.
+// Também dá para criar uma pasta nova a partir daqui.
+interface Props {
+  desafio: string; // id do desafio
+}
+const { desafio } = Astro.props;
+---
+
+<div class="relative" data-guardar={desafio}>
+  <button
+    type="button"
+    data-guardar-botao
+    aria-expanded="false"
+    aria-haspopup="true"
+    class="group inline-flex items-center gap-1.5 rounded-full bg-cartao py-1.5 pr-4 pl-3 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte"
+  >
+    <svg class="size-4 fill-none group-data-guardado:fill-current" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 3.5h12v17l-6-4.2-6 4.2z" />
+    </svg>
+    <span data-guardar-texto>Guardar</span>
+  </button>
+
+  <div
+    data-guardar-menu
+    hidden
+    class="absolute top-full right-0 z-30 mt-2 w-72 rounded-2xl bg-cartao p-2 shadow-[0_20px_40px_-15px_rgb(0_0_0/0.3)] ring-1 ring-linha"
+  >
+    <p class="px-3 pt-2 pb-1 text-[13px] text-tinta-suave">Guardar em</p>
+    <ul data-guardar-lista class="grid"></ul>
+    <form data-guardar-nova class="mt-1 flex gap-2 border-t border-linha p-2 pt-3">
+      <input
+        name="nome"
+        required
+        maxlength="40"
+        autocomplete="off"
+        placeholder="Nova pasta"
+        aria-label="Nome da nova pasta"
+        class="min-w-0 flex-1 rounded-lg bg-fundo px-3 py-2 text-[15px] ring-primaria outline-none focus:ring-2"
+      />
+      <button type="submit" class="rounded-full bg-primaria px-3.5 py-2 text-[13px] text-white transition hover:bg-primaria/90">Criar</button>
+    </form>
+    <a href="/pastas" class="block px-3 pt-1 pb-2 text-[13px] text-ligacao hover:underline">Ver as minhas pastas ›</a>
+  </div>
+</div>
+
+<script>
+  import { lerPastas, alternarDesafio, criarPasta, pastasComDesafio, temDesafio, CORES } from '../../lib/pastas';
+  import { escapar as e } from '../../lib/texto';
+
+  document.querySelectorAll<HTMLElement>('[data-guardar]').forEach((raiz) => {
+    const desafio = raiz.dataset.guardar!;
+    const botao = raiz.querySelector<HTMLButtonElement>('[data-guardar-botao]')!;
+    const texto = raiz.querySelector<HTMLElement>('[data-guardar-texto]')!;
+    const menu = raiz.querySelector<HTMLElement>('[data-guardar-menu]')!;
+    const lista = raiz.querySelector<HTMLElement>('[data-guardar-lista]')!;
+    const nova = raiz.querySelector<HTMLFormElement>('[data-guardar-nova]')!;
+
+    function atualizarBotao() {
+      const guardado = pastasComDesafio(desafio).length > 0;
+      botao.toggleAttribute('data-guardado', guardado);
+      texto.textContent = guardado ? 'Guardado' : 'Guardar';
+    }
+
+    function desenharLista() {
+      lista.innerHTML = lerPastas()
+        .pastas.map((p) => {
+          const tem = temDesafio(p, desafio);
+          return `
+            <li>
+              <button type="button" data-pasta="${e(p.id)}" aria-pressed="${tem}"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] transition hover:bg-fundo">
+                <span class="size-3.5 shrink-0 rounded-[3px]" style="background: var(--color-pasta-${p.cor})" aria-hidden="true"></span>
+                <span class="min-w-0 flex-1 truncate">${e(p.nome)}</span>
+                <span class="text-primaria ${tem ? '' : 'invisible'}" aria-hidden="true">✓</span>
+              </button>
+            </li>`;
+        })
+        .join('');
+    }
+
+    function abrir(sim: boolean) {
+      menu.hidden = !sim;
+      botao.setAttribute('aria-expanded', String(sim));
+      if (sim) desenharLista();
+    }
+
+    botao.addEventListener("click", () => abrir(menu.hidden !== false));
+
+    lista.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-pasta]');
+      if (!b) return;
+      alternarDesafio(b.dataset.pasta!, desafio);
+      desenharLista();
+      atualizarBotao();
+    });
+
+    // Pasta nova: fica logo com o desafio lá dentro. A cor é a primeira ainda por usar.
+    nova.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const campo = nova.elements.namedItem('nome') as HTMLInputElement;
+      const usadas = new Set(lerPastas().pastas.map((p) => p.cor));
+      const pasta = criarPasta(campo.value, CORES.find((c) => !usadas.has(c)) ?? CORES[0]);
+      alternarDesafio(pasta.id, desafio);
+      campo.value = '';
+      desenharLista();
+      atualizarBotao();
+    });
+
+    // Fecha ao clicar fora ou com Esc.
+    document.addEventListener('click', (ev) => {
+      // composedPath: o botão clicado pode já ter sido redesenhado (e saído da página) quando isto corre.
+      if (!menu.hidden && !ev.composedPath().includes(raiz)) abrir(false);
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !menu.hidden) {
+        abrir(false);
+        botao.focus();
+      }
+    });
+
+    atualizarBotao();
+  });
+</script>

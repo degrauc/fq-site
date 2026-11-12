@@ -66,6 +66,25 @@
   --font-marca: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif;  /* logótipo "deGRAU °C" */
 }
 
+/* "static": estas cores são usadas só por variáveis (style="--p: var(--color-pasta-…)"), não por classes;
+   sem "static" o Tailwind deixava-as de fora. */
+@theme static {
+  /* Pastas do aluno ("As minhas pastas"): a única zona colorida do site; o aluno escolhe a cor.
+     Tons de papel, todos com texto escuro (tinta) por cima. Os nomes não podem mudar (ficam guardados no browser). */
+  --color-pasta-laranja: #e2794e;
+  --color-pasta-verde: #6ea56f;
+  --color-pasta-malva: #c9a5c1;
+  --color-pasta-amarelo: #e9cb62;
+  --color-pasta-ambar: #e6a35e;
+  --color-pasta-gelo: #dde9f0;
+  --color-pasta-azul: #67a3b4;
+  --color-pasta-lilas: #e3d7ea;
+  --color-pasta-pessego: #f3d9b6;
+  --color-pasta-rosa: #ecc8bd;
+  --color-pasta-ocre: #c09a48;
+  --color-pasta-menta: #e3ecd6;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -1,0 +1,331 @@
+---
+// "As minhas pastas": o aluno cria pastas (nome + cor) e guarda lá desafios e notas escritas.
+// Tudo fica no browser do aluno (src/lib/pastas.ts): a página é desenhada no browser.
+// Duas vistas na mesma página: a grelha de pastas (/pastas) e uma pasta aberta (/pastas?p=<id>).
+// Os desafios entram nas pastas pelo botão "Guardar" de cada desafio (GuardarDesafio.astro).
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+import { getDesafios, arrumacaoDe } from '../lib/desafios';
+import { CORES } from '../lib/pastas';
+
+// O que a página precisa de saber de cada desafio publicado, para o mostrar dentro de uma pasta.
+const desafios = Object.fromEntries(
+  (await getDesafios()).map((d) => [
+    d.id,
+    { titulo: d.data.titulo, ano: d.data.ano, minutos: d.data.minutos, disciplina: arrumacaoDe(d).componentes[0] ?? 'fisica' },
+  ]),
+);
+const dadosCliente = JSON.stringify({ desafios }).replace(/</g, '\\u003c');
+
+const nomesCores: Record<string, string> = {
+  laranja: 'Laranja', verde: 'Verde', malva: 'Malva', amarelo: 'Amarelo', ambar: 'Âmbar', gelo: 'Azul-gelo',
+  azul: 'Azul', lilas: 'Lilás', pessego: 'Pêssego', rosa: 'Rosa', ocre: 'Ocre', menta: 'Menta',
+};
+---
+
+<Base titulo="As minhas pastas · deGRAU °C" descricao="Guarda desafios e escreve notas, organizados em pastas.">
+  <Cabecalho ativo="pastas" />
+
+  <main class="mx-auto max-w-5xl px-6 pt-14 pb-24 max-md:px-5 max-md:pt-10 max-md:pb-16">
+    <!-- Vista 1: todas as pastas -->
+    <section data-vista="lista">
+      <div class="flex items-end justify-between gap-6 max-sm:flex-col max-sm:items-start">
+        <div>
+          <h1 class="text-5xl leading-[1.08] font-bold tracking-[-0.035em] max-md:text-[34px]">As minhas pastas.</h1>
+          <p class="mt-3 text-[17px] text-tinta-suave">Guarda desafios e escreve notas. Fica tudo só neste browser.</p>
+        </div>
+        <button type="button" data-nova-pasta class="shrink-0 rounded-full bg-primaria px-5 py-2.5 text-[15px] text-white transition hover:bg-primaria/90">
+          Nova pasta
+        </button>
+      </div>
+      <ul data-grelha class="mt-12 grid grid-cols-3 gap-x-6 gap-y-8 max-lg:grid-cols-2 max-sm:mt-8 max-sm:gap-x-3 max-sm:gap-y-5"></ul>
+    </section>
+
+    <!-- Vista 2: uma pasta aberta -->
+    <section data-vista="pasta" hidden>
+      <a href="/pastas" data-voltar class="text-[15px] text-ligacao hover:underline">‹ As minhas pastas</a>
+
+      <div data-cabeca class="pasta relative mt-6 pt-5">
+        <span class="pasta-aba h-6 w-36" aria-hidden="true"></span>
+        <div class="pasta-corpo flex items-end justify-between gap-6 rounded-xl rounded-tl-none p-8 max-md:flex-col max-md:items-start max-md:p-6">
+          <div>
+            <h1 data-nome class="text-5xl leading-[1.08] font-bold tracking-[-0.035em] break-words max-md:text-[34px]"></h1>
+            <p data-contagem class="mt-3 text-[13px] font-semibold tracking-wider uppercase"></p>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <button type="button" data-nova-nota class="rounded-full bg-tinta px-5 py-2.5 text-[15px] text-fundo transition hover:bg-tinta/85">Nova nota</button>
+            <button type="button" data-editar-pasta class="rounded-full bg-cartao/60 px-4 py-2.5 text-[15px] transition hover:bg-cartao/90">Editar</button>
+            <button type="button" data-apagar-pasta class="rounded-full bg-cartao/60 px-4 py-2.5 text-[15px] text-errado-texto transition hover:bg-cartao/90">Apagar</button>
+          </div>
+        </div>
+      </div>
+
+      <p data-vazio hidden class="mt-10 max-w-lg text-[17px] leading-relaxed text-tinta-suave">
+        Esta pasta está vazia. Escreve uma nota, ou abre um desafio e carrega em <b class="text-tinta">Guardar</b>.
+        <a href="/desafios" class="text-ligacao hover:underline">Ver desafios ›</a>
+      </p>
+      <ul data-itens class="mt-8 grid gap-4"></ul>
+    </section>
+  </main>
+
+  <!-- Criar ou editar uma pasta: nome e cor -->
+  <dialog data-dialogo class="m-auto w-[min(26rem,calc(100vw-2.5rem))] rounded-[24px] bg-cartao p-0 text-tinta shadow-[0_30px_60px_-20px_rgb(0_0_0/0.35)] backdrop:bg-tinta/30 backdrop:backdrop-blur-sm">
+    <form method="dialog" data-form class="grid gap-5 p-7">
+      <h2 data-dialogo-titulo class="text-2xl font-semibold tracking-[-0.02em]">Nova pasta</h2>
+      <label class="grid gap-2">
+        <span class="text-[13px] text-tinta-suave">Nome</span>
+        <input name="nome" required maxlength="40" autocomplete="off" placeholder="Ex.: Teste de Química" class="rounded-xl bg-fundo px-4 py-3 text-[17px] outline-none ring-primaria focus:ring-2" />
+      </label>
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-[13px] text-tinta-suave">Cor</legend>
+        <div class="grid grid-cols-6 gap-2.5">
+          {CORES.map((c) => (
+            <label class="cursor-pointer" title={nomesCores[c]}>
+              <input type="radio" name="cor" value={c} class="peer sr-only" />
+              <span class="block aspect-square rounded-lg ring-tinta ring-offset-2 ring-offset-cartao transition peer-checked:ring-2 peer-focus-visible:ring-2 peer-focus-visible:ring-primaria" style={`background: var(--color-pasta-${c})`}></span>
+              <span class="sr-only">{nomesCores[c]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="mt-1 flex justify-end gap-2">
+        <button type="button" data-cancelar class="rounded-full px-4 py-2.5 text-[15px] text-ligacao hover:underline">Cancelar</button>
+        <button type="submit" data-confirmar class="rounded-full bg-primaria px-5 py-2.5 text-[15px] text-white transition hover:bg-primaria/90">Criar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <Rodape />
+</Base>
+
+<script type="application/json" id="dados-pastas" set:html={dadosCliente} />
+
+<style>
+  @reference "../styles/global.css";
+  /* Forma de pasta de arquivo: uma aba com o canto cortado em cima de um corpo retangular, da mesma cor (--p). */
+  :global(.pasta-aba) {
+    @apply absolute top-0 left-0 rounded-tl-lg;
+    background: var(--p);
+    clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%);
+  }
+  :global(.pasta-corpo) {
+    background: var(--p);
+  }
+</style>
+
+<script>
+  import {
+    lerPastas, obterPasta, criarPasta, editarPasta, apagarPasta, criarNota, editarNota, removerItem, CORES,
+    type Cor, type Pasta, type ItemNota,
+  } from '../lib/pastas';
+  import { escapar as e } from '../lib/texto';
+
+  interface InfoDesafio { titulo: string; ano: number; minutos: number; disciplina: string }
+  const { desafios } = JSON.parse(document.getElementById('dados-pastas')!.textContent!) as {
+    desafios: Record<string, InfoDesafio>;
+  };
+  const nomeDisciplina: Record<string, string> = { fisica: 'Física', quimica: 'Química' };
+
+  const $ = <T extends Element = HTMLElement>(s: string, raiz: ParentNode = document) => raiz.querySelector<T & Element>(s)!;
+  const vistaLista = $('[data-vista="lista"]');
+  const vistaPasta = $('[data-vista="pasta"]');
+  const grelha = $('[data-grelha]');
+  const itens = $('[data-itens]');
+  const dialogo = $<HTMLDialogElement>('[data-dialogo]');
+  const form = $<HTMLFormElement>('[data-form]');
+
+  const corVar = (c: Cor) => `--p: var(--color-pasta-${c})`;
+  const plural = (n: number, um: string, muitos: string) => `${n} ${n === 1 ? um : muitos}`;
+  function contagem(p: Pasta): string {
+    const d = p.itens.filter((i) => i.tipo === 'desafio').length;
+    const n = p.itens.length - d;
+    const partes = [d && plural(d, 'desafio', 'desafios'), n && plural(n, 'nota', 'notas')].filter(Boolean);
+    return partes.length ? partes.join(' · ') : 'Vazia';
+  }
+
+  // ---------- Vista 1: grelha de pastas ----------
+  function desenharLista() {
+    const { pastas } = lerPastas();
+    grelha.innerHTML = pastas
+      .map(
+        (p) => `
+        <li>
+          <a href="/pastas?p=${e(p.id)}" data-abrir="${e(p.id)}" class="pasta group relative block pt-4 transition hover:-translate-y-0.5 max-sm:pt-3" style="${corVar(p.cor)}">
+            <span class="pasta-aba h-5 w-24 max-sm:h-4 max-sm:w-16" aria-hidden="true"></span>
+            <span class="pasta-corpo flex aspect-[8/5] flex-col justify-between rounded-lg rounded-tl-none p-5 max-sm:p-3.5">
+              <span class="block size-2.5 rounded-[2.5px] ring-1 ring-tinta/60" aria-hidden="true"></span>
+              <span class="text-xl font-semibold tracking-[-0.015em] break-words max-sm:text-base max-sm:leading-tight">${e(p.nome)}</span>
+              <span class="flex items-center justify-between gap-1 text-[11px] font-semibold tracking-wider uppercase max-sm:text-[9px]">
+                ${e(contagem(p))}
+                <span class="text-base transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+              </span>
+            </span>
+          </a>
+        </li>`,
+      )
+      .join('');
+  }
+
+  // ---------- Vista 2: uma pasta aberta ----------
+  let aberta: string | null = null;
+
+  function desenharPasta() {
+    const p = aberta ? obterPasta(aberta) : undefined;
+    if (!p) return mostrar(null);
+    document.title = `${p.nome} · deGRAU °C`;
+    $<HTMLElement>('[data-cabeca]').setAttribute('style', corVar(p.cor));
+    $('[data-nome]').textContent = p.nome;
+    $('[data-contagem]').textContent = contagem(p);
+    $('[data-vazio]').hidden = p.itens.length > 0;
+
+    // Mais recentes primeiro.
+    const ordenados = [...p.itens].sort((a, b) => b.quando.localeCompare(a.quando));
+    itens.innerHTML = ordenados
+      .map((i) => (i.tipo === 'nota' ? cartaoNota(i) : cartaoDesafio(i.id, i.desafio)))
+      .join('');
+    itens.querySelectorAll<HTMLTextAreaElement>('textarea').forEach(ajustarAltura);
+  }
+
+  function cartaoDesafio(itemId: string, id: string): string {
+    const d = desafios[id];
+    const cabeca = d
+      ? `<p class="flex items-center gap-2 text-[13px] text-tinta-suave cor-${e(d.disciplina)}">
+           <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
+           ${e(nomeDisciplina[d.disciplina] ?? '')} · ${d.ano}.º ano · cerca de ${d.minutos} min
+         </p>
+         <a href="/desafios/${e(id)}" class="mt-1 block text-[21px] font-semibold tracking-[-0.015em] hover:underline">${e(d.titulo)}</a>`
+      : `<p class="text-[13px] text-tinta-suave">Desafio</p>
+         <p class="mt-1 text-[21px] font-semibold tracking-[-0.015em] text-tinta-suave">Este desafio já não está disponível</p>`;
+    return `
+      <li class="flex items-center justify-between gap-4 rounded-[20px] bg-cartao p-6 max-sm:flex-col max-sm:items-start">
+        <div>${cabeca}</div>
+        <div class="flex shrink-0 items-center gap-1">
+          ${d ? `<a href="/desafios/${e(id)}" class="rounded-full bg-primaria px-4 py-2 text-[15px] text-white transition hover:bg-primaria/90">Resolver</a>` : ''}
+          <button type="button" data-remover="${e(itemId)}" class="rounded-full px-3 py-2 text-[15px] text-tinta-suave transition hover:text-errado-texto">Tirar da pasta</button>
+        </div>
+      </li>`;
+  }
+
+  function cartaoNota(n: ItemNota): string {
+    return `
+      <li class="rounded-[20px] bg-cartao p-6" data-nota="${e(n.id)}">
+        <p class="text-[13px] text-tinta-suave">Nota</p>
+        <input data-campo="titulo" value="${e(n.titulo)}" placeholder="Título" maxlength="80" aria-label="Título da nota"
+          class="mt-1 w-full bg-transparent text-[21px] font-semibold tracking-[-0.015em] outline-none placeholder:text-linha-forte" />
+        <textarea data-campo="texto" rows="2" placeholder="Escreve aqui…" aria-label="Texto da nota"
+          class="mt-2 w-full resize-none bg-transparent text-[17px] leading-relaxed outline-none placeholder:text-linha-forte">${e(n.texto)}</textarea>
+        <div class="mt-2 flex items-center justify-between gap-4 text-[13px] text-tinta-suave">
+          <span data-estado-nota>Guardada automaticamente</span>
+          <button type="button" data-remover="${e(n.id)}" class="rounded-full px-3 py-1.5 transition hover:text-errado-texto">Apagar nota</button>
+        </div>
+      </li>`;
+  }
+
+  function ajustarAltura(t: HTMLTextAreaElement) {
+    t.style.height = 'auto';
+    t.style.height = `${t.scrollHeight}px`;
+  }
+
+  // Escrever numa nota guarda logo (sem botão "Guardar").
+  itens.addEventListener('input', (ev) => {
+    const campo = ev.target as HTMLInputElement | HTMLTextAreaElement;
+    const nota = campo.closest<HTMLElement>('[data-nota]');
+    if (!nota || !aberta) return;
+    editarNota(aberta, nota.dataset.nota!, { [campo.dataset.campo!]: campo.value });
+    if (campo instanceof HTMLTextAreaElement) ajustarAltura(campo);
+  });
+
+  itens.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-remover]');
+    if (!b || !aberta) return;
+    const nota = b.closest<HTMLElement>('[data-nota]');
+    const temTexto = nota && [...nota.querySelectorAll<HTMLInputElement>('[data-campo]')].some((c) => c.value.trim());
+    if (temTexto && !confirm('Apagar esta nota? Não dá para desfazer.')) return;
+    removerItem(aberta, b.dataset.remover!);
+    desenharPasta();
+  });
+
+  $('[data-nova-nota]').addEventListener('click', () => {
+    if (!aberta) return;
+    const n = criarNota(aberta);
+    desenharPasta();
+    if (n) $<HTMLInputElement>(`[data-nota="${n.id}"] [data-campo="titulo"]`).focus();
+  });
+
+  $('[data-apagar-pasta]').addEventListener('click', () => {
+    const p = aberta && obterPasta(aberta);
+    if (!p) return;
+    const aviso = p.itens.length
+      ? `Apagar a pasta «${p.nome}» e tudo o que tem dentro (${contagem(p).toLowerCase()})? Não dá para desfazer.`
+      : `Apagar a pasta «${p.nome}»?`;
+    if (!confirm(aviso)) return;
+    apagarPasta(p.id);
+    navegar(null);
+  });
+
+  // ---------- Criar / editar pasta ----------
+  let aEditar: string | null = null;
+
+  function abrirDialogo(pasta?: Pasta) {
+    aEditar = pasta?.id ?? null;
+    $('[data-dialogo-titulo]').textContent = pasta ? 'Editar pasta' : 'Nova pasta';
+    $('[data-confirmar]').textContent = pasta ? 'Guardar' : 'Criar';
+    const nome = form.elements.namedItem('nome') as HTMLInputElement;
+    nome.value = pasta?.nome ?? '';
+    // Nova pasta: sugere a primeira cor que ainda não foi usada.
+    const usadas = new Set(lerPastas().pastas.map((p) => p.cor));
+    const cor = pasta?.cor ?? CORES.find((c) => !usadas.has(c)) ?? CORES[0];
+    form.querySelector<HTMLInputElement>(`input[name="cor"][value="${cor}"]`)!.checked = true;
+    dialogo.showModal();
+    nome.focus();
+  }
+
+  $('[data-nova-pasta]').addEventListener('click', () => abrirDialogo());
+  $('[data-editar-pasta]').addEventListener('click', () => abrirDialogo(aberta ? obterPasta(aberta) : undefined));
+  $('[data-cancelar]').addEventListener('click', () => dialogo.close());
+
+  form.addEventListener('submit', () => {
+    const dados = new FormData(form);
+    const nome = String(dados.get('nome') ?? '');
+    const cor = String(dados.get('cor') ?? CORES[0]) as Cor;
+    if (aEditar) {
+      editarPasta(aEditar, { nome, cor });
+      desenharPasta();
+    } else {
+      navegar(criarPasta(nome, cor).id);
+    }
+  });
+
+  // ---------- Navegação entre as duas vistas (sem recarregar a página) ----------
+  function mostrar(id: string | null) {
+    aberta = id && obterPasta(id) ? id : null;
+    vistaLista.hidden = aberta !== null;
+    vistaPasta.hidden = aberta === null;
+    if (aberta) desenharPasta();
+    else {
+      document.title = 'As minhas pastas · deGRAU °C';
+      desenharLista();
+    }
+  }
+
+  function navegar(id: string | null) {
+    history.pushState(null, '', id ? `/pastas?p=${encodeURIComponent(id)}` : '/pastas');
+    mostrar(id);
+    window.scrollTo(0, 0);
+  }
+
+  grelha.addEventListener('click', (ev) => {
+    const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('[data-abrir]');
+    if (!a || ev.metaKey || ev.ctrlKey) return;
+    ev.preventDefault();
+    navegar(a.dataset.abrir!);
+  });
+  $('[data-voltar]').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    navegar(null);
+  });
+  window.addEventListener('popstate', () => mostrar(new URLSearchParams(location.search).get('p')));
+
+  mostrar(new URLSearchParams(location.search).get('p'));
+</script>
