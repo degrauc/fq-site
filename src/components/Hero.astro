@@ -17,7 +17,6 @@ const REGRA = 'construcao';
 const demo =
   exemplo && passo?.tipo === 'associar'
     ? {
-        enunciado: exemplo.data.enunciado,
         regra: passo.opcoes.find((o) => o.id === REGRA)?.texto ?? '',
         itens: passo.itens.map((it) => {
           const regraDoItem = passo.resposta[it.id];
@@ -26,13 +25,15 @@ const demo =
           const nomeRegra = passo.opcoes.find((o) => o.id === regraDoItem)?.texto ?? '';
           const niveis =
             it.visual?.tipo === 'diagrama-orbitais' ? it.visual.atomos[0].niveis : [];
+          // Feedback curto: no certo, só a última frase da explicação; no errado, só a regra.
+          const ultimaFrase = mensagem.split(/(?<=\.)\s+/).pop() ?? '';
           return {
             id: it.id,
             certo,
             niveis,
             feedback: certo
-              ? `<b>Certo!</b> ${formatar(mensagem)}`
-              : `<b>Este não.</b> O diagrama ${it.id} quebra outra regra: ${formatar(nomeRegra)}. ${formatar(mensagem)}`,
+              ? `<b>Certo!</b> ${formatar(ultimaFrase)}`
+              : `<b>Não é este.</b> Regra quebrada: ${formatar(nomeRegra)}.`,
           };
         }),
       }
@@ -66,10 +67,9 @@ const demo =
     <div class="cor-quimica mx-auto max-w-[820px] rounded-[28px] bg-cartao p-9 text-left shadow-[0_30px_60px_-30px_rgb(0_0_0/0.18)] max-md:p-5">
       <p class="flex items-center gap-2 text-[13px] text-tinta-suave">
         <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
-        Experimenta já · {exemplo.data.titulo}
+ Experimenta já
       </p>
-      {demo.enunciado && <p class="mt-4 text-[15px] leading-relaxed text-tinta-suave" set:html={formatar(demo.enunciado)} />}
-      <h2 id="demo-pergunta" class="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]">
+      <h2 id="demo-pergunta" class="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]">
         Qual dos diagramas quebra o <span set:html={formatar(demo.regra)} />?
       </h2>
 
@@ -103,9 +103,9 @@ const demo =
 
       <p data-feedback-demo aria-live="polite" class="mt-5 hidden rounded-2xl px-4 py-3 text-[15px] leading-relaxed text-tinta data-[estado=certo]:block data-[estado=certo]:bg-certo-suave data-[estado=errado]:block data-[estado=errado]:bg-errado-suave"></p>
 
-      <a href={`/desafios/${exemplo.id}`} class="mt-6 inline-block text-[15px] text-ligacao hover:underline">
-        <span data-cta-antes>Ver o desafio completo ›</span>
-        <span data-cta-depois hidden>Gostaste? Resolve o desafio completo ›</span>
+      <!-- Só aparece depois de acertar. -->
+      <a href={`/desafios/${exemplo.id}`} data-cta-depois hidden class="mt-5 inline-block text-[15px] text-ligacao hover:underline">
+        Gostaste? Resolve o desafio completo ›
       </a>
     </div>
   </section>
@@ -125,10 +125,7 @@ const demo =
         b.setAttribute('data-estado', estado);
         caixa.setAttribute('data-estado', estado);
         caixa.innerHTML = b.dataset.feedback ?? '';
-        if (estado === 'certo') {
-          demo.querySelector<HTMLElement>('[data-cta-antes]')!.hidden = true;
-          demo.querySelector<HTMLElement>('[data-cta-depois]')!.hidden = false;
-        }
+        if (estado === 'certo') demo.querySelector<HTMLElement>('[data-cta-depois]')!.hidden = false;
       }),
     );
   }
