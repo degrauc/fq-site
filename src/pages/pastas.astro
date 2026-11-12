@@ -19,8 +19,9 @@ const desafios = Object.fromEntries(
 const dadosCliente = JSON.stringify({ desafios }).replace(/</g, '\\u003c');
 
 const nomesCores: Record<string, string> = {
-  laranja: 'Laranja', verde: 'Verde', malva: 'Malva', amarelo: 'Amarelo', ambar: 'Âmbar', gelo: 'Azul-gelo',
-  azul: 'Azul', lilas: 'Lilás', pessego: 'Pêssego', rosa: 'Rosa', ocre: 'Ocre', menta: 'Menta',
+  // Os ids são antigos e não podem mudar (ficam guardados); os nomes mostrados descrevem a cor atual.
+  laranja: 'Salmão', verde: 'Verde', malva: 'Cor-de-rosa', amarelo: 'Amarelo', ambar: 'Laranja', gelo: 'Azul-céu',
+  azul: 'Azul', lilas: 'Roxo', pessego: 'Pêssego', rosa: 'Coral', ocre: 'Lima', menta: 'Menta',
 };
 ---
 

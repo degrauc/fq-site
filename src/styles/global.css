@@ -70,19 +70,19 @@
    sem "static" o Tailwind deixava-as de fora. */
 @theme static {
   /* Pastas do aluno ("As minhas pastas"): a única zona colorida do site; o aluno escolhe a cor.
-     Tons de papel, todos com texto escuro (tinta) por cima. Os nomes não podem mudar (ficam guardados no browser). */
-  --color-pasta-laranja: #e2794e;
-  --color-pasta-verde: #6ea56f;
-  --color-pasta-malva: #c9a5c1;
-  --color-pasta-amarelo: #e9cb62;
-  --color-pasta-ambar: #e6a35e;
-  --color-pasta-gelo: #dde9f0;
-  --color-pasta-azul: #67a3b4;
-  --color-pasta-lilas: #e3d7ea;
-  --color-pasta-pessego: #f3d9b6;
-  --color-pasta-rosa: #ecc8bd;
-  --color-pasta-ocre: #c09a48;
-  --color-pasta-menta: #e3ecd6;
+     Cores vivas e claras, todas com texto escuro (tinta) por cima. Os nomes não podem mudar (ficam guardados no browser). */
+  --color-pasta-laranja: #f4a07c;
+  --color-pasta-verde: #8fd88f;
+  --color-pasta-malva: #f59ccb;
+  --color-pasta-amarelo: #f8cb6b;
+  --color-pasta-ambar: #ffad5c;
+  --color-pasta-gelo: #9adcf5;
+  --color-pasta-azul: #5ec4f0;
+  --color-pasta-lilas: #b28cf5;
+  --color-pasta-pessego: #ffc9a0;
+  --color-pasta-rosa: #ff9aa5;
+  --color-pasta-ocre: #e2ec8c;
+  --color-pasta-menta: #93e3c4;
 }
 
 html {
