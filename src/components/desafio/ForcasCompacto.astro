@@ -16,14 +16,16 @@ interface Props {
 const { normal, peso, unidade = 'N', maximo = Math.max(normal, peso) } = Astro.props;
 
 const cx = 58, cy = 118; // centro de massa
-const escala = 78 / maximo; // a seta de valor "maximo" tem 78 px
+// A seta de valor "maximo" tem 66 px: assim a ponta do P (para baixo) para antes da balança.
+const escala = 66 / maximo;
 const setaN = seta(cx, cy, cx, cy - normal * escala, 13);
 const setaP = seta(cx, cy, cx, cy + peso * escala, 13);
-const yN = cy - normal * escala;
-const yP = cy + peso * escala;
+// Rótulos em posição fixa (não seguem a ponta da seta): ficam alinhados entre diagramas lado a lado.
+const yRotuloN = cy - 26;
+const yRotuloP = cy + 40;
 ---
 
-<svg viewBox="0 0 220 210" role="img" aria-label={`Diagrama de forças: N = ${num(normal)} ${unidade} para cima, P = ${num(peso)} ${unidade} para baixo`} class="block h-auto w-full">
+<svg viewBox="0 36 220 160" role="img" aria-label={`Diagrama de forças: N = ${num(normal)} ${unidade} para cima, P = ${num(peso)} ${unidade} para baixo`} class="block h-auto w-full">
   <!-- pessoa e balança (discretas, para as setas sobressaírem) -->
   <g class="fill-fundo stroke-linha-forte" stroke-width="2">
     <circle cx={cx} cy="62" r="13" />
@@ -44,6 +46,6 @@ const yP = cy + peso * escala;
   </g>
   <circle cx={cx} cy={cy} r="5" class="fill-tinta" />
 
-  <text x={cx + 18} y={yN + 14} class="fill-fisica-tinta font-formula text-[19px] font-semibold">N = {num(normal)} {unidade}</text>
-  <text x={cx + 18} y={yP - 2} class="fill-tinta font-formula text-[19px] font-semibold">P = {num(peso)} {unidade}</text>
+  <text x={cx + 22} y={yRotuloN} class="fill-fisica-tinta font-formula text-[19px] font-semibold">N = {num(normal)} {unidade}</text>
+  <text x={cx + 22} y={yRotuloP} class="fill-tinta font-formula text-[19px] font-semibold">P = {num(peso)} {unidade}</text>
 </svg>
