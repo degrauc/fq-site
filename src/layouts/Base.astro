@@ -1,5 +1,10 @@
 ---
 // Moldura comum a todas as páginas: <head>, fontes e estilos globais.
+// As fontes (Inter e IBM Plex Mono) são servidas pelo próprio site, a partir dos pacotes
+// @fontsource: o browser do aluno não faz pedidos à Google (privacidade, ver /privacidade).
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 
 interface Props {
@@ -21,13 +26,6 @@ const {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body class="min-h-screen antialiased">
     <slot />

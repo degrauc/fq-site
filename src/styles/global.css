@@ -58,11 +58,12 @@
   --color-errado-suave: #fdf0ea;
   --color-errado-texto: #b02e00;
 
-  /* Uma só família de letra (Inter, a mais próxima da letra da Apple); os títulos distinguem-se pelo peso e pelo espaçamento apertado. */
-  --font-titulo: "Inter", -apple-system, system-ui, sans-serif;
-  --font-texto: "Inter", -apple-system, system-ui, sans-serif;
+  /* As fontes vêm do próprio site (pacotes @fontsource, importados em Base.astro).
+     Uma só família de letra (Inter, a mais próxima da letra da Apple); os títulos distinguem-se pelo peso e pelo espaçamento apertado. */
+  --font-titulo: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif;
+  --font-texto: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif;
   --font-formula: "IBM Plex Mono", ui-monospace, monospace;  /* fórmulas e unidades */
-  --font-marca: "Inter", -apple-system, system-ui, sans-serif;  /* logótipo "deGRAU °C" */
+  --font-marca: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif;  /* logótipo "deGRAU °C" */
 }
 
 html {
