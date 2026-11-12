@@ -54,5 +54,6 @@
   "limitacoes-teste-chama": "Limitações do teste de chama (cores parecidas, o sódio encobre outras)",
   "cor-substancia-vs-emissao": "A cor de uma substância (luz refletida) não é a cor que emite quando excitada",
   "energia-cor-fotao": "Energia dos fotões e cor da luz (aumenta do vermelho para o violeta)",
+  "velocidade-luz-cores": "No mesmo meio, todas as cores da luz têm a mesma velocidade",
   "espetro-mistura": "O espetro de uma mistura tem todas as riscas de cada elemento"
 }

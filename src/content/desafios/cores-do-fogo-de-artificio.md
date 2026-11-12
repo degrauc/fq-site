@@ -16,10 +16,10 @@ passos:
     enunciado: "O nitrato de estrôncio, Sr(NO₃)₂, utilizado para obter a cor vermelha, é um sólido **branco**. Por sua vez, o sulfato de cobre(II), um sólido **azul**, confere à chama uma cor **verde**. Selecione a opção que explica corretamente a cor observada na chama."
     competencia: q10-eletroes-teste-chama
     opcoes:
-      - { id: emissao, texto: "A energia fornecida provoca a excitação de eletrões dos átomos do elemento metálico. A desexcitação desses eletrões para níveis de menor energia é acompanhada da emissão de radiação característica do elemento. A cor do sólido resulta da radiação que este reflete e não está relacionada com a radiação emitida." }
-      - { id: reage, texto: "Durante a explosão, o sal reage e origina uma nova substância, cuja cor é a cor observada." }
-      - { id: absorve, texto: "O sal absorve parte da radiação emitida na explosão, e a cor observada corresponde à radiação que não é absorvida." }
-      - { id: quente, texto: "A cor observada depende apenas da temperatura atingida pelo sal, e não do elemento metálico." }
+      - { id: emissao, texto: "Os eletrões dos átomos do elemento metálico, excitados pela energia fornecida, emitem radiação característica desse elemento ao regressarem a níveis de menor energia." }
+      - { id: reage, texto: "Durante a explosão, o sal reage e origina uma nova substância, e a cor observada na chama é a cor característica dessa nova substância." }
+      - { id: absorve, texto: "O sal absorve parte da radiação emitida durante a explosão, e a cor observada na chama corresponde à radiação que não é absorvida pelo sal." }
+      - { id: quente, texto: "A cor observada na chama depende apenas da temperatura atingida pelo sal durante a explosão, e não do elemento metálico que o constitui." }
     resposta: emissao
     erros:
       - quando: { escolheu: reage }
@@ -37,30 +37,38 @@ passos:
     resolucao: "A cor de um sólido resulta da radiação que este reflete e não se relaciona com a radiação que os seus átomos emitem quando excitados. Na explosão, tal como na chama do teste de chama, a energia fornecida excita eletrões dos átomos do elemento metálico. Na desexcitação, são emitidos fotões cujas energias correspondem a diferenças entre níveis de energia característicos do elemento. Por isso, os sais de estrôncio conferem sempre à chama a cor vermelha e os de cobre a cor verde, independentemente da cor do sólido."
 
   - tipo: associar
-    titulo: "Energia dos fotões"
-    enunciado: "Em pirotecnia, a cor azul é a mais difícil de obter. Classifique a energia dos fotões responsáveis por cada uma das cores indicadas."
+    titulo: "Radiação vermelha e radiação azul"
+    enunciado: "Num espetáculo de fogo de artifício, observam-se explosões de cor vermelha e de cor azul. Compare a radiação vermelha com a radiação azul, que se propagam no ar, quanto a cada uma das grandezas indicadas."
     competencia: q10-eletroes-fotoes
-    rotulo_escolha: "Energia dos fotões"
+    rotulo_escolha: "Comparação"
     itens:
-      - { id: vermelho, rotulo: "Radiação vermelha" }
-      - { id: verde, rotulo: "Radiação verde" }
-      - { id: azul, rotulo: "Radiação azul" }
+      - { id: energia, rotulo: "Energia dos fotões" }
+      - { id: frequencia, rotulo: "Frequência" }
+      - { id: comprimento, rotulo: "Comprimento de onda" }
+      - { id: velocidade, rotulo: "Velocidade de propagação" }
     opcoes:
-      - { id: menor, texto: "Menor" }
-      - { id: media, texto: "Intermédia" }
-      - { id: maior, texto: "Maior" }
-    resposta: { vermelho: menor, verde: media, azul: maior }
+      - { id: vermelha, texto: "Maior na radiação vermelha" }
+      - { id: azul, texto: "Maior na radiação azul" }
+      - { id: igual, texto: "Igual nas duas" }
+    resposta: { energia: azul, frequencia: azul, comprimento: vermelha, velocidade: igual }
     erros:
-      - quando: { item: vermelho, escolheu: maior }
-        mensagem: "Na região do visível, a radiação vermelha é a de menor frequência e, portanto, a de fotões de **menor** energia."
-        conceito_errado: energia-cor-fotao
-      - quando: { item: azul, escolheu: menor }
+      - quando: { itens: [energia, frequencia], escolheu: vermelha }
         mensagem: "Na região do visível, a frequência da radiação, e a energia dos respetivos fotões, aumenta do vermelho para o violeta."
         conceito_errado: energia-cor-fotao
+      - quando: { item: comprimento, escolheu: azul }
+        mensagem: "Num mesmo meio, o comprimento de onda é inversamente proporcional à frequência (λ = v / f). A radiação de maior frequência tem **menor** comprimento de onda."
+        conceito_errado: relacao-v-f-lambda
+      - quando: { item: velocidade, escolheu: [vermelha, azul] }
+        mensagem: "A velocidade de propagação depende do meio, e não da cor. No ar, todas as radiações visíveis se propagam praticamente com a mesma velocidade."
+        conceito_errado: velocidade-luz-cores
+      - quando: { diferentes: [energia, frequencia] }
+        mensagem: "A energia de um fotão é diretamente proporcional à frequência da radiação (E = h f). As duas grandezas variam no mesmo sentido."
+        conceito_errado: energia-cor-fotao
     dicas:
-      - "A energia de um fotão é diretamente proporcional à frequência da radiação."
-    sucesso: "Correto. A emissão de radiação azul exige transições entre níveis com maior diferença de energia."
-    resolucao: "A energia de um fotão é diretamente proporcional à frequência da radiação. Na região do visível, a frequência aumenta do vermelho para o violeta. Assim, os fotões da radiação vermelha são os de menor energia, os da radiação verde têm energia intermédia e os da radiação azul são os de maior energia."
+      - "A energia de um fotão é diretamente proporcional à frequência da radiação: E = h f."
+      - "Num mesmo meio, v = λ f, com v igual para todas as cores."
+    sucesso: "Correto. A radiação azul tem maior frequência e fotões de maior energia, mas menor comprimento de onda. No ar, as duas propagam-se com a mesma velocidade."
+    resolucao: "Na região do visível, a frequência aumenta do vermelho para o violeta, pelo que a radiação azul tem maior frequência. Como E = h f, os fotões da radiação azul têm também maior energia. A velocidade de propagação depende do meio, e não da frequência: no ar, as duas radiações propagam-se com a mesma velocidade. Como v = λ f, a radiação de maior frequência (azul) tem menor comprimento de onda, ou seja, o comprimento de onda é maior na radiação vermelha."
 
   - tipo: numero
     titulo: "Transição eletrónica no sódio"
@@ -97,15 +105,15 @@ passos:
     competencia: q10-eletroes-espectros-elementos
     visual:
       tipo: espetro-riscas
-      descricao: "Espetros de emissão, na mesma escala de 400 a 700 nm. Dispositivo: riscas a 511, 515, 522, 569, 578, 589, 590 e 615 nm. Lítio: 460, 610 e 671 nm. Sódio: 569, 589, 590 e 615 nm. Cobre: 511, 515, 522 e 578 nm. Bário: 455, 493, 554, 614 e 650 nm."
-      legenda: "Espetros simplificados: apresentam-se apenas as riscas mais intensas na região do visível."
+      descricao: "Espetros de emissão, na mesma escala de 400 a 700 nm. Dispositivo: riscas a 511, 515, 522, 569, 578, 589 e 615 nm. Lítio: 460, 610 e 671 nm. Sódio: 569, 589 e 615 nm. Cobre: 511, 515, 522 e 578 nm. Bário: 455, 493, 554, 614 e 650 nm."
+      legenda: "Espetros simplificados: apresentam-se apenas as riscas mais intensas na região do visível. A risca dupla do sódio (589,0 nm e 589,6 nm) é representada como uma só."
       espetros:
         - nome: "Dispositivo"
-          riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 568.8, intensidade: 0.3 }, { nm: 578.2, intensidade: 0.5 }, { nm: 589.0, intensidade: 1 }, { nm: 589.6, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
+          riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 568.8, intensidade: 0.3 }, { nm: 578.2, intensidade: 0.5 }, { nm: 589.3, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
         - nome: "Lítio"
           riscas: [{ nm: 460.3, intensidade: 0.3 }, { nm: 610.4, intensidade: 0.45 }, { nm: 670.8, intensidade: 1 }]
         - nome: "Sódio"
-          riscas: [{ nm: 568.8, intensidade: 0.3 }, { nm: 589.0, intensidade: 1 }, { nm: 589.6, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
+          riscas: [{ nm: 568.8, intensidade: 0.3 }, { nm: 589.3, intensidade: 1 }, { nm: 615.4, intensidade: 0.3 }]
         - nome: "Cobre"
           riscas: [{ nm: 510.5, intensidade: 0.8 }, { nm: 515.3, intensidade: 0.9 }, { nm: 521.8, intensidade: 1 }, { nm: 578.2, intensidade: 0.5 }]
         - nome: "Bário"
@@ -122,7 +130,7 @@ passos:
     resposta: { li: nao, na: sim, cu: sim, ba: nao }
     erros:
       - quando: { item: ba, escolheu: sim }
-        mensagem: "A risca do dispositivo próxima de 614 nm pertence ao espetro do sódio. No espetro do dispositivo não surge a risca mais intensa do bário (554 nm). Um elemento só está presente se **todas** as riscas do seu espetro surgirem no espetro da amostra."
+        mensagem: "Uma das riscas do bário coincide com uma risca do dispositivo, mas as restantes, incluindo a mais intensa (554 nm), não surgem no espetro do dispositivo. Um elemento só está presente se **todas** as riscas do seu espetro surgirem no espetro da amostra."
         conceito_errado: espetro-mistura
       - quando: { item: li, escolheu: sim }
         mensagem: "A risca mais intensa do espetro do lítio (671 nm) não surge no espetro do dispositivo."
@@ -134,7 +142,7 @@ passos:
       - "Verifique, para cada elemento, se todas as riscas do seu espetro surgem, na mesma posição, no espetro do dispositivo."
       - "A coincidência de uma única risca não é suficiente para concluir que um elemento está presente."
     sucesso: "Correto. O dispositivo contém cobre e sódio. A presença de sódio, possivelmente como impureza, pode alterar a cor verde pretendida."
-    resolucao: "Todas as riscas dos espetros do sódio (569, 589, 590 e 615 nm) e do cobre (511, 515, 522 e 578 nm) surgem no espetro do dispositivo, pelo que estes elementos estão presentes. A risca de 671 nm do lítio não surge, e do espetro do bário falta a maioria das riscas, incluindo a mais intensa (554 nm). A risca de 615 nm do dispositivo pertence ao espetro do sódio, e não ao do bário (614 nm)."
+    resolucao: "Todas as riscas dos espetros do sódio (569, 589 e 615 nm) e do cobre (511, 515, 522 e 578 nm) surgem no espetro do dispositivo, pelo que estes elementos estão presentes. A risca mais intensa do lítio (671 nm) não surge. No caso do bário, apenas a risca próxima de 615 nm coincide com uma risca do dispositivo, mas essa risca é explicada pela presença de sódio, e faltam todas as outras riscas do bário, incluindo a mais intensa (554 nm). A coincidência de uma única risca não permite concluir que um elemento está presente."
 
   - tipo: escolha
     titulo: "Limitações do teste de chama"
