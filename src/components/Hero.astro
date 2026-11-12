@@ -8,7 +8,7 @@
 // Desenhado primeiro para computador; as classes "max-*:" ajustam para ecrãs pequenos.
 import { getDesafios, arrumacaoDe } from '../lib/desafios';
 import { formatar } from '../lib/texto';
-import DiagramaForcas from './desafio/DiagramaForcas.astro';
+import ForcasCompacto from './desafio/ForcasCompacto.astro';
 import ParticulasOnda from './desafio/ParticulasOnda.astro';
 
 // desafio + n.º do passo (0 = primeiro). "contexto"/"pergunta" só quando o passo,
@@ -200,8 +200,8 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
                     )}
                     {o.desenho?.tipo === 'onda' && <span class="block rounded-xl bg-cartao p-2"><ParticulasOnda modo={o.desenho.modo} /></span>}
                     {o.desenho?.tipo === 'forcas' && (
-                      <span class="block rounded-xl bg-cartao p-1 max-sm:p-0">
-                        <DiagramaForcas unidade="N" forcas={[{ nome: 'N', sentido: 'cima', valor: o.desenho.normal }, { nome: 'P', sentido: 'baixo', valor: 600 }]} />
+                      <span class="block rounded-xl bg-cartao p-2 max-sm:p-0.5">
+                        <ForcasCompacto normal={o.desenho.normal} peso={600} maximo={720} />
                       </span>
                     )}
                     {o.desenho?.tipo === 'forcas' && (

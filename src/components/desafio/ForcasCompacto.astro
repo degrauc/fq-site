@@ -1,0 +1,49 @@
+---
+// Versão compacta do diagrama de forças (pessoa numa balança): só a pessoa, a balança e
+// as duas forças, com setas e valores grandes. Feita para espaços pequenos, como as
+// perguntas do topo da página inicial. O desafio completo usa DiagramaForcas.astro.
+// O comprimento das setas é proporcional à intensidade.
+import { seta, num } from './cores';
+
+interface Props {
+  normal: number; // N
+  peso: number; // P
+  unidade?: string;
+  // Valor que corresponde à seta mais comprida. Quando há vários diagramas lado a lado,
+  // usa-se o mesmo em todos, para a mesma força ter sempre o mesmo comprimento.
+  maximo?: number;
+}
+const { normal, peso, unidade = 'N', maximo = Math.max(normal, peso) } = Astro.props;
+
+const cx = 58, cy = 118; // centro de massa
+const escala = 78 / maximo; // a seta de valor "maximo" tem 78 px
+const setaN = seta(cx, cy, cx, cy - normal * escala, 13);
+const setaP = seta(cx, cy, cx, cy + peso * escala, 13);
+const yN = cy - normal * escala;
+const yP = cy + peso * escala;
+---
+
+<svg viewBox="0 0 220 210" role="img" aria-label={`Diagrama de forças: N = ${num(normal)} ${unidade} para cima, P = ${num(peso)} ${unidade} para baixo`} class="block h-auto w-full">
+  <!-- pessoa e balança (discretas, para as setas sobressaírem) -->
+  <g class="fill-fundo stroke-linha-forte" stroke-width="2">
+    <circle cx={cx} cy="62" r="13" />
+    <rect x={cx - 16} y="78" width="32" height="56" rx="13" />
+    <rect x={cx - 13} y="132" width="11" height="46" rx="5" />
+    <rect x={cx + 2} y="132" width="11" height="46" rx="5" />
+  </g>
+  <rect x={cx - 30} y="178" width="60" height="9" rx="3" class="fill-linha-forte" />
+
+  <!-- forças -->
+  <g class="fill-fisica stroke-fisica">
+    <path d={setaN.linha} stroke-width="5" fill="none" />
+    <path d={setaN.ponta} stroke="none" />
+  </g>
+  <g class="fill-tinta stroke-tinta">
+    <path d={setaP.linha} stroke-width="5" fill="none" />
+    <path d={setaP.ponta} stroke="none" />
+  </g>
+  <circle cx={cx} cy={cy} r="5" class="fill-tinta" />
+
+  <text x={cx + 18} y={yN + 14} class="fill-fisica-tinta font-formula text-[19px] font-semibold">N = {num(normal)} {unidade}</text>
+  <text x={cx + 18} y={yP - 2} class="fill-tinta font-formula text-[19px] font-semibold">P = {num(peso)} {unidade}</text>
+</svg>
