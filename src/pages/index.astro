@@ -8,13 +8,6 @@ import CartaoDesafio from '../components/desafio/CartaoDesafio.astro';
 import { getDesafios } from '../lib/desafios';
 
 const desafios = await getDesafios();
-
-// "destaque": o elemento grande no topo de cada cartão.
-const passos = [
-  { destaque: '1 → 3', titulo: 'Passo a passo.', texto: 'Cada passo diz logo se acertaste. Podes saltar e voltar depois.' },
-  { destaque: '★★☆', titulo: 'Dicas com custo.', texto: 'Pedes ajuda quando precisas. Cada dica custa uma estrela.' },
-  { destaque: '82%', titulo: 'Um perfil que te conhece.', texto: 'Vê onde estás forte e recebe o próximo desafio, sempre com o motivo.' },
-];
 ---
 
 <Base>
@@ -23,24 +16,7 @@ const passos = [
   <main>
     <Hero />
 
-    <section id="como-funciona" class="scroll-mt-14 bg-cartao px-6 py-24 max-md:px-5 max-md:py-16">
-      <div class="mx-auto max-w-5xl">
-        <h2 class="max-w-xl text-5xl leading-[1.08] font-bold tracking-[-0.03em] max-md:text-[32px]">Pensado para quando estás a estudar.</h2>
-        <ol class="mt-12 grid grid-cols-3 gap-5 max-lg:grid-cols-1">
-          {passos.map((p) => (
-            <li class="flex min-h-60 flex-col justify-between gap-6 rounded-3xl bg-fundo p-8">
-              <span class="text-[40px] leading-none font-semibold tracking-[-0.03em]" aria-hidden="true">{p.destaque}</span>
-              <span>
-                <span class="block text-[21px] font-semibold tracking-[-0.015em]">{p.titulo}</span>
-                <span class="mt-1.5 block text-[17px] leading-relaxed text-tinta-suave">{p.texto}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section class="mx-auto grid max-w-5xl grid-cols-2 items-center gap-16 px-6 py-24 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:py-16">
+    <section id="como-funciona" class="mx-auto grid max-w-5xl scroll-mt-14 grid-cols-2 items-center gap-16 px-6 pt-8 pb-24 max-lg:grid-cols-1 max-lg:gap-10 max-md:px-5 max-md:pt-4 max-md:pb-16">
       <div>
         <h2 class="text-5xl leading-[1.08] font-bold tracking-[-0.03em] max-md:text-[32px]">Feito à tua medida.</h2>
         <p class="mt-4 max-w-md text-[19px] leading-snug text-tinta-suave">
