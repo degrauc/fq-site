@@ -1,0 +1,192 @@
+---
+// Diagrama de níveis de energia animado: a chama fornece energia, o eletrão sobe
+// para um nível excitado e, ao regressar ao estado fundamental, emite um fotão.
+// Botões por elemento mudam a diferença entre os níveis (proporcional à energia real
+// do fotão da risca mais intensa) e a cor do fotão: níveis diferentes, cores diferentes.
+// Com "reduzir movimento" ativo, o diagrama mostra todas as etapas paradas.
+const ELEMENTOS = [
+  { id: 'li', nome: 'Lítio', cor: '#e8213f', nomeCor: 'vermelha', nm: 671, energia: '2,96' },
+  { id: 'na', nome: 'Sódio', cor: '#ffb000', nomeCor: 'amarela', nm: 589, energia: '3,37' },
+  { id: 'cu', nome: 'Cobre', cor: '#18c47a', nomeCor: 'verde', nm: 522, energia: '3,81' },
+];
+const ESCALA = 40; // px por 10⁻¹⁹ J
+const salto = (e: string) => Math.round(Number(e.replace(',', '.')) * ESCALA);
+const inicial = ELEMENTOS[1];
+const dadosJs = JSON.stringify(ELEMENTOS.map((e) => ({ ...e, salto: salto(e.energia) })));
+
+const Y0 = 250; // estado fundamental
+const onda = 'M0 0 q 5 -9 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0';
+---
+
+<div data-transicao class="grid gap-6" style={`--salto: ${salto(inicial.energia)}; --cor-fotao: ${inicial.cor}`}>
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Escolher o elemento">
+    <span class="mr-1 text-sm text-tinta-suave">Elemento:</span>
+    {ELEMENTOS.map((e) => (
+      <button
+        type="button"
+        data-elemento={e.id}
+        aria-pressed={e.id === inicial.id ? 'true' : 'false'}
+        class="inline-flex items-center gap-2 rounded-full border border-linha-forte bg-cartao px-4 py-2 text-[15px] transition hover:border-tinta aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-white"
+      >
+        <span class="size-2.5 rounded-full" style={`background: ${e.cor}`} aria-hidden="true"></span>
+        {e.nome}
+      </button>
+    ))}
+  </div>
+
+  <div class="grid grid-cols-[1.4fr_1fr] items-center gap-8 max-md:grid-cols-1">
+    <svg viewBox="0 0 520 290" class="h-auto w-full" role="img" aria-label="Diagrama de níveis de energia: o eletrão recebe energia da chama, sobe para um nível excitado e, ao regressar ao estado fundamental, emite um fotão.">
+      <defs>
+        <marker id="tr-ponta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" class="fill-tinta-suave" />
+        </marker>
+      </defs>
+
+      <!-- Eixo da energia -->
+      <line x1="14" y1="272" x2="14" y2="40" class="stroke-tinta-suave" stroke-width="1.5" marker-end="url(#tr-ponta)" />
+      <text x="8" y="30" class="fill-tinta-suave text-[13px]">Energia</text>
+
+      <!-- Estado fundamental -->
+      <line x1="80" y1={Y0} x2="320" y2={Y0} class="stroke-tinta" stroke-width="3" stroke-linecap="round" />
+      <text x="332" y={Y0 + 5} class="fill-tinta text-[14px] font-semibold">Estado fundamental</text>
+
+      <!-- Nível excitado (sobe ou desce conforme o elemento) -->
+      <g class="tr-nivel">
+        <line x1="80" y1={Y0} x2="320" y2={Y0} class="stroke-tinta" stroke-width="3" stroke-linecap="round" />
+        <text x="332" y={Y0 + 5} class="fill-tinta text-[14px] font-semibold">Nível excitado</text>
+      </g>
+
+      <!-- 1. Energia da chama (seta laranja para cima) -->
+      <g class="tr-sobe">
+        <line class="tr-haste" x1="0" y1="0" x2="0" y2="-1" stroke="#ff8a1f" stroke-width="4" vector-effect="non-scaling-stroke" />
+        <path class="tr-ponta-sobe" d="M-8 10 L0 0 L8 10 Z" fill="#ff8a1f" />
+        <text x="-12" y={-6} text-anchor="end" fill="#e07000" class="tr-texto-sobe text-[13px] font-semibold">energia da chama</text>
+      </g>
+
+      <!-- 3. Desexcitação (seta tracejada para baixo, na cor do fotão) -->
+      <g class="tr-desce">
+        <line class="tr-haste-desce" x1="0" y1="0" x2="0" y2="-1" stroke="var(--cor-fotao)" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" />
+        <path d="M-7 -10 L0 0 L7 -10 Z" fill="var(--cor-fotao)" transform={`translate(0 0)`} />
+      </g>
+
+      <!-- Eletrão -->
+      <g class="tr-eletrao">
+        <circle cx="190" cy={Y0} r="11" class="fill-tinta" />
+        <text x="190" y={Y0 + 4} text-anchor="middle" fill="#ffffff" class="text-[12px] font-semibold">e⁻</text>
+      </g>
+
+      <!-- Fotão emitido -->
+      <g class="tr-fotao">
+        <path d={onda} fill="none" stroke="var(--cor-fotao)" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M70 -7 L82 0 L70 7 Z" fill="var(--cor-fotao)" />
+        <circle cx="35" cy="0" r="22" fill="var(--cor-fotao)" opacity="0.18" />
+        <text x="0" y="28" fill="var(--cor-fotao)" class="text-[13px] font-semibold" style="filter: brightness(0.8)">fotão</text>
+      </g>
+    </svg>
+
+    <ol class="grid gap-2.5 text-[16px] leading-snug">
+      <li class="tr-etapa tr-etapa-1 rounded-2xl bg-fundo p-4">
+        <p class="font-semibold">1. Excitação</p>
+        <p class="mt-1 text-tinta-suave">A chama fornece energia e o eletrão sobe para um nível de maior energia.</p>
+      </li>
+      <li class="tr-etapa tr-etapa-2 rounded-2xl bg-fundo p-4">
+        <p class="font-semibold">2. Estado excitado</p>
+        <p class="mt-1 text-tinta-suave">O eletrão não fica lá muito tempo: o átomo está instável.</p>
+      </li>
+      <li class="tr-etapa tr-etapa-3 rounded-2xl bg-fundo p-4">
+        <p class="font-semibold">3. Desexcitação</p>
+        <p class="mt-1 text-tinta-suave">O eletrão regressa ao estado fundamental e liberta a energia sob a forma de um <b class="text-tinta">fotão</b>.</p>
+      </li>
+    </ol>
+  </div>
+
+  <p class="rounded-2xl bg-fundo px-5 py-4 text-[17px] leading-relaxed" aria-live="polite">
+    No <b data-tr-nome>{inicial.nome.toLowerCase()}</b>, a diferença entre os níveis é{' '}
+    <b class="font-formula" data-tr-energia>{inicial.energia} × 10⁻¹⁹ J</b>: o fotão emitido tem essa energia, o que corresponde a radiação{' '}
+    <b data-tr-cor style={`color: ${inicial.cor}; filter: brightness(0.85)`}>{inicial.nomeCor}</b>{' '}
+    (<span class="font-formula" data-tr-nm>{inicial.nm} nm</span>).{' '}
+    <span class="text-tinta-suave">Quanto maior a diferença de energia entre os níveis, maior a energia do fotão.</span>
+  </p>
+</div>
+
+<script define:vars={{ dadosJs }}>
+  const elementos = JSON.parse(dadosJs);
+  document.querySelectorAll('[data-transicao]').forEach((raiz) => {
+    raiz.querySelectorAll('[data-elemento]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        const e = elementos.find((x) => x.id === botao.dataset.elemento);
+        raiz.style.setProperty('--salto', e.salto);
+        raiz.style.setProperty('--cor-fotao', e.cor);
+        raiz.querySelectorAll('[data-elemento]').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+        raiz.querySelector('[data-tr-nome]').textContent = e.nome.toLowerCase();
+        raiz.querySelector('[data-tr-energia]').textContent = `${e.energia} × 10⁻¹⁹ J`;
+        const cor = raiz.querySelector('[data-tr-cor]');
+        cor.textContent = e.nomeCor;
+        cor.style.color = e.cor;
+        raiz.querySelector('[data-tr-nm]').textContent = `${e.nm} nm`;
+      });
+    });
+  });
+</script>
+
+<style>
+  /* Posições que dependem de --salto (diferença entre níveis, em unidades do desenho). */
+  .tr-nivel { transform: translateY(calc(var(--salto) * -1px)); transition: transform 0.5s ease; }
+  .tr-sobe { transform: translate(150px, 250px); }
+  .tr-haste { transform: scaleY(calc(var(--salto) - 12)); transition: transform 0.5s ease; }
+  .tr-ponta-sobe { transform: translateY(calc(var(--salto) * -1px)); transition: transform 0.5s ease; }
+  .tr-texto-sobe { transform: translateY(calc(var(--salto) * -0.5px)); transition: transform 0.5s ease; }
+  .tr-desce { transform: translate(230px, 250px); }
+  .tr-haste-desce { transform: translateY(calc(var(--salto) * -1px)) scaleY(calc(var(--salto) * -1 + 10)); transition: transform 0.5s ease; }
+
+  .tr-eletrao, .tr-sobe, .tr-desce, .tr-fotao, .tr-etapa { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .tr-eletrao { animation-name: tr-eletrao; }
+  .tr-sobe { animation-name: tr-sobe; }
+  .tr-desce { animation-name: tr-desce; }
+  .tr-fotao { animation-name: tr-fotao; animation-timing-function: linear; }
+  .tr-etapa-1 { animation-name: tr-etapa-1; }
+  .tr-etapa-2 { animation-name: tr-etapa-2; }
+  .tr-etapa-3 { animation-name: tr-etapa-3; }
+
+  @keyframes tr-eletrao {
+    0%, 10% { transform: translateY(0); }
+    28%, 55% { transform: translateY(calc(var(--salto) * -1px)); }
+    62%, 100% { transform: translateY(0); }
+  }
+  @keyframes tr-sobe {
+    0%, 5% { opacity: 0; }
+    10%, 30% { opacity: 1; }
+    38%, 100% { opacity: 0; }
+  }
+  @keyframes tr-desce {
+    0%, 54% { opacity: 0; }
+    57%, 76% { opacity: 1; }
+    86%, 100% { opacity: 0; }
+  }
+  @keyframes tr-fotao {
+    0%, 56% { opacity: 0; transform: translate(250px, calc(250px - var(--salto) * 0.5px)); }
+    60% { opacity: 1; }
+    88% { opacity: 1; }
+    94%, 100% { opacity: 0; transform: translate(420px, calc(250px - var(--salto) * 0.5px)); }
+  }
+  @keyframes tr-etapa-1 {
+    0%, 30% { background: var(--color-primaria-suave); }
+    34%, 100% { background: var(--color-fundo); }
+  }
+  @keyframes tr-etapa-2 {
+    0%, 30% { background: var(--color-fundo); }
+    34%, 53% { background: var(--color-primaria-suave); }
+    57%, 100% { background: var(--color-fundo); }
+  }
+  @keyframes tr-etapa-3 {
+    0%, 53% { background: var(--color-fundo); }
+    57%, 96% { background: var(--color-primaria-suave); }
+    100% { background: var(--color-fundo); }
+  }
+
+  /* Sem animação: tudo à vista, com o eletrão no estado fundamental e o fotão a sair. */
+  @media (prefers-reduced-motion: reduce) {
+    .tr-eletrao, .tr-sobe, .tr-desce, .tr-fotao, .tr-etapa { animation: none; }
+    .tr-fotao { transform: translate(300px, calc(250px - var(--salto) * 0.5px)); }
+  }
+</style>

@@ -1,0 +1,233 @@
+---
+// Corpo da página da AL "Teste de chama" (/laboratorio/teste-de-chama), feita de desenhos.
+// O texto está aqui (e não no .md) porque está misturado com as ilustrações.
+// Rascunho escrito por IA: a revisão por um professor inclui este ficheiro.
+import Chama from '../desafio/Chama.astro';
+import EspetroRiscas from '../desafio/EspetroRiscas.astro';
+import Equipamento, { type Peca } from './Equipamento.astro';
+import CenaProcedimento from './CenaProcedimento.astro';
+import TransicaoEletronica from './TransicaoEletronica.astro';
+
+type CorChama = 'sem-amostra' | 'vermelho-carmim' | 'amarelo-alaranjado' | 'violeta' | 'vermelho-alaranjado' | 'verde-azulado' | 'verde-amarelado';
+interface Props {
+  chamas?: { elemento: string; cor: CorChama; nome_cor: string }[];
+}
+const { chamas = [] } = Astro.props;
+
+const cartao = 'rounded-[28px] bg-cartao p-8 max-md:p-5';
+const titulo2 = 'text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-2xl';
+const intro = 'mt-2 max-w-[64ch] text-[17px] leading-relaxed text-tinta-suave';
+
+const material: { peca: Peca; nome: string; nota: string }[] = [
+  { peca: 'bunsen', nome: 'Bico de Bunsen', nota: 'Fonte de energia: a chama azulada quase não tem cor própria.' },
+  { peca: 'fio', nome: 'Fio de níquel-crómio', nota: 'Com uma ansa na ponta. Não dá cor à chama.' },
+  { peca: 'acido', nome: 'Ácido clorídrico diluído', nota: 'Para limpar o fio entre amostras.' },
+  { peca: 'sais', nome: 'Amostras de sais', nota: 'Cloretos de lítio, sódio, potássio, cálcio, estrôncio, bário e cobre.' },
+  { peca: 'palitos', nome: 'Palitos de madeira', nota: 'Alternativa ao fio: humedecidos, usa-se um por amostra.' },
+  { peca: 'espetroscopio', nome: 'Espetroscópio de bolso', nota: 'Separa a luz da chama nas riscas do espetro.' },
+  { peca: 'cobalto', nome: 'Vidro de cobalto', nota: 'Absorve o amarelo do sódio.' },
+  { peca: 'oculos', nome: 'Óculos de proteção', nota: 'Sempre, do princípio ao fim.' },
+];
+
+const procedimento: { cena: 'limpar' | 'recolher' | 'chama' | 'registar'; titulo: string; texto: string }[] = [
+  { cena: 'limpar', titulo: 'Limpar o fio', texto: 'Mergulhar a ansa no ácido e levá-la à chama. Repetir até a chama não mudar de cor.' },
+  { cena: 'recolher', titulo: 'Recolher a amostra', texto: 'Humedecer a ansa no ácido e tocar no sal, para que fique um pouco de sólido agarrado.' },
+  { cena: 'chama', titulo: 'Levar à chama', texto: 'Colocar a ansa na zona mais quente da chama (a zona azulada, não luminosa).' },
+  { cena: 'registar', titulo: 'Observar e registar', texto: 'Registar a cor para cada sal. Limpar o fio antes da amostra seguinte.' },
+];
+
+const seguranca: { peca: Peca; texto: string }[] = [
+  { peca: 'oculos', texto: 'Óculos de proteção' },
+  { peca: 'bata', texto: 'Bata vestida' },
+  { peca: 'cabelo', texto: 'Cabelo apanhado' },
+  { peca: 'corrosivo', texto: 'Ácido clorídrico: corrosivo' },
+  { peca: 'toxico', texto: 'Sais de bário e de cobre: tóxicos' },
+];
+
+const exame = [
+  'Explicar a cor da chama com a <b>excitação</b> e a <b>desexcitação</b> dos eletrões.',
+  'Justificar que a cor se deve ao <b>elemento metálico</b> (sais diferentes do mesmo metal dão a mesma cor).',
+  'Explicar porque é preciso <b>limpar o fio</b> entre amostras.',
+  'Identificar as <b>limitações</b> do teste e propor o <b>espetroscópio</b> como alternativa.',
+  'Relacionar as cores com a <b>energia dos fotões</b> (no visível, aumenta do vermelho para o violeta).',
+];
+
+const seta = (
+  '<svg class="size-6 text-tinta-suave max-sm:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+);
+---
+
+<!-- 1. Porque é que a chama muda de cor -->
+<section class={cartao}>
+  <h2 class={titulo2}>Porque é que a chama muda de cor?</h2>
+  <p class={intro}>A chama fornece energia aos eletrões dos átomos do metal. Quando essa energia é libertada, sai sob a forma de luz, com uma cor que depende do elemento.</p>
+  <div class="mt-6"><TransicaoEletronica /></div>
+</section>
+
+<!-- 2. A cor vem do elemento metálico -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>A cor vem do elemento metálico</h2>
+  <p class={intro}>Sais diferentes do mesmo metal dão a mesma cor. E a cor do sólido (luz que ele reflete) não tem nada que ver com a cor da chama (luz que os átomos emitem).</p>
+  <div class="mt-6 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+    {[
+      { sal: 'Cloreto de sódio', formula: 'NaCl', solido: '#ffffff', nomeSolido: 'branco', chama: 'amarelo-alaranjado' as const },
+      { sal: 'Nitrato de sódio', formula: 'NaNO₃', solido: '#ffffff', nomeSolido: 'branco', chama: 'amarelo-alaranjado' as const },
+      { sal: 'Sulfato de cobre(II)', formula: 'CuSO₄·5H₂O', solido: '#2f7fd8', nomeSolido: 'azul', chama: 'verde-azulado' as const },
+    ].map((s, k) => (
+      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-fundo p-4">
+        <div class="grid justify-items-center gap-2 text-center">
+          <span class="block size-14 rounded-xl ring-1 ring-linha-forte" style={`background: ${s.solido}`} aria-hidden="true"></span>
+          <p class="text-sm font-semibold">{s.sal}</p>
+          <p class="font-formula text-xs text-tinta-suave">{s.formula} · sólido {s.nomeSolido}</p>
+        </div>
+        <Fragment set:html={seta.replace('max-sm:rotate-90', '')} />
+        <div class="mx-auto w-20"><Chama cor={s.chama} descricao={`Chama de ${s.sal.toLowerCase()}`} uid={`sal-${k}`} /></div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 3. Material -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Material</h2>
+  <ul class="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {material.map((m) => (
+      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+        <div class="mx-auto w-full max-w-[110px]"><Equipamento peca={m.peca} /></div>
+        <p class="font-semibold leading-snug">{m.nome}</p>
+        <p class="text-sm leading-snug text-tinta-suave">{m.nota}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<!-- 4. Procedimento -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Procedimento</h2>
+  <ol class="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+    {procedimento.map((p, k) => (
+      <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-tinta text-[15px] font-semibold text-white">{k + 1}</span>
+          <p class="font-semibold leading-snug">{p.titulo}</p>
+        </div>
+        <div class="rounded-xl bg-cartao p-2"><CenaProcedimento cena={p.cena} /></div>
+        <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<!-- 5. Cores -->
+{chamas.length > 0 && (
+  <section class={`${cartao} mt-6`}>
+    <h2 class={titulo2}>Que cor dá cada elemento</h2>
+    <ul class="mt-6 grid grid-cols-7 gap-3 max-lg:grid-cols-4 max-sm:grid-cols-2">
+      {chamas.map((c, k) => (
+        <li class="grid content-start justify-items-center gap-1 rounded-2xl bg-fundo p-3 text-center">
+          <Chama cor={c.cor} descricao={`Chama ${c.nome_cor} de um sal de ${c.elemento.toLowerCase()}`} uid={`al-${k}`} />
+          <p class="font-semibold">{c.elemento}</p>
+          <p class="text-sm text-tinta-suave">{c.nome_cor}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 text-sm text-tinta-suave">As cores são observadas a olho nu e podem ser descritas de forma ligeiramente diferente de livro para livro.</p>
+  </section>
+)}
+
+<!-- 6. Limitações -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Limitações do teste</h2>
+  <p class={intro}>A cor da chama é uma pista, mas nem sempre chega para identificar o elemento.</p>
+
+  <div class="mt-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+    <!-- Cores semelhantes -->
+    <div class="grid content-start gap-4 rounded-2xl bg-fundo p-5">
+      <p class="text-lg font-semibold">Elementos diferentes, cores parecidas</p>
+      <div class="flex items-end justify-center gap-6">
+        <div class="w-24 text-center"><Chama cor="vermelho-carmim" descricao="Chama de um sal de lítio" uid="lim-li" /><p class="mt-1 font-semibold">Lítio</p></div>
+        <p class="pb-10 text-3xl font-semibold text-tinta-suave">≈</p>
+        <div class="w-24 text-center"><Chama cor="vermelho-carmim" descricao="Chama de um sal de estrôncio" uid="lim-sr" /><p class="mt-1 font-semibold">Estrôncio</p></div>
+      </div>
+      <p class="text-[15px] leading-snug text-tinta-suave">A olho nu, as duas chamas são vermelho-carmim. No <b class="text-tinta">espetroscópio</b>, os espetros são claramente diferentes:</p>
+      <div class="rounded-xl bg-cartao p-3">
+        <EspetroRiscas
+          descricao="Espetros de emissão simplificados do lítio (riscas a 460, 610 e 671 nm) e do estrôncio (riscas a 461, 606, 641 e 682 nm)."
+          min={400}
+          max={700}
+          espetros={[
+            { nome: 'Lítio', riscas: [{ nm: 460.3, intensidade: 0.3 }, { nm: 610.4, intensidade: 0.45 }, { nm: 670.8, intensidade: 1 }] },
+            { nome: 'Estrôncio', riscas: [{ nm: 460.7, intensidade: 1 }, { nm: 606, intensidade: 0.7 }, { nm: 640.8, intensidade: 0.5 }, { nm: 682, intensidade: 0.8 }] },
+          ]}
+        />
+        <p class="mt-1 px-1 text-xs text-tinta-suave">Espetros simplificados: só as riscas mais intensas no visível.</p>
+      </div>
+    </div>
+
+    <!-- O sódio encobre -->
+    <div class="grid content-start gap-4 rounded-2xl bg-fundo p-5">
+      <p class="text-lg font-semibold">O sódio encobre os outros</p>
+      <div class="flex items-center justify-center gap-2 max-sm:flex-col">
+        <div class="w-24 text-center">
+          <Chama cor="violeta" descricao="Chama violeta de um sal de potássio puro" uid="lim-k" />
+          <p class="mt-1 text-sm font-semibold">Potássio</p>
+        </div>
+        <Fragment set:html={seta} />
+        <div class="w-24 text-center">
+          <Chama cor="amarelo-alaranjado" descricao="Chama amarela: o potássio com uma impureza de sódio" uid="lim-kna" />
+          <p class="mt-1 text-sm font-semibold">+ impureza de sódio</p>
+        </div>
+        <Fragment set:html={seta} />
+        <div class="relative w-24 text-center">
+          <Chama cor="violeta" descricao="Através do vidro de cobalto, volta a ver-se o violeta do potássio" uid="lim-co" />
+          <span class="absolute inset-x-1 top-1 h-[60%] -rotate-6 rounded-lg bg-[#2346c8]/35 ring-2 ring-[#2346c8]/60" aria-hidden="true"></span>
+          <p class="mt-1 text-sm font-semibold">Com vidro de cobalto</p>
+        </div>
+      </div>
+      <p class="text-[15px] leading-snug text-tinta-suave">A emissão amarela do sódio é muito intensa: basta uma impureza para esconder o violeta do potássio. O <b class="text-tinta">vidro de cobalto</b> absorve o amarelo e deixa ver o violeta.</p>
+    </div>
+  </div>
+
+  <ul class="mt-3 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+    {[
+      { t: 'Misturas', d: 'Com vários elementos, as cores sobrepõem-se e é difícil distinguir cada um.' },
+      { t: 'Fora do visível', d: 'Alguns elementos emitem sobretudo radiação que não vemos e não dão cor à chama.' },
+      { t: 'Observação subjetiva', d: 'A cor é avaliada a olho nu: cada pessoa pode descrevê-la de forma diferente.' },
+    ].map((l) => (
+      <li class="rounded-2xl bg-fundo p-5">
+        <p class="font-semibold">{l.t}</p>
+        <p class="mt-1 text-[15px] leading-snug text-tinta-suave">{l.d}</p>
+      </li>
+    ))}
+  </ul>
+
+  <p class="mt-4 rounded-2xl bg-primaria-suave px-5 py-4 text-[17px] leading-relaxed">
+    <b>A solução:</b> observar a luz com um espetroscópio. O <b>espetro de emissão</b> (de riscas) é característico de cada elemento e permite identificá-lo sem ambiguidade, mesmo em misturas.
+  </p>
+</section>
+
+<!-- 7. Segurança -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Segurança</h2>
+  <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {seguranca.map((s) => (
+      <li class="grid content-start justify-items-center gap-2 rounded-2xl bg-fundo p-4 text-center">
+        <div class="w-20"><Equipamento peca={s.peca} /></div>
+        <p class="text-[15px] leading-snug font-semibold">{s.texto}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<!-- 8. Exame -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>O que costuma sair no exame</h2>
+  <ul class="mt-5 grid gap-2.5">
+    {exame.map((e) => (
+      <li class="flex items-start gap-3 rounded-2xl bg-fundo px-5 py-4 text-[17px] leading-snug">
+        <svg class="mt-0.5 size-5 shrink-0 text-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+        <span set:html={e} />
+      </li>
+    ))}
+  </ul>
+</section>

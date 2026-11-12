@@ -1,0 +1,71 @@
+---
+// Cenas do procedimento do teste de chama (160 × 130), uma por passo.
+// Mesmo traço que Equipamento.astro; as cores da chama e dos líquidos são reais.
+interface Props {
+  cena: 'limpar' | 'recolher' | 'chama' | 'registar';
+}
+const { cena } = Astro.props;
+const traco = 'stroke-tinta';
+// Fio de níquel-crómio: cabo + fio + ansa, com a ansa em (x, y).
+const fio = (x: number, y: number) => ({
+  cabo: `M${x + 62} ${y - 52} L${x + 76} ${y - 62}`,
+  fio: `M${x + 5} ${y - 4} L${x + 62} ${y - 52}`,
+});
+const chama = 'M58 22 C 70 44, 80 62, 76 78 C 73 90, 66 94, 58 94 C 50 94, 43 90, 40 78 C 36 62, 46 44, 58 22 Z';
+---
+
+<svg viewBox="0 0 160 130" class="h-auto w-full" aria-hidden="true" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  {(cena === 'limpar' || cena === 'recolher') && (() => {
+    const f = fio(78, 92);
+    return (
+      <g>
+        <!-- Vidro de relógio -->
+        <path d="M30 94 q 50 26 100 0 z" class={`${traco} fill-fundo`} />
+        {cena === 'limpar'
+          ? <path d="M42 98 q 38 18 76 0 z" fill="#cfe7f5" />
+          : <path d="M60 95 C 66 74, 90 74, 96 95 z" fill="#ffffff" class={traco} stroke-width="1.6" />}
+        {cena === 'limpar' && <text x="128" y="122" text-anchor="end" class="fill-tinta-suave font-formula text-[11px]" stroke="none">HCl</text>}
+        <path d={f.fio} class={traco} />
+        <circle cx="78" cy="92" r="5" class={traco} stroke-width="2.6" />
+        <path d={f.cabo} class={traco} stroke-width="8" />
+      </g>
+    );
+  })()}
+
+  {(cena === 'chama' || cena === 'registar') && (
+    <g transform={cena === 'registar' ? 'translate(-10 0)' : ''}>
+      <path d={chama} fill="#d81f4f" opacity="0.85" />
+      <path d="M58 54 C 64 66, 66 78, 63 84 C 61 88, 55 88, 53 84 C 50 78, 52 66, 58 54 Z" fill="#ff6a7d" opacity="0.8" />
+      <rect x="50" y="94" width="16" height="24" rx="2" class={`${traco} fill-trilho`} />
+      <path d="M34 118 h48 a4 4 0 0 1 4 4 v4 H30 v-4 a4 4 0 0 1 4 -4 z" class={`${traco} fill-linha-forte`} />
+    </g>
+  )}
+
+  {cena === 'chama' && (
+    <g>
+      <path d="M62 78 L120 30" class={traco} />
+      <circle cx="59" cy="81" r="4.5" class={traco} stroke-width="2.4" />
+      <path d="M120 30 L142 16" class={traco} stroke-width="8" />
+    </g>
+  )}
+
+  {cena === 'registar' && (
+    <g>
+      <!-- Caderno com as cores registadas -->
+      <rect x="96" y="22" width="52" height="68" rx="4" class={`${traco} fill-cartao`} />
+      {[
+        { y: 38, cor: '#d81f4f' },
+        { y: 54, cor: '#ffb21f' },
+        { y: 70, cor: '#1fbf9c' },
+      ].map((l) => (
+        <g>
+          <circle cx="106" cy={l.y} r="4" fill={l.cor} />
+          <path d={`M114 ${l.y} h26`} class="stroke-linha-forte" />
+        </g>
+      ))}
+      <!-- Olho -->
+      <path d="M96 108 q 18 -14 36 0 q -18 14 -36 0 z" class={`${traco} fill-cartao`} />
+      <circle cx="114" cy="108" r="4.5" class="fill-tinta" stroke="none" />
+    </g>
+  )}
+</svg>

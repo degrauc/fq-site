@@ -1,0 +1,69 @@
+---
+// Bico de Bunsen grande com uma chama que vai mudando de cor, elemento a elemento.
+// As cores são as cores reais das chamas (as mesmas de Chama.astro).
+// Com "reduzir movimento" ativo, fica parado na primeira cor.
+interface Props {
+  chamas: { elemento: string; cor: string }[];
+}
+const { chamas } = Astro.props;
+
+const CORES: Record<string, string> = {
+  'vermelho-carmim': '#d81f4f',
+  'amarelo-alaranjado': '#ffb21f',
+  'violeta': '#b07ee6',
+  'vermelho-alaranjado': '#ec5a22',
+  'verde-azulado': '#1fbf9c',
+  'verde-amarelado': '#9fcf2f',
+};
+const n = chamas.length;
+const duracao = n * 2.2; // segundos por volta completa
+// Fotogramas da cor: cada elemento fica ~70% do seu tempo parado e depois muda.
+const passos = chamas.flatMap((c, i) => {
+  const ini = (100 * i) / n, fim = (100 * (i + 0.7)) / n;
+  return [`${ini.toFixed(2)}% { fill: ${CORES[c.cor]}; }`, `${fim.toFixed(2)}% { fill: ${CORES[c.cor]}; }`];
+});
+const keyframes = `@keyframes ciclo-cor { ${passos.join(' ')} 100% { fill: ${CORES[chamas[0].cor]}; } }`;
+// Cada nome aparece no início da sua vez e desaparece quando a cor começa a mudar.
+const vez = 100 / n;
+const keyframesNome = `@keyframes ciclo-nome { 0% { opacity: 0; transform: translateY(4px); } ${(vez * 0.08).toFixed(2)}% { opacity: 1; transform: none; } ${(vez * 0.7).toFixed(2)}% { opacity: 1; transform: none; } ${(vez * 0.8).toFixed(2)}% { opacity: 0; } 100% { opacity: 0; } }`;
+const chama = 'M80 16 C 96 48, 113 78, 107 103 C 103 118, 93 125, 80 125 C 67 125, 57 118, 53 103 C 47 78, 64 48, 80 16 Z';
+---
+
+<div class="relative grid justify-items-center" style={`--duracao: ${duracao}s; --n: ${n}`}>
+  <svg viewBox="0 0 160 200" class="h-auto w-full max-w-[220px]" role="img" aria-label="Bico de Bunsen com a chama a mudar de cor, conforme o elemento presente">
+    <defs>
+      <filter id="ciclo-brilho" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" /></filter>
+    </defs>
+    <g class="ciclo-tremer">
+      <path d={chama} class="ciclo-cor" fill={CORES[chamas[0].cor]} opacity="0.5" filter="url(#ciclo-brilho)" />
+      <path d={chama} class="ciclo-cor" fill={CORES[chamas[0].cor]} opacity="0.9" />
+      <path d="M80 70 C 88 88, 92 104, 88 114 C 86 120, 74 120, 72 114 C 68 104, 72 88, 80 70 Z" fill="#ffffff" opacity="0.35" />
+    </g>
+    <rect x="70" y="125" width="20" height="50" rx="2" class="fill-linha-forte stroke-tinta-suave" stroke-width="1.5" />
+    <rect x="65" y="148" width="30" height="9" rx="2" class="fill-trilho stroke-tinta-suave" stroke-width="1.5" />
+    <rect x="48" y="175" width="64" height="11" rx="4" class="fill-linha-forte stroke-tinta-suave" stroke-width="1.5" />
+  </svg>
+  <!-- Nome do elemento, sincronizado com a cor -->
+  <div class="relative mt-2 h-8 w-full" aria-hidden="true">
+    {chamas.map((c, i) => (
+      <p class="ciclo-nome absolute inset-x-0 text-center text-xl font-semibold" style={`animation-delay: ${(i * duracao) / n}s`}>{c.elemento}</p>
+    ))}
+  </div>
+</div>
+
+<style is:inline set:html={keyframes + keyframesNome}></style>
+<style>
+  .ciclo-cor { animation: ciclo-cor var(--duracao) ease-in-out infinite; }
+  .ciclo-nome { opacity: 0; animation: ciclo-nome var(--duracao) linear infinite; }
+  .ciclo-tremer { transform-box: fill-box; transform-origin: 50% 100%; animation: ciclo-tremer 2.4s ease-in-out infinite; }
+  @keyframes ciclo-tremer {
+    0%, 100% { transform: scale(1, 1); }
+    35% { transform: scale(0.97, 1.04); }
+    70% { transform: scale(1.02, 0.97); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ciclo-cor, .ciclo-tremer { animation: none; }
+    .ciclo-nome { animation: none; }
+    .ciclo-nome:first-child { opacity: 1; }
+  }
+</style>
