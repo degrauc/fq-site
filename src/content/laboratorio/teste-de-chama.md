@@ -14,7 +14,7 @@ chamas:
   - { elemento: "Bário", cor: verde-amarelado, nome_cor: "verde-amarelado" }
   - { elemento: "Cobre", cor: verde-azulado, nome_cor: "verde-azulado" }
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito por IA. Confirmar a numeração (AL 1.2 do programa de Química do 10.º ano), o material e as cores com um professor antes de publicar."
 ---
 
