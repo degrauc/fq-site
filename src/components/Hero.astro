@@ -168,11 +168,10 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
         </div>
       </div>
 
-      <!-- Todas as perguntas ocupam a mesma célula da grelha: o cartão fica com a altura
-           da maior e não "salta" ao trocar. As escondidas ficam invisíveis (e fora do Tab). -->
-      <div class="mt-4 grid">
+      <!-- Uma pergunta de cada vez; o cartão adapta-se à altura da pergunta mostrada. -->
+      <div class="mt-4">
         {perguntas.map((q, i) => (
-          <div data-painel={i} class:list={['[grid-area:1/1]', i > 0 && 'invisible']}>
+          <div data-painel={i} hidden={i > 0}>
             {q.contexto && <p class="text-[15px] text-tinta-suave">{q.contexto}</p>}
             <h2 class="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]" set:html={q.pergunta} />
 
@@ -180,21 +179,25 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
             {q.diagramas ? (
               <div class:list={['mt-6 grid gap-3 max-sm:gap-2', q.opcoes.length === 2 ? 'grid-cols-2' : 'grid-cols-3', q.opcoes[0]?.desenho?.tipo !== 'forcas' && 'max-sm:grid-cols-1']}>
                 {q.opcoes.map((o) => (
-                  <button type="button" data-opcao data-certo={o.certo ? '' : undefined} data-feedback={o.feedback} aria-label={`Diagrama ${o.id}`} class="opcao group grid content-start gap-2 p-4 text-[13px] text-tinta-suave max-sm:p-2.5">
+                  <button type="button" data-opcao data-certo={o.certo ? '' : undefined} data-feedback={o.feedback} aria-label={`Diagrama ${o.id}`} class="opcao group grid content-start gap-2.5 p-5 text-[13px] text-tinta-suave max-sm:p-2.5">
                     <span class="flex items-center justify-between text-[15px] font-semibold text-tinta">
                       {o.id}
                       <span class="hidden text-certo group-data-[estado=certo]:inline" aria-hidden="true">✓</span>
                     </span>
-                    {o.desenho?.tipo === 'orbitais' && o.desenho.niveis.map((nivel) => (
-                      <span class="flex items-center gap-2">
-                        <span class="w-5">{nivel.rotulo}</span>
-                        <span class="flex">
-                          {nivel.caixas.map((c) => (
-                            <span class="-ml-px grid size-[30px] place-items-center border border-linha-forte bg-cartao text-sm text-tinta first:ml-0">{c}</span>
-                          ))}
-                        </span>
+                    {o.desenho?.tipo === 'orbitais' && (
+                      <span class="grid gap-2.5 justify-self-center">
+                        {o.desenho.niveis.map((nivel) => (
+                          <span class="flex items-center gap-3 text-[15px]">
+                            <span class="w-6">{nivel.rotulo}</span>
+                            <span class="flex">
+                              {nivel.caixas.map((c) => (
+                                <span class="-ml-px grid size-9 place-items-center border border-linha-forte bg-cartao text-base text-tinta first:ml-0">{c}</span>
+                              ))}
+                            </span>
+                          </span>
+                        ))}
                       </span>
-                    ))}
+                    )}
                     {o.desenho?.tipo === 'onda' && <span class="block rounded-xl bg-cartao p-2"><ParticulasOnda modo={o.desenho.modo} /></span>}
                     {o.desenho?.tipo === 'forcas' && (
                       <span class="block rounded-xl bg-cartao p-1 max-sm:p-0">
@@ -260,7 +263,7 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
 
     const mostrar = (n: number) => {
       separadores.forEach((s, i) => s.setAttribute('aria-pressed', String(i === n)));
-      paineis.forEach((p, i) => p.classList.toggle('invisible', i !== n));
+      paineis.forEach((p, i) => (p.hidden = i !== n));
     };
     separadores.forEach((s, i) => s.addEventListener('click', () => mostrar(i)));
 
