@@ -1,11 +1,10 @@
 ---
 // Como oscilam as partículas de um meio quando passa uma onda (usado nas perguntas do topo da página inicial).
 //   longitudinal: as partículas oscilam na direção de propagação (compressões e rarefações), como no som;
-//   transversal:  as partículas oscilam perpendicularmente à propagação;
-//   vazio:        não há partículas (onda eletromagnética, que também se propaga no vazio).
+//   transversal:  as partículas oscilam perpendicularmente à propagação.
 // O desenho não diz qual é o som: só mostra o movimento das partículas.
 interface Props {
-  modo: 'longitudinal' | 'transversal' | 'vazio';
+  modo: 'longitudinal' | 'transversal';
 }
 const { modo } = Astro.props;
 
@@ -22,13 +21,10 @@ const transversal = Array.from({ length: n }, (_, i) => ({
   x: x0 + i * passo,
   y: meio - 22 * Math.sin((2 * Math.PI * i * passo) / lambda),
 }));
-let curva = '';
-for (let x = 0; x <= W - 2 * x0; x += 2) curva += `${curva ? ' L' : 'M'} ${x0 + x} ${(meio - 22 * Math.sin((2 * Math.PI * x) / lambda)).toFixed(1)}`;
 
 const descricao = {
   longitudinal: 'Partículas que oscilam para a frente e para trás, na mesma direção em que a onda avança',
   transversal: 'Partículas que oscilam para cima e para baixo, perpendicularmente à direção em que a onda avança',
-  vazio: 'Uma onda sem partículas a oscilar, como a luz (onda eletromagnética)',
 }[modo];
 ---
 
@@ -47,14 +43,7 @@ const descricao = {
       <text x={x0 + lambda / 4} y="22" text-anchor="middle" class="fill-tinta text-[20px]">↕</text>
     </g>
   )}
-  {modo === 'vazio' && (
-    <g>
-      <path d={curva} fill="none" class="stroke-fisica" stroke-width="2.5" stroke-dasharray="6 5" />
-      <text x={W / 2} y="13" text-anchor="middle" class="fill-tinta text-[12px] font-semibold">Sem partículas a oscilar</text>
-      <text x={W / 2} y="27" text-anchor="middle" class="fill-tinta-suave text-[11px]">(como a luz)</text>
-    </g>
-  )}
-  <!-- direção de propagação (igual nos três) -->
+  <!-- direção de propagação (igual nos dois) -->
   <line x1={x0} y1={H - 18} x2={W - x0 - 8} y2={H - 18} class="stroke-tinta-suave" stroke-width="1.5" />
   <path d={`M ${W - x0} ${H - 18} l -9 -5 v 10 z`} class="fill-tinta-suave" />
   <text x={x0} y={H - 4} class="fill-tinta-suave text-[11px]">a onda avança</text>

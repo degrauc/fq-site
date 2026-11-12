@@ -25,7 +25,6 @@ const PERGUNTAS: Config[] = [
     desenhos: [
       { opcao: 'mec-long', desenho: { tipo: 'onda', modo: 'longitudinal' } },
       { opcao: 'mec-trans', desenho: { tipo: 'onda', modo: 'transversal' } },
-      { opcao: 'em-trans', desenho: { tipo: 'onda', modo: 'vazio' } },
     ],
   },
   {
@@ -44,7 +43,7 @@ const PERGUNTAS: Config[] = [
 
 type Desenho =
   | { tipo: 'orbitais'; niveis: { rotulo: string; caixas: string[] }[] }
-  | { tipo: 'onda'; modo: 'longitudinal' | 'transversal' | 'vazio' }
+  | { tipo: 'onda'; modo: 'longitudinal' | 'transversal' }
   | { tipo: 'forcas'; normal: number };
 interface Config {
   separador: string; desafio: string; passo: number; regra?: string; contexto?: string; pergunta?: string;
@@ -179,7 +178,7 @@ const perguntas: Pergunta[] = PERGUNTAS.flatMap((q) => {
 
             <!-- Opções em desenho (os diagramas de forças, altos e estreitos, ficam lado a lado mesmo no telemóvel) ou em texto. -->
             {q.diagramas ? (
-              <div class:list={['mt-6 grid grid-cols-3 gap-3 max-sm:gap-2', q.opcoes[0]?.desenho?.tipo !== 'forcas' && 'max-sm:grid-cols-1']}>
+              <div class:list={['mt-6 grid gap-3 max-sm:gap-2', q.opcoes.length === 2 ? 'grid-cols-2' : 'grid-cols-3', q.opcoes[0]?.desenho?.tipo !== 'forcas' && 'max-sm:grid-cols-1']}>
                 {q.opcoes.map((o) => (
                   <button type="button" data-opcao data-certo={o.certo ? '' : undefined} data-feedback={o.feedback} aria-label={`Diagrama ${o.id}`} class="opcao group grid content-start gap-2 p-4 text-[13px] text-tinta-suave max-sm:p-2.5">
                     <span class="flex items-center justify-between text-[15px] font-semibold text-tinta">
