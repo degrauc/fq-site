@@ -60,6 +60,8 @@ src/lib/mestria.ts          0–100% score per skill (explainable rules, shown o
 src/lib/recomendacao.ts     picks next challenges, always with a reason
 src/data/conceitos.json     readable names for common mistakes ("conceito_errado")
 src/pages/perfil.astro      "O meu perfil"
+src/content/laboratorio/     one page per lab activity (AL); linked to challenges by its laboratorial competência
+src/pages/laboratorio/       /laboratorio/<id>; a challenge with a step in that competência shows a link to it at the top
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
 Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,

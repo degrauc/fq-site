@@ -7,13 +7,22 @@ import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
 import Desafio from '../../components/desafio/Desafio.astro';
 import { getDesafios } from '../../lib/desafios';
+import { getAtividades, atividadesDe, urlAtividade } from '../../lib/laboratorio';
 
 export async function getStaticPaths() {
   const desafios = await getDesafios();
-  return desafios.map((desafio) => ({ params: { id: desafio.id }, props: { desafio } }));
+  const atividades = await getAtividades();
+  return desafios.map((desafio) => ({
+    params: { id: desafio.id },
+    // Atividades laboratoriais que este desafio treina (ligação no topo do desafio).
+    props: {
+      desafio,
+      laboratorio: atividadesDe(desafio, atividades).map((a) => ({ codigo: a.data.codigo, titulo: a.data.titulo, url: urlAtividade(a) })),
+    },
+  }));
 }
 
-const { desafio } = Astro.props;
+const { desafio, laboratorio } = Astro.props;
 const { Content } = await render(desafio);
 ---
 
@@ -22,7 +31,7 @@ const { Content } = await render(desafio);
   <div class="mx-auto max-w-4xl px-6 pt-6 max-md:px-5">
     <a href="/desafios" class="text-[15px] text-ligacao hover:underline">‹ Todos os desafios</a>
   </div>
-  <Desafio desafio={desafio}>
+  <Desafio desafio={desafio} laboratorio={laboratorio}>
     <Content />
   </Desafio>
   <Rodape />

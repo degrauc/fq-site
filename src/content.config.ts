@@ -286,4 +286,28 @@ const desafios = defineCollection({
     }),
 });
 
-export const collections = { desafios };
+// Atividades laboratoriais (AL): uma página de explicação por AL, em src/content/laboratorio/.
+// Liga-se aos desafios pela competência (laboratorial) de src/data/competencias.json:
+// um desafio com algum passo nessa competência mostra no topo uma ligação para esta página.
+const laboratorio = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/laboratorio' }),
+  schema: z.object({
+    codigo: z.string(), // por ex. "AL 1.2"
+    titulo: z.string(),
+    resumo: z.string(),
+    ano: z.union([z.literal(10), z.literal(11)]),
+    competencia,
+    objetivo: z.string(),
+    // Chamas a mostrar lado a lado (só para ALs com teste de chama).
+    chamas: z.array(z.object({
+      elemento: z.string(),
+      cor: z.enum(['sem-amostra', 'amarelo-alaranjado', 'violeta', 'vermelho-carmim', 'vermelho-alaranjado', 'verde-azulado', 'verde-amarelado']),
+      nome_cor: z.string(),
+    })).optional(),
+    autoria: z.enum(['pessoa', 'ia']),
+    revisto: z.boolean(),
+    notas_internas: z.string().optional(),
+  }),
+});
+
+export const collections = { desafios, laboratorio };

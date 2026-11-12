@@ -14,8 +14,10 @@ import { arrumacaoDe } from '../../lib/desafios';
 
 interface Props {
   desafio: CollectionEntry<'desafios'>;
+  // Atividades laboratoriais que o desafio treina (ver src/lib/laboratorio.ts).
+  laboratorio?: { codigo: string; titulo: string; url: string }[];
 }
-const { desafio } = Astro.props;
+const { desafio, laboratorio = [] } = Astro.props;
 const { titulo, ano, minutos, enunciado, dados, passos, revelacao, revisto } = desafio.data;
 const n = passos.length;
 
@@ -43,6 +45,21 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
         {nomeDisciplina} · {ano}.º ano · cerca de {minutos} min
       </p>
       <h1 class="mt-2 text-5xl leading-[1.08] font-bold tracking-[-0.035em] max-md:text-[34px]">{titulo}</h1>
+      <!-- Ligação para a página da atividade laboratorial que este desafio treina. -->
+      {laboratorio.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {laboratorio.map((al) => (
+            <a href={al.url} class="group inline-flex items-center gap-2 rounded-full bg-cartao py-2 pr-4 pl-3 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
+              <svg class="size-[18px] text-(--cor)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6M10 3v6.5L4.6 18.2A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3" /><path d="M7.5 15h9" />
+              </svg>
+              <span class="text-tinta-suave">Matéria da</span>
+              <span class="font-semibold">{al.codigo} {al.titulo}</span>
+              <span aria-hidden="true" class="text-tinta-suave transition group-hover:translate-x-0.5">›</span>
+            </a>
+          ))}
+        </div>
+      )}
     </div>
     <!-- Estrelas em jogo, com a explicação das regras ao passar o rato, tocar ou focar (ver jogo.ts). -->
     <div class="group relative shrink-0" data-ajuda-estrelas>
