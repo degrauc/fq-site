@@ -28,7 +28,7 @@ for (let x = 0; x <= W - 2 * x0; x += 2) curva += `${curva ? ' L' : 'M'} ${x0 + 
 const descricao = {
   longitudinal: 'Partículas que oscilam para a frente e para trás, na mesma direção em que a onda avança',
   transversal: 'Partículas que oscilam para cima e para baixo, perpendicularmente à direção em que a onda avança',
-  vazio: 'Uma onda sem partículas: nada material oscila',
+  vazio: 'Uma onda sem partículas a oscilar, como a luz (onda eletromagnética)',
 }[modo];
 ---
 
@@ -50,7 +50,8 @@ const descricao = {
   {modo === 'vazio' && (
     <g>
       <path d={curva} fill="none" class="stroke-fisica" stroke-width="2.5" stroke-dasharray="6 5" />
-      <text x={W / 2} y="22" text-anchor="middle" class="fill-tinta-suave text-[12px]">sem partículas</text>
+      <text x={W / 2} y="13" text-anchor="middle" class="fill-tinta text-[12px] font-semibold">Sem partículas a oscilar</text>
+      <text x={W / 2} y="27" text-anchor="middle" class="fill-tinta-suave text-[11px]">(como a luz)</text>
     </g>
   )}
   <!-- direção de propagação (igual nos três) -->
