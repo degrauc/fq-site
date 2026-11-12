@@ -26,28 +26,25 @@ const dadosCliente = JSON.stringify({
   conceitos,
 }).replace(/</g, '\\u003c');
 
-const titulo = 'font-titulo text-4xl font-extrabold';
-const cartao = 'rounded-3xl border border-linha bg-cartao p-5';
-// Ícone pequeno num quadrado colorido (números do topo e títulos da coluna lateral).
-const icone = 'grid size-9 shrink-0 place-items-center rounded-xl';
-const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'size-[18px]', 'aria-hidden': 'true' } as const;
+const titulo = 'text-[28px] font-semibold tracking-[-0.02em]';
+const cartao = 'rounded-[20px] bg-cartao p-6';
 ---
 
 <Base titulo="O meu perfil · deGRAU °C">
   <Cabecalho ativo="perfil" />
 
-  <main class="mx-auto max-w-6xl px-8 pt-4 pb-24 max-md:px-5">
-    <h1 class="font-titulo text-6xl font-extrabold max-md:text-5xl">O meu perfil</h1>
-    <p class="mt-2 flex items-center gap-1.5 text-tinta-suave">
-      <svg class="size-4 text-primaria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+  <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
+    <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">O meu perfil</h1>
+    <p class="mt-1 flex items-center gap-1.5 text-[19px] text-tinta-suave">
+      <svg class="size-4 text-tinta-suave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
       Guardado só neste browser. Sem conta, sem dados pessoais.
     </p>
 
     <!-- Antes do primeiro exercício -->
     <section data-vazio hidden class="mt-10 grid gap-6">
-      <div class="rounded-3xl border border-dashed border-linha-forte bg-cartao p-10 text-center">
-        <p class="font-titulo text-4xl font-extrabold">O teu perfil começa no primeiro exercício</p>
-        <p class="mx-auto mt-3 max-w-xl text-lg text-tinta-suave">
+      <div class="rounded-[28px] bg-cartao p-12 text-center max-md:p-7">
+        <p class="text-3xl font-semibold tracking-[-0.025em]">O teu perfil começa no primeiro exercício</p>
+        <p class="mx-auto mt-3 max-w-xl text-[17px] leading-relaxed text-tinta-suave">
           À medida que resolves desafios, mostramos aqui as tuas competências fortes, as que precisas de treinar e os erros que mais repetes.
         </p>
       </div>
@@ -59,34 +56,30 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
 
     <!-- Com progresso -->
     <div data-conteudo hidden>
-      <dl class="mt-10 grid grid-cols-4 gap-3 max-lg:grid-cols-2">
+      <dl class="mt-10 grid grid-cols-4 gap-4 max-lg:grid-cols-2">
         <div class={cartao}>
-          <dt class="flex items-start justify-between gap-2 text-sm font-semibold text-tinta-suave">Exercícios concluídos
-            <span class={`${icone} bg-trilho text-tinta`}><svg {...svg}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+          <dt class="text-[13px] text-tinta-suave">Exercícios concluídos
           </dt>
-          <dd data-stat="concluidos" class="mt-2 font-titulo text-5xl font-extrabold"></dd>
+          <dd data-stat="concluidos" class="mt-1.5 text-[40px] leading-tight font-semibold tracking-[-0.03em] tabular-nums"></dd>
         </div>
         <div class={cartao}>
-          <dt class="flex items-start justify-between gap-2 text-sm font-semibold text-tinta-suave">Estrelas
-            <span class={`${icone} bg-estrela/15 text-estrela`}><svg viewBox="0 0 24 24" fill="currentColor" class="size-[18px]" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg></span>
+          <dt class="text-[13px] text-tinta-suave">Estrelas
           </dt>
-          <dd data-stat="estrelas" class="mt-2 font-titulo text-5xl font-extrabold"></dd>
+          <dd data-stat="estrelas" class="mt-1.5 text-[40px] leading-tight font-semibold tracking-[-0.03em] tabular-nums"></dd>
         </div>
         <div class={cartao}>
-          <dt class="flex items-start justify-between gap-2 text-sm font-semibold text-tinta-suave">Passos certos à primeira
-            <span class={`${icone} bg-certo-suave text-certo`}><svg {...svg}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></svg></span>
+          <dt class="text-[13px] text-tinta-suave">Passos certos à primeira
           </dt>
-          <dd data-stat="primeira" class="mt-2 font-titulo text-5xl font-extrabold"></dd>
+          <dd data-stat="primeira" class="mt-1.5 text-[40px] leading-tight font-semibold tracking-[-0.03em] tabular-nums"></dd>
         </div>
         <div class={cartao}>
-          <dt class="flex items-start justify-between gap-2 text-sm font-semibold text-tinta-suave">Competências exploradas
-            <span class={`${icone} bg-trilho text-tinta`}><svg {...svg}><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg></span>
+          <dt class="text-[13px] text-tinta-suave">Competências exploradas
           </dt>
-          <dd class="mt-2 font-titulo text-5xl font-extrabold"><span data-stat="exploradas"></span><span class="ml-1 font-texto text-base font-medium text-tinta-suave">de {competencias.length}</span></dd>
+          <dd class="mt-1.5 text-[40px] leading-tight font-semibold tracking-[-0.03em] tabular-nums"><span data-stat="exploradas"></span><span class="ml-1 text-[17px] font-medium tracking-normal text-tinta-suave">de {competencias.length}</span></dd>
         </div>
       </dl>
 
-      <div class="mt-12 grid grid-cols-[1.7fr_1fr] items-start gap-10 max-lg:grid-cols-1">
+      <div class="mt-16 grid grid-cols-[1.7fr_1fr] items-start gap-10 max-lg:grid-cols-1">
         <div class="grid gap-12">
           <section>
             <h2 class={titulo}>Recomendado para ti</h2>
@@ -95,36 +88,27 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
 
           <section>
             <h2 class={titulo}>As tuas competências</h2>
-            <p class="mt-1 text-tinta-suave">Só aparecem as que já treinaste.</p>
+            <p class="mt-1 text-[15px] text-tinta-suave">Só aparecem as que já treinaste.</p>
             <div data-competencias class="mt-5 grid gap-4"></div>
           </section>
         </div>
 
         <aside class="grid gap-4">
           <section class={cartao}>
-            <h2 class="flex items-center gap-3 font-titulo text-3xl font-extrabold">
-              <span class={`${icone} bg-certo-suave text-certo`}><svg {...svg}><path d="M4 17l6-6 4 4 6-7" /><path d="M15 8h5v5" /></svg></span>
-              Pontos fortes
-            </h2>
+            <h2 class="text-[17px] font-semibold">Pontos fortes</h2>
             <ul data-fortes class="mt-4 grid gap-3"></ul>
           </section>
           <section class={cartao}>
-            <h2 class="flex items-center gap-3 font-titulo text-3xl font-extrabold">
-              <span class={`${icone} bg-treinar/15 text-treinar-texto`}><svg {...svg}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></svg></span>
-              A treinar
-            </h2>
+            <h2 class="text-[17px] font-semibold">A treinar</h2>
             <ul data-treinar class="mt-4 grid gap-3"></ul>
           </section>
           <section class={cartao}>
-            <h2 class="flex items-center gap-3 font-titulo text-3xl font-extrabold">
-              <span class={`${icone} bg-errado-suave text-errado`}><svg {...svg}><path d="M17 3l3 3-3 3" /><path d="M4 11V9a3 3 0 0 1 3-3h13" /><path d="M7 21l-3-3 3-3" /><path d="M20 13v2a3 3 0 0 1-3 3H4" /></svg></span>
-              Erros que repetes
-            </h2>
-            <ul data-erros class="mt-4 grid gap-2"></ul>
+            <h2 class="text-[17px] font-semibold">Erros que repetes</h2>
+            <ul data-erros class="mt-4 grid gap-3"></ul>
           </section>
 
-          <details class="rounded-3xl bg-trilho/60 p-5 text-sm text-tinta-suave">
-            <summary class="cursor-pointer font-semibold text-tinta">Como calculamos as percentagens?</summary>
+          <details class="rounded-[20px] bg-cartao p-6 text-sm text-tinta-suave">
+            <summary class="cursor-pointer text-[15px] text-ligacao">Como calculamos as percentagens?</summary>
             <ul class="mt-3 grid list-disc gap-1.5 pl-5">
               <li>Cada passo resolvido à primeira e sem dicas vale 100%.</li>
               <li>Cada resposta errada tira 25% e cada dica tira 15% (mínimo 20%).</li>
@@ -134,7 +118,7 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
             </ul>
           </details>
 
-          <button type="button" data-apagar class="justify-self-start text-sm font-semibold text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
+          <button type="button" data-apagar class="justify-self-start px-1 text-sm text-errado-texto hover:underline">
             Apagar o meu progresso
           </button>
         </aside>
@@ -168,37 +152,37 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
   const erros = errosFrequentes(progresso.tentativas);
   const recomendacoes = recomendar(dados.desafios, mestria, erros, progresso.concluidos, nomeCompetencia, nomeConceito, 4);
 
-  // Cor da disciplina (ver .cor-* em global.css): Física azul, Química coral.
+  // Cor da disciplina (ver .cor-* em global.css): só no quadrado junto ao nome.
   const disciplinaDe = (competencia?: string) => (porId.get(competencia ?? '')?.componente === 'quimica' ? 'quimica' : 'fisica');
 
   // Cartão de recomendação: o primeiro em destaque.
   const cartaoRecomendacao = (r: Recomendacao, destaque: boolean) => `
-    <a href="/desafios/${e(r.desafio.id)}" class="cor-${disciplinaDe(r.desafio.competencias[0])} group grid content-start gap-2 rounded-3xl p-5 transition hover:-translate-y-1 ${
+    <a href="/desafios/${e(r.desafio.id)}" class="group grid content-start gap-1.5 rounded-[20px] p-6 transition ${
       destaque
-        ? 'col-span-full bg-(--cor) text-(--cor-sobre) shadow-[0_12px_30px_rgb(21_32_58/0.18)]'
-        : 'border border-linha bg-cartao shadow-[0_2px_10px_rgb(21_32_58/0.06)] hover:border-(--cor)'
+        ? 'col-span-full bg-tinta text-white p-7'
+        : 'bg-cartao ring-1 ring-linha hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)]'
     }">
-      <span class="text-xs font-semibold ${destaque ? 'opacity-85' : 'text-(--cor-tinta)'}">${e(r.motivo)}</span>
-      <span class="font-titulo ${destaque ? 'text-5xl' : 'text-[30px]'} leading-[1.02] font-extrabold">${e(r.desafio.titulo)}</span>
-      <span class="${destaque ? 'opacity-90' : 'text-tinta-suave'}">${e(r.desafio.resumo)}</span>
-      <span class="mt-2 inline-flex w-fit items-center gap-2 rounded-full ${destaque ? 'bg-white text-tinta' : 'bg-(--cor-suave) text-(--cor-tinta)'} px-4 py-2 text-sm font-bold">
-        Começar · ${r.desafio.minutos} min <span aria-hidden="true">→</span>
-      </span>
+      <span class="text-[13px] ${destaque ? 'text-escuro-suave' : 'text-tinta-suave'}">${e(r.motivo)}</span>
+      <span class="${destaque ? 'text-[28px]' : 'text-[21px]'} leading-snug font-semibold tracking-[-0.02em]">${e(r.desafio.titulo)}</span>
+      <span class="text-[15px] leading-relaxed ${destaque ? 'text-escuro-texto' : 'text-tinta-suave'}">${e(r.desafio.resumo)}</span>
+      ${destaque
+        ? `<span class="mt-3 w-fit rounded-full bg-primaria px-5 py-2.5 text-[17px] text-white">Começar · ${r.desafio.minutos} min</span>`
+        : `<span class="mt-2 text-[15px] text-ligacao group-hover:underline">Começar · ${r.desafio.minutos} min ›</span>`}
     </a>`;
 
   const etiqueta: Record<Mestria['nivel'], string> = {
     dominada: '<span class="rounded-full bg-certo-suave px-2 py-0.5 text-xs font-semibold text-certo">Dominada</span>',
     'a-caminho': '<span class="rounded-full bg-trilho px-2 py-0.5 text-xs font-semibold text-tinta-suave">A caminho</span>',
-    'a-treinar': '<span class="rounded-full bg-treinar/15 px-2 py-0.5 text-xs font-semibold text-treinar-texto">A treinar</span>',
+    'a-treinar': '<span class="rounded-full bg-errado-suave px-2 py-0.5 text-xs font-semibold text-errado-texto">A treinar</span>',
   };
   const barra = (m: Mestria) => `
-    <span class="col-span-full h-[7px] overflow-hidden rounded-full bg-trilho">
-      <i class="block h-full rounded-full ${m.nivel === 'a-treinar' ? 'bg-treinar' : 'bg-linear-to-r from-(--cor-clara) to-(--cor)'}" style="width:${Math.max(m.valor, 3)}%"></i>
+    <span class="col-span-full h-1 overflow-hidden rounded-full bg-trilho">
+      <i class="block h-full rounded-full ${m.nivel === 'a-treinar' ? 'bg-errado' : 'bg-tinta'}" style="width:${Math.max(m.valor, 3)}%"></i>
     </span>`;
   const linhaCompetencia = (m: Mestria, comPassos = false) => `
-    <li class="cor-${disciplinaDe(m.competencia)} grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 text-sm">
-      <span class="font-medium">${e(nomeCompetencia(m.competencia))}</span>
-      <span class="font-formula text-xs tabular-nums ${m.nivel === 'a-treinar' ? 'text-treinar-texto' : 'text-tinta-suave'}">${m.valor}%</span>
+    <li class="cor-${disciplinaDe(m.competencia)} grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 text-[15px]">
+      <span class="flex items-center gap-2.5"><span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>${e(nomeCompetencia(m.competencia))}</span>
+      <span class="tabular-nums ${m.nivel === 'a-treinar' ? 'text-errado' : 'text-tinta'}">${m.valor}%</span>
       ${barra(m)}
       ${comPassos ? `<span class="col-span-full flex items-center gap-2 text-xs text-tinta-suave">${etiqueta[m.nivel]} ${m.passos} ${m.passos === 1 ? 'passo' : 'passos'}</span>` : ''}
     </li>`;
@@ -226,9 +210,9 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
     $('[data-treinar]').innerHTML = treinar.length ? treinar.map((m) => linhaCompetencia(m)).join('') : vazio('Nada a treinar por agora. Excelente!');
     $('[data-erros]').innerHTML = erros.length
       ? erros.slice(0, 5).map((x) => `
-          <li class="flex items-center justify-between gap-3 text-sm">
+          <li class="flex items-start justify-between gap-3 text-[15px] leading-snug">
             <span>${e(nomeConceito(x.conceito))}</span>
-            <span class="shrink-0 rounded-full bg-treinar/15 px-2 py-0.5 font-formula text-xs font-semibold text-treinar-texto">${x.vezes}×</span>
+            <span class="shrink-0 text-tinta-suave tabular-nums">${x.vezes}×</span>
           </li>`).join('')
       : vazio('Nenhum erro repetido. Boa!');
 
@@ -242,8 +226,8 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
       temas.set(chave, { titulo, disciplina: disciplinaDe(c.id), itens: [...(temas.get(chave)?.itens ?? []), m] });
     }
     $('[data-competencias]').innerHTML = [...temas.values()].map((t) => `
-      <section class="cor-${t.disciplina} rounded-3xl border border-linha bg-cartao p-5">
-        <h3 class="inline-flex rounded-full bg-(--cor-suave) px-2.5 py-1 text-xs font-bold text-(--cor-tinta)">${e(t.titulo)}</h3>
+      <section class="cor-${t.disciplina} rounded-[20px] bg-cartao p-6">
+        <h3 class="text-[13px] font-normal tracking-normal text-tinta-suave">${e(t.titulo)}</h3>
         <ul class="mt-3 grid gap-4">${t.itens.map((m) => linhaCompetencia(m, true)).join('')}</ul>
       </section>`).join('');
   }

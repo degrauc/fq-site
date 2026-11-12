@@ -42,8 +42,10 @@ const ligacao =
         <span class="hidden font-semibold text-(--cor-tinta) group-data-clicado:inline" aria-live="polite">· a caminho!</span>
       </button>
       <a href="/#como-funciona" class="py-1 transition hover:text-tinta max-lg:hidden">Como funciona</a>
-      <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={ligacao}>O meu perfil</a>
+      <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} max-md:hidden`}>O meu perfil</a>
     </nav>
+    <!-- No telemóvel, "O meu perfil" fica na primeira linha, à direita do logótipo, para não ficar cortado. -->
+    <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} text-[13px] text-tinta/80 md:hidden`}>O meu perfil</a>
   </div>
 </header>
 
