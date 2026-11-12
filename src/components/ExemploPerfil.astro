@@ -1,11 +1,11 @@
 ---
 // Pré-visualização do perfil com dados de exemplo (página principal).
-// Mostra a personalização: pontos fortes/fracos e o próximo desafio recomendado.
+// Mostra a personalização: pontos fortes/fracos e, na matéria mais fraca, um botão para a treinar.
 // Lista agrupada, como nas Definições do iPhone; o quadrado marca a disciplina.
 const competencias = [
-  { nome: 'Energia e calor', disciplina: 'fisica', mestria: 82, treinar: false },
-  { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: false },
-  { nome: 'pH e ácido-base', disciplina: 'quimica', mestria: 38, treinar: true },
+  { nome: 'Energia e calor', disciplina: 'fisica', mestria: 82, treinar: '' },
+  { nome: 'Configuração eletrónica', disciplina: 'quimica', mestria: 64, treinar: '' },
+  { nome: 'pH e ácido-base', disciplina: 'quimica', mestria: 38, treinar: '/desafios/acido-cloridrico' },
 ];
 ---
 
@@ -16,7 +16,10 @@ const competencias = [
       <div class={`cor-${c.disciplina} flex items-center gap-3.5 pl-4`}>
         <span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
         <span class:list={['flex flex-1 flex-wrap items-center gap-x-4 gap-y-2 border-linha py-3.5 pr-4', i > 0 && 'border-t']}>
-          <span class="min-w-40 flex-1 text-[17px]">{c.nome}</span>
+          <span class="flex min-w-40 flex-1 items-center gap-2.5 text-[17px]">
+            {c.nome}
+            {c.treinar && <a href={c.treinar} class="rounded-full bg-primaria px-3 py-0.5 text-[13px] text-white transition hover:bg-primaria/90">Treinar ›</a>}
+          </span>
           <span class="h-1 w-32 overflow-hidden rounded-full bg-trilho">
             <i class:list={['block h-full', c.treinar ? 'bg-errado' : 'bg-tinta']} style={`width: ${c.mestria}%`}></i>
           </span>
@@ -24,10 +27,5 @@ const competencias = [
         </span>
       </div>
     ))}
-  </div>
-  <div class="mt-4 rounded-2xl bg-tinta p-5 text-fundo">
-    <p class="text-[13px] text-escuro-suave">A seguir, para ti</p>
-    <p class="mt-1 text-xl font-semibold tracking-[-0.015em]">Ácido clorídrico: do frasco à diluição</p>
-    <p class="mt-1 text-[15px] text-escuro-texto">Porque pH e ácido-base está abaixo de 40%.</p>
   </div>
 </div>
