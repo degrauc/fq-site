@@ -60,6 +60,8 @@ src/lib/mestria.ts          0–100% score per skill (explainable rules, shown o
 src/lib/recomendacao.ts     picks next challenges, always with a reason
 src/data/conceitos.json     readable names for common mistakes ("conceito_errado")
 src/pages/perfil.astro      "O meu perfil"
+supabase/migrations/        database (Supabase, EU): one .sql per change, run in order in the SQL Editor;
+                            never edit a migration already run, add a new one
 src/lib/pastas.ts           "As minhas pastas": folders with saved challenges + notes, in localStorage (versioned)
 src/pages/pastas.astro      /pastas (folder grid; one folder at /pastas?p=<id>); colours --color-pasta-* in global.css
                             "Guardar" button on each challenge: components/desafio/GuardarDesafio.astro
