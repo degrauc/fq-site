@@ -1,5 +1,5 @@
 ---
-// Página de teoria "O círculo trigonométrico": 7 secções curtas, cada uma com uma ideia
+// Página de teoria "O círculo trigonométrico": 6 secções curtas, cada uma com uma ideia
 // e um desenho (vários interativos). O texto corrido está no .md e aparece recolhido
 // no fim da página ("Resumo em texto"), para quem quiser rever a ler.
 // Cores com significado, sempre as mesmas: seno = azul (fisica), cosseno = verde (quimica-tinta),
@@ -12,29 +12,16 @@ import MiniCirculo from './MiniCirculo.astro';
 
 const SEN = 'font-semibold text-fisica-tinta';
 const COS = 'font-semibold text-quimica-tinta';
-const TG = 'font-semibold text-matematica-tinta';
 
 const SECOES = [
   { id: 'circulo', nome: 'O círculo' },
   { id: 'radianos', nome: 'Graus e radianos' },
-  { id: 'valores', nome: 'Valores a saber' },
   { id: 'sinais', nome: 'Sinais' },
   { id: 'voltas', nome: 'Mais de uma volta' },
   { id: 'formulas', nome: 'Fórmulas' },
   { id: 'simetrias', nome: 'Mesmo seno, mesmo cosseno' },
 ];
 
-// Barras dos valores notáveis (secção 3).
-const NOTAVEIS = [
-  { g: 0, sen: 0, padrao: '√0/2', simples: '0' },
-  { g: 30, sen: 0.5, padrao: '√1/2', simples: '1/2' },
-  { g: 45, sen: Math.SQRT2 / 2, padrao: '√2/2', simples: '√2/2' },
-  { g: 60, sen: Math.sqrt(3) / 2, padrao: '√3/2', simples: '√3/2' },
-  { g: 90, sen: 1, padrao: '√4/2', simples: '1' },
-];
-const TANGENTES = ['0', '√3/3', '1', '√3', '—'];
-const B = { base: 182, alt: 130, x0: 64, passo: 108, larg: 30 };
-const barra = (v: number) => Math.max(v * B.alt, 2.5);
 ---
 
 <div class="grid gap-6">
@@ -80,63 +67,14 @@ const barra = (v: number) => Math.max(v * B.alt, 2.5);
     <RodaAngulos />
   </SecaoTeoria>
 
-  <!-- 3. Valores notáveis -->
-  <SecaoTeoria id="valores" numero={3} titulo="Os valores a saber">
-    <Fragment slot="ideia">
-      O <span class={SEN}>seno</span> conta <b>√0, √1, √2, √3, √4</b>, sempre a dividir por 2. O <span class={COS}>cosseno</span> faz o mesmo ao contrário.
-    </Fragment>
-    <div data-notaveis data-modo="padrao">
-      <svg viewBox="0 0 600 236" class="w-full" role="img" aria-label="Seno e cosseno de 0°, 30°, 45°, 60° e 90°, em barras">
-        <line x1="20" y1={B.base} x2="580" y2={B.base} class="stroke-linha-forte" stroke-width="1.5" />
-        <line x1="20" y1={B.base - B.alt} x2="580" y2={B.base - B.alt} class="stroke-linha" stroke-width="1" stroke-dasharray="4 4" />
-        <text x="20" y={B.base - B.alt - 6} class="fill-tinta-suave text-[11px]">1</text>
-        {NOTAVEIS.map((n, i) => {
-          const c = B.x0 + i * B.passo;
-          const cosv = NOTAVEIS[4 - i];
-          return (
-            <g>
-              <rect x={c - B.larg - 3} y={B.base - barra(n.sen)} width={B.larg} height={barra(n.sen)} rx="5" class="fill-fisica" />
-              <rect x={c + 3} y={B.base - barra(cosv.sen)} width={B.larg} height={barra(cosv.sen)} rx="5" class="fill-quimica" />
-              <text x={c - B.larg / 2 - 3} y={B.base - barra(n.sen) - 8} text-anchor="middle" class="fill-fisica-tinta text-[13px] font-semibold">
-                <tspan data-v="padrao">{n.padrao}</tspan><tspan data-v="simples">{n.simples}</tspan>
-              </text>
-              <text x={c + B.larg / 2 + 3} y={B.base - barra(cosv.sen) - 8} text-anchor="middle" class="fill-quimica-tinta text-[13px] font-semibold">
-                <tspan data-v="padrao">{cosv.padrao}</tspan><tspan data-v="simples">{cosv.simples}</tspan>
-              </text>
-              <text x={c} y={B.base + 26} text-anchor="middle" class="fill-tinta text-[16px] font-semibold">{n.g}°</text>
-            </g>
-          );
-        })}
-      </svg>
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p class="flex gap-5 text-[15px]">
-          <span class="flex items-center gap-2"><span class="size-2.5 rounded-[2.5px] bg-fisica" aria-hidden="true"></span>sen</span>
-          <span class="flex items-center gap-2"><span class="size-2.5 rounded-[2.5px] bg-quimica" aria-hidden="true"></span>cos</span>
-        </p>
-        <button type="button" data-alternar class="rounded-full bg-fundo px-4 py-2 text-[15px] transition hover:bg-trilho">
-          <span data-v="padrao">Simplificar os valores</span><span data-v="simples">Ver o padrão √n/2</span>
-        </button>
-      </div>
-      <div class="mt-6 flex flex-wrap items-center gap-2 text-[15px]">
-        <span class={`${TG} mr-1`}>tg</span>
-        {TANGENTES.map((t, i) => (
-          <span class="rounded-xl bg-matematica-suave px-3 py-1.5 tabular-nums">
-            <span class="text-tinta-suave">{NOTAVEIS[i].g}°</span> <b class="text-matematica-tinta">{t}</b>
-          </span>
-        ))}
-        <span class="text-[13px] text-tinta-suave">(— = não existe)</span>
-      </div>
-    </div>
-  </SecaoTeoria>
-
-  <!-- 4. Sinais -->
-  <SecaoTeoria id="sinais" numero={4} titulo="O sinal em cada quadrante">
+  <!-- 3. Sinais -->
+  <SecaoTeoria id="sinais" numero={3} titulo="O sinal em cada quadrante">
     <Fragment slot="ideia">Não decores a tabela: olha para <b>onde está P</b>.</Fragment>
     <QuadrantesSinais />
   </SecaoTeoria>
 
-  <!-- 5. Mais de uma volta -->
-  <SecaoTeoria id="voltas" numero={5} titulo="Mais de uma volta">
+  <!-- 4. Mais de uma volta -->
+  <SecaoTeoria id="voltas" numero={4} titulo="Mais de uma volta">
     <Fragment slot="ideia">Somar ou tirar <b>360°</b> (2π) leva P ao <b>mesmo sítio</b>: o seno e o cosseno não mudam.</Fragment>
     <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
       {[
@@ -160,8 +98,8 @@ const barra = (v: number) => Math.max(v * B.alt, 2.5);
     </p>
   </SecaoTeoria>
 
-  <!-- 6. Fórmulas -->
-  <SecaoTeoria id="formulas" numero={6} titulo="Duas fórmulas">
+  <!-- 5. Fórmulas -->
+  <SecaoTeoria id="formulas" numero={5} titulo="Duas fórmulas">
     <div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
       <div class="rounded-2xl bg-fundo p-6">
         <p class="text-[13px] font-semibold text-tinta-suave">Fórmula fundamental · Pitágoras no círculo</p>
@@ -189,8 +127,8 @@ const barra = (v: number) => Math.max(v * B.alt, 2.5);
     </div>
   </SecaoTeoria>
 
-  <!-- 7. Simetrias -->
-  <SecaoTeoria id="simetrias" numero={7} titulo="Mesmo seno, mesmo cosseno">
+  <!-- 6. Simetrias -->
+  <SecaoTeoria id="simetrias" numero={6} titulo="Mesmo seno, mesmo cosseno">
     <Fragment slot="ideia">Cada valor de seno (ou de cosseno) aparece <b>duas vezes</b> por volta. É assim que se resolvem equações.</Fragment>
     <div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
       <figure class="rounded-2xl bg-fisica-suave p-5">
@@ -239,18 +177,3 @@ const barra = (v: number) => Math.max(v * B.alt, 2.5);
     </ol>
   </SecaoTeoria>
 </div>
-
-<style>
-  [data-notaveis][data-modo='padrao'] [data-v='simples'],
-  [data-notaveis][data-modo='simples'] [data-v='padrao'] {
-    display: none;
-  }
-</style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-notaveis]').forEach((raiz) =>
-    raiz.querySelector('[data-alternar]')!.addEventListener('click', () => {
-      raiz.dataset.modo = raiz.dataset.modo === 'padrao' ? 'simples' : 'padrao';
-    }),
-  );
-</script>
