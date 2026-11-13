@@ -55,5 +55,12 @@
   "cor-substancia-vs-emissao": "A cor de uma substância (luz refletida) não é a cor que emite quando excitada",
   "energia-cor-fotao": "Energia dos fotões e cor da luz (aumenta do vermelho para o violeta)",
   "velocidade-luz-cores": "No mesmo meio, todas as cores da luz têm a mesma velocidade",
-  "espetro-mistura": "O espetro de uma mistura tem todas as riscas de cada elemento"
+  "espetro-mistura": "O espetro de uma mistura tem todas as riscas de cada elemento",
+
+  "angulo-generalizado-voltas": "Tirar todas as voltas completas a um ângulo (múltiplos de 360°)",
+  "sinal-quadrante": "Sinal do seno e do cosseno em cada quadrante",
+  "troca-seno-cosseno": "Trocar o seno com o cosseno (o seno é a ordenada, o cosseno a abcissa)",
+  "modelo-sem-centro": "Esquecer a posição do centro ao modelar uma rotação",
+  "conversao-graus-radianos": "Converter graus em radianos (180° = π rad)",
+  "mesmo-seno-suplementar": "Ângulos com o mesmo seno: α e 180° − α (não −α)"
 }
