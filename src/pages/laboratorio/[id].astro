@@ -10,7 +10,7 @@ import ChamaCiclo from '../../components/laboratorio/ChamaCiclo.astro';
 import TesteChama from '../../components/laboratorio/TesteChama.astro';
 import { getAtividades, atividadesDe } from '../../lib/laboratorio';
 import { getDesafios } from '../../lib/desafios';
-import { getCompetencia } from '../../lib/competencias';
+import { getCompetencia, nomeComponente } from '../../lib/competencias';
 
 export async function getStaticPaths() {
   const atividades = await getAtividades();
@@ -26,7 +26,7 @@ const { codigo, titulo, resumo, ano, objetivo, chamas, revisto } = atividade.dat
 const { Content } = await render(atividade);
 // Cor e nome da disciplina (só no quadrado junto ao nome): ver .cor-* em global.css.
 const disciplina = getCompetencia(atividade.data.competencia)?.componente ?? 'quimica';
-const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
+const nomeDisciplina = nomeComponente[disciplina];
 // ALs com página feita de desenhos (componente próprio); as outras mostram o texto do .md.
 const PAGINAS: Record<string, typeof TesteChama> = { 'teste-de-chama': TesteChama };
 const Pagina = PAGINAS[atividade.id];

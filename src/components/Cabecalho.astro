@@ -2,11 +2,11 @@
 // Menu do topo, igual em todas as páginas.
 // Barra fina e translúcida que fica presa ao topo ao fazer scroll (estilo Apple).
 // "ativo" marca a página atual no menu.
-// Física e Química A leva a /desafios; Matemática A ainda não tem página ("Em breve"):
-// o clique só mostra uma mensagem e fica pronto a ser contado pelo Umami (data-umami-event).
+// Física e Química A leva a /desafios; Matemática A leva a /matematica (desafios + teoria).
+// O clique em Matemática A fica pronto a ser contado pelo Umami (data-umami-event).
 // No telemóvel, as ligações passam para uma segunda linha.
 interface Props {
-  ativo?: 'inicio' | 'desafios' | 'pastas' | 'perfil';
+  ativo?: 'inicio' | 'desafios' | 'matematica' | 'pastas' | 'perfil';
 }
 const { ativo = 'inicio' } = Astro.props;
 const ligacao =
@@ -30,17 +30,15 @@ const ligacao =
         </span>
         Física e Química A
       </a>
-      <button
-        type="button"
-        data-interesse
-        data-umami-event="interesse-matematica-a"
-        class="cor-matematica group flex items-center gap-2 py-1 transition hover:text-tinta"
+      <a
+        href="/matematica"
+        data-umami-event="abrir-matematica-a"
+        aria-current={ativo === 'matematica' ? 'page' : undefined}
+        class={`cor-matematica ${ligacao}`}
       >
         <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
         Matemática A
-        <span class="text-tinta-suave group-data-clicado:hidden max-sm:hidden">· em breve</span>
-        <span class="hidden font-semibold text-(--cor-tinta) group-data-clicado:inline" aria-live="polite">· a caminho!</span>
-      </button>
+      </a>
       <a href="/pastas" aria-current={ativo === 'pastas' ? 'page' : undefined} class={ligacao}><span class="max-sm:hidden">As minhas pastas</span><span class="sm:hidden">Pastas</span></a>
       <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} max-md:hidden`}>O meu perfil</a>
     </nav>
@@ -48,10 +46,3 @@ const ligacao =
     <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} text-[13px] text-tinta/80 md:hidden`}>O meu perfil</a>
   </div>
 </header>
-
-<script>
-  // Matemática A ainda não tem desafios: o clique só mostra uma mensagem.
-  document.querySelectorAll<HTMLElement>('[data-interesse]').forEach((b) =>
-    b.addEventListener('click', () => b.setAttribute('data-clicado', '')),
-  );
-</script>

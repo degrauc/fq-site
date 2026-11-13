@@ -1,0 +1,15 @@
+---
+// /desafios: os desafios de Física e Química A.
+// O painel (blocos, capítulos, exercícios) está em components/desafio/PainelDesafios.astro,
+// partilhado com /matematica.
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
+import PainelDesafios from '../../components/desafio/PainelDesafios.astro';
+---
+
+<Base titulo="Desafios · deGRAU °C">
+  <Cabecalho ativo="desafios" />
+  <PainelDesafios disciplina="fq" titulo="Desafios" subtitulo="O que estás a estudar?" />
+  <Rodape />
+</Base>

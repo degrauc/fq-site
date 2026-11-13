@@ -68,6 +68,22 @@ src/pages/pastas.astro      /pastas (folder grid; one folder at /pastas?p=<id>);
 src/content/laboratorio/     one page per lab activity (AL); linked to challenges by its laboratorial competência
 src/pages/laboratorio/       /laboratorio/<id>; a challenge with a step in that competência shows a link to it at the top
 ```
+
+### Matemática A (started 2026-11-13: 10.º–12.º, first chapter Trigonometria 11.º)
+```
+src/data/competencias-matematica.json  Math skill map (same shape as competencias.json, componente "matematica");
+                            PROVISIONAL until checked against the official AE; ids must never change once published
+src/lib/competencias.ts     merges both maps; each competência has a disciplina ('fq' | 'matematica'); nomeComponente
+src/lib/desafios.ts         getDesafios(disciplina?) and disciplinaDe(d) (from the first step's competência;
+                            a challenge never mixes FQ and Math, the schema checks it)
+src/components/desafio/PainelDesafios.astro  challenge list (blocks, chapters, exercises), shared by /desafios (FQ)
+                            and /matematica; Math challenges still live in src/content/desafios/ and open at /desafios/<id>
+src/content/teoria/         theory pages (.md); "interativo" picks an interactive component
+src/lib/teoria.ts           getTeorias, teoriasDe (theory pages linked to a challenge by competência)
+src/pages/matematica/       /matematica (challenges), /matematica/teoria (list), /matematica/teoria/<id>
+src/components/matematica/  Separadores (Desafios | Teoria), CirculoTrigonometrico (interactive)
+src/lib/trigonometria.ts    trig helpers: exact values, radians as multiples of π, quadrant, turns
+```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
 Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,
 `.cor-quimica`) live in `global.css`. Use them, not Tailwind's default palette.

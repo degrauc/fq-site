@@ -1,12 +1,16 @@
 // Acesso aos desafios. Os que ainda não foram revistos (revisto: false)
 // só aparecem em modo de desenvolvimento (npm run dev), nunca no site publicado.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getCompetencia } from './competencias';
+import { getCompetencia, type Disciplina } from './competencias';
 
 export type Desafio = CollectionEntry<'desafios'>;
 
-export async function getDesafios(): Promise<Desafio[]> {
-  const todos = await getCollection('desafios', (d) => d.data.revisto || import.meta.env.DEV);
+// Sem disciplina: todos os desafios (perfil, pastas). Com disciplina: só os de FQ ou de Matemática A.
+export async function getDesafios(disciplina?: Disciplina): Promise<Desafio[]> {
+  const todos = await getCollection(
+    'desafios',
+    (d) => (d.data.revisto || import.meta.env.DEV) && (!disciplina || disciplinaDe(d) === disciplina),
+  );
   return todos.sort((a, b) => a.data.ano - b.data.ano || a.data.dificuldade - b.data.dificuldade);
 }
 
@@ -22,4 +26,10 @@ export function arrumacaoDe(d: Desafio) {
     componentes: [...new Set(comps.map((c) => c.componente))],
     subtemas: [...new Set(comps.map((c) => c.subtemaId))],
   };
+}
+
+// A disciplina de um desafio vem da competência do primeiro passo
+// (um desafio nunca mistura FQ com Matemática A).
+export function disciplinaDe(d: Desafio): Disciplina {
+  return getCompetencia(d.data.passos[0].competencia)?.disciplina ?? 'fq';
 }

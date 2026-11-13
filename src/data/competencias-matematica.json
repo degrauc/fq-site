@@ -1,0 +1,44 @@
+{
+  "fonte": {
+    "documentos": [
+      "Aprendizagens Essenciais, Matemática A, 10.º, 11.º e 12.º anos (DGE, 2023)"
+    ],
+    "notas": "PROVISÓRIO: escrito a 13 nov. 2026 sem acesso ao documento oficial (o site da DGE não respondia). Confirmar nomes e textos com as AE antes de publicar o primeiro desafio revisto. Os ids nunca devem mudar depois de publicados (o progresso dos alunos fica guardado por id). Por agora só há o tema de Trigonometria do 11.º ano; os outros temas entram quando houver conteúdo.",
+    "tipos": {
+      "conceito": "compreender, interpretar, explicar",
+      "calculo": "resolver problemas com cálculos"
+    }
+  },
+  "temas": [
+    {
+      "ano": 11,
+      "componente": "matematica",
+      "tema": "Trigonometria e funções trigonométricas",
+      "subtemas": [
+        {
+          "subtema": "Resolução de triângulos",
+          "competencias": [
+            { "id": "m11-trig-triangulos", "tipo": "calculo", "nome": "Lei dos senos e lei dos cossenos", "ae": "Resolver triângulos quaisquer (acutângulos e obtusângulos), utilizando a lei dos senos e a lei dos cossenos, em contextos reais." }
+          ]
+        },
+        {
+          "subtema": "Círculo trigonométrico",
+          "competencias": [
+            { "id": "m11-trig-angulos-generalizados", "tipo": "conceito", "nome": "Ângulos orientados e generalizados", "ae": "Reconhecer ângulos orientados e ângulos generalizados (mais de uma volta, sentido positivo e negativo) e associá-los a rotações." },
+            { "id": "m11-trig-radiano", "tipo": "calculo", "nome": "Radianos", "ae": "Utilizar o radiano como unidade de amplitude e converter entre graus e radianos." },
+            { "id": "m11-trig-circulo", "tipo": "conceito", "nome": "Seno, cosseno e tangente no círculo trigonométrico", "ae": "Definir seno, cosseno e tangente de um ângulo generalizado no círculo trigonométrico e reconhecer o seu sinal em cada quadrante." },
+            { "id": "m11-trig-relacoes", "tipo": "calculo", "nome": "Fórmula fundamental e ângulos associados", "ae": "Utilizar a fórmula fundamental (sen² α + cos² α = 1) e as relações entre razões trigonométricas de ângulos associados (−α, π − α, π + α, π/2 − α)." }
+          ]
+        },
+        {
+          "subtema": "Funções trigonométricas",
+          "competencias": [
+            { "id": "m11-trig-funcoes", "tipo": "conceito", "nome": "Funções seno, cosseno e tangente", "ae": "Reconhecer as funções seno, cosseno e tangente e as suas propriedades (domínio, contradomínio, período, paridade, zeros) a partir do gráfico e do círculo trigonométrico." },
+            { "id": "m11-trig-equacoes", "tipo": "calculo", "nome": "Equações trigonométricas", "ae": "Resolver equações trigonométricas elementares (sen x = a, cos x = a, tg x = a), num intervalo dado ou em ℝ." },
+            { "id": "m11-trig-modelacao", "tipo": "calculo", "nome": "Fenómenos periódicos", "ae": "Modelar fenómenos periódicos (marés, rodas, oscilações) com funções trigonométricas e interpretar os resultados no contexto." }
+          ]
+        }
+      ]
+    }
+  ]
+}

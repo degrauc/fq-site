@@ -11,19 +11,22 @@ import FotaoInterativo from './FotaoInterativo.astro';
 import AssociarTabela from './AssociarTabela.astro';
 import { formatar, paragrafos } from '../../lib/texto';
 import { arrumacaoDe } from '../../lib/desafios';
+import { nomeComponente } from '../../lib/competencias';
 
 interface Props {
   desafio: CollectionEntry<'desafios'>;
   // Atividades laboratoriais que o desafio treina (ver src/lib/laboratorio.ts).
   laboratorio?: { codigo: string; titulo: string; url: string }[];
+  // Páginas de teoria sobre as competências do desafio (só Matemática A, por agora).
+  teoria?: { titulo: string; url: string }[];
 }
-const { desafio, laboratorio = [] } = Astro.props;
+const { desafio, laboratorio = [], teoria = [] } = Astro.props;
 const { titulo, ano, minutos, enunciado, dados, passos, revelacao, revisto } = desafio.data;
 const n = passos.length;
 
 // Cor da disciplina (só no quadrado junto ao nome e nos desenhos): ver .cor-* em global.css.
 const disciplina = arrumacaoDe(desafio).componentes[0] ?? 'fisica';
-const nomeDisciplina = { fisica: 'Física', quimica: 'Química' }[disciplina];
+const nomeDisciplina = nomeComponente[disciplina];
 
 // Dados para o script do browser. "<" é escapado para não fechar o <script>.
 const dadosCliente = JSON.stringify({ id: desafio.id, passos }).replace(/</g, '\\u003c');
@@ -55,6 +58,21 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
               </svg>
               <span class="text-tinta-suave">Matéria da</span>
               <span class="font-semibold">{al.codigo} {al.titulo}</span>
+              <span aria-hidden="true" class="text-tinta-suave transition group-hover:translate-x-0.5">›</span>
+            </a>
+          ))}
+        </div>
+      )}
+      <!-- Ligação para a teoria da matéria que este desafio treina. -->
+      {teoria.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {teoria.map((t) => (
+            <a href={t.url} class="group inline-flex items-center gap-2 rounded-full bg-cartao py-2 pr-4 pl-3 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
+              <svg class="size-[18px] text-(--cor-tinta)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />
+              </svg>
+              <span class="text-tinta-suave">Teoria:</span>
+              <span class="font-semibold">{t.titulo}</span>
               <span aria-hidden="true" class="text-tinta-suave transition group-hover:translate-x-0.5">›</span>
             </a>
           ))}

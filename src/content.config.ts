@@ -3,7 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { idsCompetencias } from './lib/competencias';
+import { idsCompetencias, getCompetencia } from './lib/competencias';
 import conceitos from './data/conceitos.json';
 
 const competencia = z
@@ -225,7 +225,7 @@ const desafios = defineCollection({
     .object({
       titulo: z.string(),
       resumo: z.string(),
-      ano: z.union([z.literal(10), z.literal(11)]),
+      ano: z.union([z.literal(10), z.literal(11), z.literal(12)]),
       dificuldade: z.number().int().min(1).max(3),
       minutos: z.number().int().positive(),
       enunciado: z.string().optional(),
@@ -261,6 +261,10 @@ const desafios = defineCollection({
           if (dados > p.eletroes) {
             ctx.addIssue({ code: 'custom', path: [...onde, 'niveis'], message: 'Os subníveis já preenchidos têm mais eletrões do que o átomo' });
           }
+        }
+        const disciplina = (id: string) => getCompetencia(id)?.disciplina;
+        if (i > 0 && disciplina(p.competencia) !== disciplina(d.passos[0].competencia)) {
+          ctx.addIssue({ code: 'custom', path: [...onde, 'competencia'], message: 'Um desafio não pode misturar competências de FQ e de Matemática A' });
         }
         if (p.tipo === 'escolha' && !p.opcoes.some((o) => o.id === p.resposta)) {
           ctx.addIssue({ code: 'custom', path: [...onde, 'resposta'], message: `"${p.resposta}" não é uma das opções` });
@@ -310,4 +314,24 @@ const laboratorio = defineCollection({
   }),
 });
 
-export const collections = { desafios, laboratorio };
+// Teoria (por agora só de Matemática A): uma página por assunto, em src/content/teoria/.
+// O texto vem do .md; as partes interativas (círculo, gráficos) são componentes
+// escolhidos pelo campo "interativo" (ver src/pages/matematica/teoria/[id].astro).
+// Liga-se aos desafios pelas competências: a página lista os desafios que as treinam
+// e cada desafio mostra no topo uma ligação para a teoria.
+const teoria = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/teoria' }),
+  schema: z.object({
+    titulo: z.string(),
+    resumo: z.string(),
+    ano: z.union([z.literal(10), z.literal(11), z.literal(12)]),
+    competencias: z.array(competencia).min(1),
+    ordem: z.number().default(0), // ordem dentro do capítulo
+    interativo: z.enum(['circulo-trigonometrico']).optional(),
+    autoria: z.enum(['pessoa', 'ia']),
+    revisto: z.boolean(),
+    notas_internas: z.string().optional(),
+  }),
+});
+
+export const collections = { desafios, laboratorio, teoria };

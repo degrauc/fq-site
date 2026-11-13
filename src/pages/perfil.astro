@@ -153,7 +153,7 @@ const cartao = 'rounded-[20px] bg-cartao p-6';
   const recomendacoes = recomendar(dados.desafios, mestria, erros, progresso.concluidos, nomeCompetencia, nomeConceito, 4);
 
   // Cor da disciplina (ver .cor-* em global.css): só no quadrado junto ao nome.
-  const disciplinaDe = (competencia?: string) => (porId.get(competencia ?? '')?.componente === 'quimica' ? 'quimica' : 'fisica');
+  const disciplinaDe = (competencia?: string) => porId.get(competencia ?? '')?.componente ?? 'fisica';
 
   // Cartão de recomendação: o primeiro em destaque.
   const cartaoRecomendacao = (r: Recomendacao, destaque: boolean) => `
@@ -222,7 +222,7 @@ const cartao = 'rounded-[20px] bg-cartao p-6';
       const m = mestria.get(c.id);
       if (!m) continue;
       const chave = `${c.ano}|${c.tema}`;
-      const titulo = `${c.ano}.º ${c.componente === 'fisica' ? 'Física' : 'Química'} · ${c.tema}`;
+      const titulo = `${c.ano}.º ${({ fisica: 'Física', quimica: 'Química', matematica: 'Matemática A' } as Record<string, string>)[c.componente]} · ${c.tema}`;
       temas.set(chave, { titulo, disciplina: disciplinaDe(c.id), itens: [...(temas.get(chave)?.itens ?? []), m] });
     }
     $('[data-competencias]').innerHTML = [...temas.values()].map((t) => `

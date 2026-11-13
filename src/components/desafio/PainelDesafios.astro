@@ -1,23 +1,28 @@
 ---
-// Painel de desafios, em três degraus (menos escolhas de cada vez):
-//   1. o aluno escolhe um bloco grande: 10.º/11.º × Física/Química (ou Tudo);
+// Painel de desafios de uma disciplina (usado em /desafios para FQ e em /matematica),
+// em três degraus (menos escolhas de cada vez):
+//   1. o aluno escolhe um bloco grande: ano × componente (por ex. 10.º Física; em
+//      Matemática A só o ano), ou Tudo;
 //   2. aparecem os capítulos desse bloco que têm exercícios, como cartões;
 //   3. os exercícios do capítulo escolhido.
 // Os capítulos ainda sem exercícios ficam recolhidos em "Em breve".
 // Os filtros ficam no endereço (?ano=11&componente=quimica&capitulo=...).
-import Base from '../../layouts/Base.astro';
-import Cabecalho from '../../components/Cabecalho.astro';
-import Rodape from '../../components/Rodape.astro';
-import CartaoDesafio from '../../components/desafio/CartaoDesafio.astro';
+import CartaoDesafio from './CartaoDesafio.astro';
 import { getDesafios, arrumacaoDe } from '../../lib/desafios';
-import { capitulos } from '../../lib/competencias';
+import { capitulos as todosCapitulos, nomeComponente, type Disciplina } from '../../lib/competencias';
 
-const desafios = await getDesafios();
+interface Props {
+  disciplina: Disciplina;
+  titulo: string;
+  subtitulo: string;
+}
+const { disciplina, titulo, subtitulo } = Astro.props;
+
+const desafios = await getDesafios(disciplina);
+const capitulos = todosCapitulos.filter((t) => t.disciplina === disciplina);
 const arrumacao = desafios.map(arrumacaoDe);
 const contar = (subtemas: string[]) =>
   arrumacao.filter((a) => a.subtemas.some((s) => subtemas.includes(s))).length;
-
-const nomeComponente = { fisica: 'Física', quimica: 'Química' } as const;
 
 // Todos os subtemas, com o ano/componente/tema a que pertencem.
 const subtemas = capitulos.flatMap((t) =>
@@ -26,24 +31,31 @@ const subtemas = capitulos.flatMap((t) =>
 const comExercicios = subtemas.filter((s) => s.n > 0);
 const emBreve = subtemas.filter((s) => s.n === 0);
 
-// Os quatro blocos grandes.
-const blocos = ([10, 11] as const).flatMap((ano) =>
-  (['fisica', 'quimica'] as const).map((componente) => ({
+// Os blocos grandes: FQ = 10.º/11.º × Física/Química; Matemática A = 10.º, 11.º, 12.º.
+const BLOCOS = {
+  fq: { anos: [10, 11], componentes: ['fisica', 'quimica'] },
+  matematica: { anos: [10, 11, 12], componentes: ['matematica'] },
+} as const;
+const blocos = BLOCOS[disciplina].anos.flatMap((ano) =>
+  BLOCOS[disciplina].componentes.map((componente) => ({
     ano,
     componente,
+    // Em Matemática A o bloco diz só o ano (o nome da disciplina já está no título).
+    nome: disciplina === 'matematica' ? `${ano}.º ano` : `${ano}.º ${nomeComponente[componente]}`,
     n: contar(subtemas.filter((s) => s.ano === ano && s.componente === componente).map((s) => s.id)),
   })),
 );
+const nomeCurto = (s: { ano: number; componente: keyof typeof nomeComponente }) =>
+  disciplina === 'matematica' ? `${s.ano}.º ano` : `${s.ano}.º ${nomeComponente[s.componente]}`;
 ---
 
-<Base titulo="Desafios · deGRAU °C">
-  <Cabecalho ativo="desafios" />
-
   <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
+    <!-- Por cima do título (por ex. o separador Desafios | Teoria de Matemática A) -->
+    <slot />
     <div class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
       <div>
-        <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">Desafios</h1>
-        <p class="mt-1 text-[19px] text-tinta-suave">O que estás a estudar?</p>
+        <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">{titulo}</h1>
+        <p class="mt-1 text-[19px] text-tinta-suave">{subtitulo}</p>
       </div>
       <button
         type="button"
@@ -63,14 +75,14 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
     </div>
 
     <!-- 1. Blocos grandes (a disciplina escolhe-se no menu do topo) -->
-    <div class="mt-10 grid grid-cols-5 gap-1 rounded-2xl bg-trilho p-1 max-lg:grid-cols-3 max-md:grid-cols-2" aria-label="Ano e componente">
+    <div class:list={['mt-10 grid gap-1 rounded-2xl bg-trilho p-1 max-md:grid-cols-2', blocos.length === 4 ? 'grid-cols-5 max-lg:grid-cols-3' : 'grid-cols-4']} aria-label="Ano e componente">
       <button type="button" data-bloco data-ano="" data-componente="" class="bloco bloco-tudo">
         <span class="text-[15px] font-semibold">Tudo</span>
         <span class="text-[13px] text-tinta-suave">{desafios.length === 1 ? '1 exercício' : `${desafios.length} exercícios`}</span>
       </button>
       {blocos.map((b) => (
         <button type="button" data-bloco data-ano={b.ano} data-componente={b.componente} class={`bloco cor-${b.componente}`}>
-          <span class="flex items-center gap-2 text-[15px] font-semibold"><span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{b.ano}.º {nomeComponente[b.componente]}</span>
+          <span class="flex items-center gap-2 text-[15px] font-semibold"><span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{b.nome}</span>
           <span class="text-[13px] text-tinta-suave">{b.n === 0 ? 'Em breve' : b.n === 1 ? '1 exercício' : `${b.n} exercícios`}</span>
         </button>
       ))}
@@ -88,7 +100,7 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
           data-componente={s.componente}
           class={`cor-${s.componente} group flex flex-col gap-2 rounded-3xl bg-cartao p-6 text-left ring-1 ring-linha transition hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)] aria-pressed:ring-2 aria-pressed:ring-primaria`}
         >
-          <span class="flex items-center gap-2 text-[13px] text-tinta-suave"><span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{s.ano}.º {nomeComponente[s.componente]} · {s.tema}</span>
+          <span class="flex items-center gap-2 text-[13px] text-tinta-suave"><span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeCurto(s)} · {s.tema}</span>
           <span class="text-[21px] leading-snug font-semibold tracking-[-0.015em]">{s.nome}</span>
           <span class="mt-auto flex items-center justify-between gap-3 pt-3">
             <span class="text-[13px] text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
@@ -132,8 +144,6 @@ const blocos = ([10, 11] as const).flatMap((ano) =>
       </ul>
     </section>
   </main>
-  <Rodape />
-</Base>
 
 <style>
   @reference "../../styles/global.css";
