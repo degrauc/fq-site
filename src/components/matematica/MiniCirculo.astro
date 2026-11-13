@@ -1,0 +1,116 @@
+---
+// Círculo trigonométrico pequeno e fixo (sem interação), para ilustrar uma ideia de cada vez
+// nas páginas de teoria: pontos, seno/cosseno, espiral de um ângulo, triângulo retângulo
+// e um segmento a ligar dois pontos (por ex. "mesma altura").
+// Coordenadas centradas na origem, raio 100 = 1 unidade; y para cima é negativo no SVG.
+import { sen, cos } from '../../lib/trigonometria';
+
+type Cor = 'tinta' | 'fisica' | 'quimica' | 'matematica';
+interface Ponto {
+  graus: number;
+  rotulo?: string;
+  cor?: Cor;
+  oco?: boolean; // ponto "fantasma" (contorno só)
+}
+interface Props {
+  rotulo: string; // descrição para leitores de ecrã
+  pontos?: Ponto[];
+  seno?: number; // desenha o segmento do seno deste ângulo
+  cosseno?: number; // desenha o segmento do cosseno deste ângulo
+  espiral?: number; // ângulo desenhado como espiral a partir de Ox (mostra as voltas)
+  ligar?: { de: number; ate: number; cor: Cor }; // segmento tracejado entre dois pontos
+  triangulo?: number; // triângulo retângulo O, (cos α, 0), P com os lados rotulados
+  class?: string;
+}
+const { rotulo, pontos = [], seno, cosseno, espiral, ligar, triangulo, class: classe = '' } = Astro.props;
+
+// Classes escritas por extenso para o Tailwind as encontrar.
+const FILL: Record<Cor, string> = { tinta: 'fill-tinta', fisica: 'fill-fisica', quimica: 'fill-quimica-tinta', matematica: 'fill-matematica-tinta' };
+const STROKE: Record<Cor, string> = { tinta: 'stroke-tinta', fisica: 'stroke-fisica', quimica: 'stroke-quimica-tinta', matematica: 'stroke-matematica-tinta' };
+
+const R = 100;
+const P = (g: number, r = R) => ({ x: r * cos(g), y: -r * sen(g) });
+const f = (n: number) => n.toFixed(1);
+// Rótulo fora do círculo, alinhado para não tapar o desenho.
+const ancora = (g: number) => (cos(g) > 0.3 ? 'start' : cos(g) < -0.3 ? 'end' : 'middle');
+
+// Espiral: raio 28 no início, +12 por volta; ponta de seta no fim.
+let espiralD = '';
+let pontaD = '';
+if (espiral !== undefined && espiral !== 0) {
+  const r = (g: number) => 28 + (12 * Math.abs(g)) / 360;
+  const passo = espiral > 0 ? 4 : -4;
+  const pts: string[] = [];
+  for (let g = 0; Math.abs(g) < Math.abs(espiral); g += passo) pts.push(`${f(r(g) * cos(g))},${f(-r(g) * sen(g))}`);
+  pts.push(`${f(r(espiral) * cos(espiral))},${f(-r(espiral) * sen(espiral))}`);
+  espiralD = `M ${pts.join(' L ')}`;
+  const s = espiral > 0 ? 1 : -1;
+  const [tx, ty] = [-sen(espiral) * s, -cos(espiral) * s];
+  const [ex, ey] = [r(espiral) * cos(espiral), -r(espiral) * sen(espiral)];
+  const [nx, ny] = [cos(espiral), -sen(espiral)];
+  pontaD = `M ${f(ex + 11 * tx)} ${f(ey + 11 * ty)} L ${f(ex - 5.5 * nx)} ${f(ey - 5.5 * ny)} L ${f(ex + 5.5 * nx)} ${f(ey + 5.5 * ny)} Z`;
+}
+const tri = triangulo !== undefined ? P(triangulo) : undefined;
+---
+
+<svg viewBox="-158 -132 316 264" role="img" aria-label={rotulo} class={`w-full ${classe}`}>
+  <g class="stroke-linha-forte" stroke-width="1.2">
+    <line x1="-122" y1="0" x2="122" y2="0" />
+    <line x1="0" y1="122" x2="0" y2="-122" />
+  </g>
+  <circle r={R} fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+
+  {tri && (
+    <g>
+      <path d={`M 0 0 L ${f(tri.x)} 0 L ${f(tri.x)} ${f(tri.y)} Z`} class="fill-matematica-suave" />
+      <path d={`M ${f(tri.x - 10)} 0 L ${f(tri.x - 10)} -10 L ${f(tri.x)} -10`} fill="none" class="stroke-tinta-suave" stroke-width="1.2" />
+      <line x1="0" y1="0" x2={f(tri.x)} y2={f(tri.y)} class="stroke-tinta" stroke-width="2" />
+      <line x1="0" y1="0" x2={f(tri.x)} y2="0" class="stroke-quimica-tinta" stroke-width="5" stroke-linecap="round" />
+      <line x1={f(tri.x)} y1="0" x2={f(tri.x)} y2={f(tri.y)} class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+      <text x={f(tri.x / 2)} y="24" text-anchor="middle" class="fill-quimica-tinta text-[19px] font-semibold">cos α</text>
+      <text x={f(tri.x + 8)} y={f(tri.y / 2 + 5)} class="fill-fisica-tinta text-[19px] font-semibold">sen α</text>
+      <text x={f(tri.x / 2 - 12)} y={f(tri.y / 2 - 4)} text-anchor="end" class="fill-tinta text-[19px] font-semibold">1</text>
+    </g>
+  )}
+
+  {cosseno !== undefined && (
+    <line x1="0" y1="0" x2={f(P(cosseno).x)} y2="0" class="stroke-quimica-tinta" stroke-width="5" stroke-linecap="round" />
+  )}
+  {seno !== undefined && (
+    <line x1={f(P(seno).x)} y1="0" x2={f(P(seno).x)} y2={f(P(seno).y)} class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+  )}
+
+  {ligar && (
+    <line
+      x1={f(P(ligar.de).x)}
+      y1={f(P(ligar.de).y)}
+      x2={f(P(ligar.ate).x)}
+      y2={f(P(ligar.ate).y)}
+      class={STROKE[ligar.cor]}
+      stroke-width="2.5"
+      stroke-dasharray="5 4"
+    />
+  )}
+
+  {espiralD && (
+    <g>
+      <path d={espiralD} fill="none" class="stroke-matematica-tinta" stroke-width="3.5" stroke-linecap="round" />
+      <path d={pontaD} class="fill-matematica-tinta" />
+    </g>
+  )}
+
+  {pontos.map((p) => {
+    const q = P(p.graus);
+    const t = P(p.graus, 118);
+    const cor = p.cor ?? 'tinta';
+    return (
+      <g>
+        <line x1="0" y1="0" x2={f(q.x)} y2={f(q.y)} class={p.oco ? 'stroke-linha-forte' : 'stroke-tinta'} stroke-width="1.5" stroke-dasharray={p.oco ? '4 3' : undefined} />
+        <circle cx={f(q.x)} cy={f(q.y)} r="8" class={p.oco ? `fill-cartao ${STROKE[cor]}` : FILL[cor]} stroke-width={p.oco ? 2.5 : 0} />
+        {p.rotulo && (
+          <text x={f(t.x)} y={f(t.y + 7)} text-anchor={ancora(p.graus)} class={`${FILL[cor]} text-[20px] font-semibold`}>{p.rotulo}</text>
+        )}
+      </g>
+    );
+  })}
+</svg>

@@ -1,12 +1,14 @@
 ---
 // Uma página de teoria, criada a partir de cada ficheiro em src/content/teoria/.
 // O endereço é /matematica/teoria/<nome-do-ficheiro>.
-// Ordem: título → parte interativa (se houver) → texto do .md → desafios para praticar.
+// Páginas com "interativo": a página é um componente feito de secções visuais (pouca leitura);
+// o texto do .md fica recolhido no fim ("Resumo em texto"). Sem "interativo": mostra o texto do .md.
+// No fim, os desafios para praticar.
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Cabecalho from '../../../components/Cabecalho.astro';
 import Rodape from '../../../components/Rodape.astro';
-import CirculoTrigonometrico from '../../../components/matematica/CirculoTrigonometrico.astro';
+import TeoriaCirculoTrigonometrico from '../../../components/matematica/TeoriaCirculoTrigonometrico.astro';
 import { getTeorias, teoriasDe, capituloDe } from '../../../lib/teoria';
 import { getDesafios } from '../../../lib/desafios';
 
@@ -23,9 +25,10 @@ const { teoria, desafios } = Astro.props;
 const { titulo, resumo, ano, interativo, revisto } = teoria.data;
 const { Content } = await render(teoria);
 const capitulo = capituloDe(teoria);
-// Partes interativas: o campo "interativo" do .md escolhe o componente.
-const INTERATIVOS = { 'circulo-trigonometrico': CirculoTrigonometrico };
-const Interativo = interativo ? INTERATIVOS[interativo] : undefined;
+// O campo "interativo" do .md escolhe a página visual.
+const PAGINAS = { 'circulo-trigonometrico': TeoriaCirculoTrigonometrico };
+const Pagina = interativo ? PAGINAS[interativo] : undefined;
+const prosa = 'text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2:first-child]:mt-0 max-md:[&_h2]:text-2xl [&_h3]:mt-6 [&_h3]:text-[21px] [&_h3]:font-semibold [&_li]:mt-1.5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-4 [&_p]:max-w-[68ch] [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_table]:mt-4 [&_table]:w-full [&_table]:max-w-xl [&_table]:text-center [&_table]:tabular-nums [&_td]:border-t [&_td]:border-linha [&_td]:px-2 [&_td]:py-2 [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold [&_th:first-child]:text-left [&_td:first-child]:text-left';
 ---
 
 <Base titulo={`${titulo} · Matemática A · deGRAU °C`} descricao={resumo}>
@@ -49,11 +52,24 @@ const Interativo = interativo ? INTERATIVOS[interativo] : undefined;
       <p class="mt-4 max-w-[60ch] text-[19px] leading-relaxed text-tinta-suave">{resumo}</p>
     </header>
 
-    {Interativo && <div class="mt-10"><Interativo /></div>}
-
-    <section class="mt-6 rounded-[28px] bg-cartao p-8 text-lg leading-relaxed max-md:p-5 [&_h2]:mt-10 [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2:first-child]:mt-0 max-md:[&_h2]:text-2xl [&_h3]:mt-6 [&_h3]:text-[21px] [&_h3]:font-semibold [&_li]:mt-1.5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-4 [&_p]:max-w-[68ch] [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_table]:mt-4 [&_table]:w-full [&_table]:max-w-xl [&_table]:text-center [&_table]:tabular-nums [&_td]:border-t [&_td]:border-linha [&_td]:px-2 [&_td]:py-2 [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold [&_th:first-child]:text-left [&_td:first-child]:text-left [&_blockquote]:mt-4 [&_blockquote]:rounded-2xl [&_blockquote]:bg-fundo [&_blockquote]:px-5 [&_blockquote]:py-1 [&_blockquote]:pb-4">
-      <Content />
-    </section>
+    {Pagina ? (
+      <>
+        <div class="mt-10"><Pagina /></div>
+        <details class="group mt-6 rounded-[28px] bg-cartao p-8 max-md:p-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[21px] font-semibold tracking-[-0.015em]">
+            Resumo em texto
+            <span class="text-[15px] font-normal text-ligacao">
+              <span class="group-open:hidden">Mostrar</span><span class="hidden group-open:inline">Esconder</span>
+            </span>
+          </summary>
+          <div class={`mt-6 ${prosa}`}><Content /></div>
+        </details>
+      </>
+    ) : (
+      <section class={`mt-10 rounded-[28px] bg-cartao p-8 max-md:p-5 ${prosa}`}>
+        <Content />
+      </section>
+    )}
 
     {desafios.length > 0 && (
       <section class="mt-6 rounded-[28px] bg-tinta p-8 text-white max-md:p-5">

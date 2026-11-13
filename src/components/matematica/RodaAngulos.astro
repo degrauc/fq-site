@@ -1,0 +1,127 @@
+---
+// Roda de ângulos notáveis (teoria: graus e radianos).
+// O aluno clica num ângulo e vê o arco, o valor em graus e em radianos, a conta da conversão
+// e que fração da volta é. Um botão troca os rótulos da roda entre graus e radianos.
+import { radianos } from '../../lib/trigonometria';
+
+const ANGULOS = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+const R = 100;
+const RAD = Math.PI / 180;
+const pos = (g: number, r = R) => ({ x: (r * Math.cos(g * RAD)).toFixed(1), y: (-r * Math.sin(g * RAD)).toFixed(1) });
+const ancora = (g: number) => (Math.cos(g * RAD) > 0.3 ? 'start' : Math.cos(g * RAD) < -0.3 ? 'end' : 'middle');
+const INICIAL = 150;
+---
+
+<div data-roda data-unidade="rad" class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-10 max-md:grid-cols-1 max-md:gap-6">
+  <svg viewBox="-170 -148 340 296" class="w-full max-w-[440px] justify-self-center select-none" role="group" aria-label="Roda dos ângulos notáveis">
+    <g class="stroke-linha-forte" stroke-width="1.2">
+      <line x1="-112" y1="0" x2="112" y2="0" />
+      <line x1="0" y1="112" x2="0" y2="-112" />
+    </g>
+    <circle r={R} fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+    <path data-arco fill="none" class="stroke-matematica" stroke-width="9" stroke-linecap="round" />
+    <line data-raio x1="0" y1="0" class="stroke-tinta" stroke-width="2" />
+    <line x1="0" y1="0" x2={R} y2="0" class="stroke-tinta" stroke-width="2" />
+    {ANGULOS.map((g) => {
+      const p = pos(g);
+      const t = pos(g, 116);
+      return (
+        <g data-angulo={g} role="button" tabindex="0" aria-label={`${g}° = ${radianos(g)} radianos`} class="cursor-pointer outline-none">
+          <circle cx={p.x} cy={p.y} r="16" fill="transparent" />
+          <circle data-ponto cx={p.x} cy={p.y} r="5.5" class="fill-tinta-suave transition-all" />
+          <text x={t.x} y={t.y} dy="4" text-anchor={ancora(g)} class="fill-tinta-suave text-[11.5px]">
+            <tspan data-un="graus">{g}°</tspan><tspan data-un="rad">{radianos(g)}</tspan>
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+
+  <div>
+    <p class="text-[13px] text-tinta-suave">Clica num ângulo da roda</p>
+    <p class="mt-2 text-[44px] leading-tight font-bold tracking-[-0.03em] tabular-nums max-md:text-[36px]">
+      <span data-r-graus></span> <span class="text-tinta-suave">=</span> <span class="text-matematica-tinta" data-r-rad></span> <span class="text-[24px] font-semibold text-tinta-suave">rad</span>
+    </p>
+    <p class="mt-3 w-fit rounded-xl bg-fundo px-4 py-2 font-formula text-[15px]" data-r-conta></p>
+    <div class="mt-5 flex items-center gap-3">
+      <span class="h-2 flex-1 overflow-hidden rounded-full bg-trilho"><i data-r-barra class="block h-full rounded-full bg-matematica transition-[width] duration-300"></i></span>
+      <span class="text-[15px] font-semibold tabular-nums" data-r-fracao></span>
+    </div>
+    <div class="mt-6 flex w-fit gap-1 rounded-xl bg-trilho p-1 text-[13px]" role="group" aria-label="Rótulos da roda">
+      <button type="button" data-ver="rad" class="rounded-lg px-3 py-1.5">Roda em radianos</button>
+      <button type="button" data-ver="graus" class="rounded-lg px-3 py-1.5">Roda em graus</button>
+    </div>
+  </div>
+  <script type="application/json" data-inicial set:html={String(INICIAL)} />
+</div>
+
+<style>
+  [data-roda][data-unidade='graus'] [data-un='rad'],
+  [data-roda][data-unidade='rad'] [data-un='graus'] {
+    display: none;
+  }
+  [data-angulo][data-ativo] [data-ponto] {
+    fill: var(--color-matematica-tinta);
+    r: 8px;
+  }
+  [data-angulo][data-ativo] text {
+    fill: var(--color-tinta);
+    font-weight: 600;
+  }
+  [data-angulo]:focus-visible [data-ponto] {
+    stroke: var(--color-primaria);
+    stroke-width: 3px;
+  }
+  [data-ver][aria-pressed='true'] {
+    background: var(--color-cartao);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  }
+</style>
+
+<script>
+  import { radianos } from '../../lib/trigonometria';
+
+  const R = 100;
+  const mdc = (a: number, b: number): number => (b === 0 ? a : mdc(b, a % b));
+
+  document.querySelectorAll<HTMLElement>('[data-roda]').forEach((raiz) => {
+    const $ = <T extends Element = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const angulos = [...raiz.querySelectorAll<SVGGElement>('[data-angulo]')];
+
+    function escolher(g: number) {
+      angulos.forEach((a) => a.toggleAttribute('data-ativo', Number(a.dataset.angulo) === g));
+      const x = R * Math.cos((g * Math.PI) / 180);
+      const y = -R * Math.sin((g * Math.PI) / 180);
+      // Arco de 0 até g, no sentido positivo (no ecrã: contrário aos ponteiros = sweep 0).
+      $('[data-arco]').setAttribute('d', g === 0 ? '' : `M ${R} 0 A ${R} ${R} 0 ${g > 180 ? 1 : 0} 0 ${x.toFixed(1)} ${y.toFixed(1)}`);
+      $('[data-raio]').setAttribute('x2', x.toFixed(1));
+      $('[data-raio]').setAttribute('y2', y.toFixed(1));
+      $('[data-r-graus]').textContent = `${g}°`;
+      $('[data-r-rad]').textContent = radianos(g);
+      $('[data-r-conta]').textContent = g === 0 ? '0° = 0 rad' : `${g}/180 × π = ${radianos(g)}`;
+      const d = mdc(g, 360) || 360;
+      $('[data-r-fracao]').textContent = g === 0 ? 'nenhuma volta' : g === 180 ? 'meia volta' : `${g / d}/${360 / d} de volta`;
+      $('[data-r-barra]').style.width = `${(g / 360) * 100}%`;
+    }
+
+    function ver(u: string) {
+      raiz.dataset.unidade = u;
+      raiz.querySelectorAll<HTMLElement>('[data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === u)));
+    }
+
+    angulos.forEach((a) => {
+      a.addEventListener('click', () => escolher(Number(a.dataset.angulo)));
+      a.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          escolher(Number(a.dataset.angulo));
+        }
+      });
+    });
+    raiz.querySelectorAll<HTMLElement>('[data-ver]').forEach((b) => b.addEventListener('click', () => ver(b.dataset.ver!)));
+
+    ver('rad');
+    escolher(Number($('[data-inicial]').textContent));
+  });
+</script>

@@ -7,6 +7,7 @@
 // Opcional: o ângulo com o mesmo seno (π − α) e o com o mesmo cosseno (−α).
 // As contas estão em src/lib/trigonometria.ts.
 // Cores: seno = cor-fisica, cosseno = quimica-tinta, tangente = matematica-tinta (tokens de global.css).
+// Sem cartão à volta: a página que o usa (TeoriaCirculoTrigonometrico) põe-no numa secção.
 
 // Gráfico de baixo: x de −360° a 720° (−2π a 4π), o mesmo intervalo do controlo deslizante.
 const MIN = -360;
@@ -29,7 +30,7 @@ const ATALHOS = [30, 45, 60, 120, 150, 210, 300, 390, -45];
 const INICIAL = 150;
 ---
 
-<section data-circulo class="rounded-[28px] bg-cartao p-8 max-md:p-5" aria-label="Círculo trigonométrico interativo">
+<div data-circulo aria-label="Círculo trigonométrico interativo" role="group">
   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-10 max-md:grid-cols-1 max-md:gap-6">
     <!-- Círculo: coordenadas centradas na origem, raio 100 (= 1 unidade); y para cima é negativo no SVG. -->
     <svg
@@ -105,15 +106,15 @@ const INICIAL = 150;
       <dl class="grid gap-2.5 text-[17px]">
         <div class="flex items-baseline justify-between gap-4 rounded-2xl bg-fundo px-4 py-3">
           <dt class="flex items-center gap-2.5"><span class="size-2.5 rounded-[2.5px] bg-fisica" aria-hidden="true"></span>sen α</dt>
-          <dd class="font-semibold tabular-nums" data-v-sen></dd>
+          <dd class="font-semibold text-fisica-tinta tabular-nums" data-v-sen></dd>
         </div>
         <div class="flex items-baseline justify-between gap-4 rounded-2xl bg-fundo px-4 py-3">
           <dt class="flex items-center gap-2.5"><span class="size-2.5 rounded-[2.5px] bg-quimica-tinta" aria-hidden="true"></span>cos α</dt>
-          <dd class="font-semibold tabular-nums" data-v-cos></dd>
+          <dd class="font-semibold text-quimica-tinta tabular-nums" data-v-cos></dd>
         </div>
         <div class="flex items-baseline justify-between gap-4 rounded-2xl bg-fundo px-4 py-3">
           <dt class="flex items-center gap-2.5"><span class="size-2.5 rounded-[2.5px] bg-matematica-tinta" aria-hidden="true"></span>tg α</dt>
-          <dd class="font-semibold tabular-nums" data-v-tg></dd>
+          <dd class="font-semibold text-matematica-tinta tabular-nums" data-v-tg></dd>
         </div>
       </dl>
 
@@ -191,7 +192,7 @@ const INICIAL = 150;
   </div>
 
   <script type="application/json" data-config set:html={JSON.stringify({ min: MIN, max: MAX, inicial: INICIAL, g: G })} />
-</section>
+</div>
 
 <script>
   import { sen, cos, tg, reduzir, quadrante, voltas, radianos, mostrar, sinal, decimal } from '../../lib/trigonometria';

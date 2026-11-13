@@ -81,7 +81,12 @@ src/components/desafio/PainelDesafios.astro  challenge list (blocks, chapters, e
 src/content/teoria/         theory pages (.md); "interativo" picks an interactive component
 src/lib/teoria.ts           getTeorias, teoriasDe (theory pages linked to a challenge by competência)
 src/pages/matematica/       /matematica (challenges), /matematica/teoria (list), /matematica/teoria/<id>
-src/components/matematica/  Separadores (Desafios | Teoria), CirculoTrigonometrico (interactive)
+src/components/matematica/  Separadores (Desafios | Teoria); theory pages are built from SecaoTeoria sections
+                            (number, title, one key idea, a drawing; little reading; running text collapsed
+                            in "Resumo em texto"). TeoriaCirculoTrigonometrico = the page; pieces:
+                            CirculoTrigonometrico, RodaAngulos, QuadrantesSinais (with "Testa-te"), MiniCirculo.
+                            Colours always mean the same: sen = fisica (blue), cos = quimica-tinta (green),
+                            tg = matematica-tinta
 src/lib/trigonometria.ts    trig helpers: exact values, radians as multiples of π, quadrant, turns
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.

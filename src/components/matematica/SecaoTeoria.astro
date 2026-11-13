@@ -1,0 +1,26 @@
+---
+// Uma secção de uma página de teoria: número, título, a ideia-chave numa frase grande
+// (slot "ideia") e o desenho/interação por baixo (slot principal).
+// Regra das páginas de teoria: pouca leitura. Uma ideia por secção, explicada pelo desenho.
+interface Props {
+  id: string;
+  numero: number;
+  titulo: string;
+}
+const { id, numero, titulo } = Astro.props;
+---
+
+<section id={id} class="scroll-mt-20 rounded-[28px] bg-cartao p-8 max-md:p-5">
+  <header class="flex items-start gap-4">
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-matematica text-[17px] font-bold text-matematica-sobre" aria-hidden="true">{numero}</span>
+    <div>
+      <h2 class="text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-2xl">{titulo}</h2>
+      {Astro.slots.has('ideia') && (
+        <p class="mt-2 text-[21px] leading-snug text-tinta max-md:text-[19px]"><slot name="ideia" /></p>
+      )}
+    </div>
+  </header>
+  <div class="mt-8 max-md:mt-6">
+    <slot />
+  </div>
+</section>
