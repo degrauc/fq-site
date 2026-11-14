@@ -35,9 +35,9 @@ const cartao = 'rounded-[20px] bg-cartao p-6';
 
   <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
     <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">O meu perfil</h1>
-    <p class="mt-1 flex items-center gap-1.5 text-[19px] text-tinta-suave">
+    <p data-onde-guardado class="mt-1 flex items-center gap-1.5 text-[19px] text-tinta-suave">
       <svg class="size-4 text-tinta-suave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-      Guardado só neste browser. Sem conta, sem dados pessoais.
+      <span data-onde-texto>Guardado só neste browser. Sem conta, sem dados pessoais.</span>
     </p>
 
     <!-- Antes do primeiro exercício -->
@@ -135,6 +135,17 @@ const cartao = 'rounded-[20px] bg-cartao p-6';
   import { calcularMestria, errosFrequentes, aPrimeira, type Mestria } from '../lib/mestria';
   import { recomendar, type DesafioInfo, type Recomendacao } from '../lib/recomendacao';
   import { escapar as e } from '../lib/texto';
+  import { CONTAS_ATIVAS, utilizadorAtual } from '../lib/conta';
+  import { EVENTO_SINCRONIZADO } from '../lib/sincronizar';
+
+  // Com conta: o progresso também está na conta, e o que chegar de outro dispositivo
+  // aparece assim que a sincronização acabar (a página volta a desenhar-se).
+  if (CONTAS_ATIVAS) {
+    window.addEventListener(EVENTO_SINCRONIZADO, () => location.reload());
+    utilizadorAtual().then((u) => {
+      if (u) document.querySelector('[data-onde-texto]')!.textContent = 'Guardado na tua conta e neste browser.';
+    });
+  }
 
   interface Comp { id: string; nome: string; tema: string; ano: number; componente: string }
   const dados = JSON.parse(document.getElementById('dados-perfil')!.textContent!) as {

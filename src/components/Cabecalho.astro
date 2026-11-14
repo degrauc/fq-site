@@ -5,6 +5,8 @@
 // Física e Química A leva a /desafios; Matemática A leva a /matematica (desafios + teoria).
 // O clique em Matemática A fica pronto a ser contado pelo Umami (data-umami-event).
 // No telemóvel, as ligações passam para uma segunda linha.
+// MenuConta: "Entrar" / nome do aluno (só aparece quando as contas estão ativas; ver src/lib/conta.ts).
+import MenuConta from './conta/MenuConta.astro';
 interface Props {
   ativo?: 'inicio' | 'desafios' | 'matematica' | 'pastas' | 'perfil';
 }
@@ -41,8 +43,12 @@ const ligacao =
       </a>
       <a href="/pastas" aria-current={ativo === 'pastas' ? 'page' : undefined} class={ligacao}><span class="max-sm:hidden">As minhas pastas</span><span class="sm:hidden">Pastas</span></a>
       <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} max-md:hidden`}>O meu perfil</a>
+      <MenuConta classe={`${ligacao} max-md:hidden`} />
     </nav>
     <!-- No telemóvel, "O meu perfil" fica na primeira linha, à direita do logótipo, para não ficar cortado. -->
-    <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} text-[13px] text-tinta/80 md:hidden`}>O meu perfil</a>
+    <div class="flex items-center gap-5 md:hidden">
+      <a href="/perfil" aria-current={ativo === 'perfil' ? 'page' : undefined} class={`${ligacao} text-[13px] text-tinta/80`}>O meu perfil</a>
+      <MenuConta classe={`${ligacao} text-[13px] text-tinta/80`} />
+    </div>
   </div>
 </header>
