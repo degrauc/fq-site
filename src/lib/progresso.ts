@@ -1,7 +1,7 @@
 // Guarda o progresso do aluno no próprio browser (localStorage).
-// Nada sai do computador do aluno. O formato é fixo e versionado para,
-// mais tarde (fase B), poder ser copiado tal e qual para uma base de dados:
-// cada Tentativa corresponde a uma linha de uma tabela "tentativas".
+// Sem conta, nada sai do computador do aluno. Com conta, src/lib/sincronizar.ts
+// copia-o para a base de dados, tal e qual: cada Tentativa é uma linha da tabela
+// "tentativas" e cada Conclusao uma linha de "desafios_concluidos".
 
 const CHAVE = 'fqemjogo:progresso';
 
@@ -50,13 +50,41 @@ function guardar(p: Progresso) {
   }
 }
 
-export function registarTentativa(t: Omit<Tentativa, 'quando'>) {
-  const p = lerProgresso();
-  p.tentativas.push({ ...t, quando: new Date().toISOString() });
-  guardar(p);
+// Cada alteração é anunciada ao resto da página (evento "degrau:progresso"), para
+// quem tiver conta a poder copiar para o servidor (src/lib/sincronizar.ts).
+// Sem conta, ninguém ouve o anúncio e nada sai do browser.
+export type MudancaProgresso =
+  | { tipo: 'tentativa'; tentativa: Tentativa }
+  | { tipo: 'conclusao'; desafio: string; conclusao: Conclusao }
+  | { tipo: 'apagado' };
+
+export const EVENTO_PROGRESSO = 'degrau:progresso';
+
+function anunciar(m: MudancaProgresso) {
+  try {
+    window.dispatchEvent(new CustomEvent<MudancaProgresso>(EVENTO_PROGRESSO, { detail: m }));
+  } catch {
+    /* fora do browser */
+  }
 }
 
+export function registarTentativa(t: Omit<Tentativa, 'quando'>) {
+  const p = lerProgresso();
+  const tentativa = { ...t, quando: new Date().toISOString() };
+  p.tentativas.push(tentativa);
+  guardar(p);
+  anunciar({ tipo: 'tentativa', tentativa });
+}
+
+// "Apagar o meu progresso", pedido pelo aluno (com conta, apaga também no servidor).
 export function apagarProgresso() {
+  esquecerProgressoLocal();
+  anunciar({ tipo: 'apagado' });
+}
+
+// Esquece o progresso só neste browser (por exemplo, ao terminar a sessão num
+// computador partilhado). O que está na conta fica intacto.
+export function esquecerProgressoLocal() {
   try {
     localStorage.removeItem(CHAVE);
   } catch {
@@ -71,4 +99,37 @@ export function registarConclusao(desafio: string, estrelas: number) {
     p.concluidos[desafio] = { estrelas, quando: new Date().toISOString() };
   }
   guardar(p);
+  anunciar({ tipo: 'conclusao', desafio, conclusao: p.concluidos[desafio] });
+}
+
+// Chave que identifica uma tentativa (a mesma resposta vinda de dois sítios conta uma vez).
+export const chaveTentativa = (t: Pick<Tentativa, 'desafio' | 'passo' | 'quando'>) =>
+  `${t.desafio}|${t.passo}|${Date.parse(t.quando)}`;
+
+// Junta ao progresso deste browser o que veio de outro sítio (a conta).
+// Tentativas: junta as que faltam. Concluídos: fica o melhor resultado.
+// Devolve true se alguma coisa mudou.
+export function juntarProgresso(tentativas: Tentativa[], concluidos: Record<string, Conclusao>): boolean {
+  const p = lerProgresso();
+  const vistas = new Set(p.tentativas.map(chaveTentativa));
+  let mudou = false;
+  for (const t of tentativas) {
+    if (!vistas.has(chaveTentativa(t))) {
+      p.tentativas.push(t);
+      vistas.add(chaveTentativa(t));
+      mudou = true;
+    }
+  }
+  for (const [desafio, c] of Object.entries(concluidos)) {
+    const local = p.concluidos[desafio];
+    if (!local || c.estrelas > local.estrelas) {
+      p.concluidos[desafio] = c;
+      mudou = true;
+    }
+  }
+  if (mudou) {
+    p.tentativas.sort((a, b) => Date.parse(a.quando) - Date.parse(b.quando));
+    guardar(p);
+  }
+  return mudou;
 }
