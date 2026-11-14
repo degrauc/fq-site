@@ -51,6 +51,22 @@ create table public.desafios_concluidos (
   primary key (aluno_id, desafio)
 );
 
+-- O melhor resultado nunca baixa (um dispositivo desatualizado pode enviar um valor pior).
+create function public.manter_melhor_resultado() returns trigger
+language plpgsql set search_path = ''
+as $$
+begin
+  if new.estrelas < old.estrelas then
+    new.estrelas := old.estrelas;
+    new.quando := old.quando;
+  end if;
+  return new;
+end $$;
+create trigger manter_melhor_resultado
+before update on public.desafios_concluidos
+for each row execute function public.manter_melhor_resultado();
+revoke execute on function public.manter_melhor_resultado() from public, anon;
+
 alter table public.desafios_concluidos enable row level security;
 create policy "ver os meus concluídos" on public.desafios_concluidos
   for select to authenticated using (aluno_id = (select auth.uid()));
