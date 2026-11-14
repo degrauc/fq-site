@@ -1,0 +1,123 @@
+---
+// Entrar na conta. Também é aqui que chega o link de confirmação do email
+// (?confirmada=1): o Supabase lê a sessão do endereço e o perfil é criado.
+import PaginaConta from '../../components/conta/PaginaConta.astro';
+import * as c from '../../components/conta/estilos';
+---
+
+<PaginaConta titulo="Entrar" subtitulo="Com conta, o teu progresso segue-te para qualquer dispositivo.">
+  <div class="grid gap-5">
+    <p data-aviso hidden class={c.sucesso}></p>
+    <p data-erro hidden role="alert" class={c.erro}></p>
+
+    <form data-entrar class="grid gap-5 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <label class={c.rotulo}>
+        Email
+        <input id="entrar-email" name="email" type="email" autocomplete="email" required class={c.campo} />
+      </label>
+      <label class={c.rotulo}>
+        Palavra-passe
+        <input id="entrar-palavra-passe" name="palavra-passe" type="password" autocomplete="current-password" required class={c.campo} />
+      </label>
+      <button type="submit" class={c.botao}>Entrar</button>
+      <a href="/conta/recuperar" class={`${c.ligacao} justify-self-center text-[15px]`}>Esqueci-me da palavra-passe</a>
+    </form>
+
+    <!-- Só aparece se, na primeira entrada, o nome escolhido já tiver sido usado por outra pessoa. -->
+    <form data-nome hidden class="grid gap-4 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <p class="text-[17px] font-semibold">Escolhe outro nome</p>
+      <label class={c.rotulo}>
+        Nome no deGRAU
+        <input id="entrar-nome" name="nome" maxlength="20" required class={c.campo} />
+        <span class={c.ajuda}>Aparece no ranking. Não uses o teu nome completo.</span>
+      </label>
+      <button type="submit" class={c.botao}>Guardar e continuar</button>
+    </form>
+
+    <p class="text-center text-[15px] text-tinta-suave">
+      Ainda não tens conta? <a href="/conta/criar" class={c.ligacao}>Criar conta</a>
+    </p>
+  </div>
+</PaginaConta>
+
+<script>
+  import { supabase, entrar, garantirPerfil } from '../../lib/conta';
+
+  const formEntrar = document.querySelector<HTMLFormElement>('[data-entrar]');
+  if (formEntrar) {
+    const formNome = document.querySelector<HTMLFormElement>('[data-nome]')!;
+    const aviso = document.querySelector<HTMLElement>('[data-aviso]')!;
+    const erro = document.querySelector<HTMLElement>('[data-erro]')!;
+    const params = new URLSearchParams(location.search);
+
+    // Para onde ir depois de entrar (só caminhos deste site).
+    const voltar = params.get('voltar') ?? '';
+    const destino = voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/perfil';
+
+    const mostrar = (el: HTMLElement, texto: string) => {
+      el.textContent = texto;
+      el.hidden = !texto;
+    };
+
+    const ocupado = (form: HTMLFormElement, sim: boolean) =>
+      form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach((x) => (x.disabled = sim));
+
+    async function continuar(nomeNovo?: string) {
+      const r = await garantirPerfil(nomeNovo);
+      if (!r.ok) {
+        if (r.campo === 'nome') {
+          formEntrar!.hidden = true;
+          formNome.hidden = false;
+          (formNome.elements.namedItem('nome') as HTMLInputElement).focus();
+        }
+        mostrar(erro, r.erro);
+        return;
+      }
+      sessionStorage.setItem('degrau:sincronizar-ja', '1');
+      location.href = destino;
+    }
+
+    // Erro vindo de um link de email (por exemplo, link expirado).
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (hash.get('error')) {
+      mostrar(
+        erro,
+        hash.get('error_code') === 'otp_expired'
+          ? 'Este link já expirou. Entra com o teu email e palavra-passe; se ainda não confirmaste o email, cria a conta outra vez.'
+          : 'Este link não é válido. Entra com o teu email e palavra-passe.',
+      );
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    // Já com sessão (por exemplo, acabou de confirmar o email): segue em frente.
+    const { data } = await supabase().auth.getSession();
+    if (data.session) {
+      if (params.get('confirmada')) mostrar(aviso, 'Email confirmado. Bem-vindo ao deGRAU °C!');
+      ocupado(formEntrar, true);
+      await continuar();
+      ocupado(formEntrar, false);
+    }
+
+    formEntrar.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      mostrar(erro, '');
+      const f = new FormData(formEntrar);
+      const email = String(f.get('email') ?? '');
+      const palavraPasse = String(f.get('palavra-passe') ?? '');
+      if (!email || !palavraPasse) return mostrar(erro, 'Escreve o teu email e a palavra-passe.');
+      ocupado(formEntrar, true);
+      const r = await entrar(email, palavraPasse);
+      if (r.ok) await continuar();
+      else mostrar(erro, r.erro);
+      ocupado(formEntrar, false);
+    });
+
+    formNome.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      mostrar(erro, '');
+      ocupado(formNome, true);
+      await continuar(String(new FormData(formNome).get('nome') ?? ''));
+      ocupado(formNome, false);
+    });
+  }
+</script>

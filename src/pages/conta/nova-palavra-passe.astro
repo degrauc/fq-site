@@ -1,0 +1,64 @@
+---
+// Chega-se aqui pelo link do email "recuperar a palavra-passe": o Supabase lê a sessão
+// do endereço e o aluno escolhe a nova palavra-passe.
+import PaginaConta from '../../components/conta/PaginaConta.astro';
+import * as c from '../../components/conta/estilos';
+import { MIN_PALAVRA_PASSE } from '../../lib/conta';
+---
+
+<PaginaConta titulo="Nova palavra-passe">
+  <div class="grid gap-5">
+    <p data-erro hidden role="alert" class={c.erro}></p>
+    <p data-sem-link hidden class={c.erro}>
+      Este link já não é válido. <a href="/conta/recuperar" class="underline">Pede um novo</a>.
+    </p>
+    <form data-nova hidden class="grid gap-5 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <label class={c.rotulo}>
+        Nova palavra-passe
+        <input id="nova-palavra-passe" name="nova" type="password" autocomplete="new-password" minlength={MIN_PALAVRA_PASSE} required class={c.campo} />
+        <span class={c.ajuda}>Pelo menos {MIN_PALAVRA_PASSE} caracteres.</span>
+      </label>
+      <label class={c.rotulo}>
+        Repete a nova palavra-passe
+        <input id="nova-palavra-passe-repetida" name="repetida" type="password" autocomplete="new-password" required class={c.campo} />
+      </label>
+      <button type="submit" class={c.botao}>Guardar palavra-passe</button>
+    </form>
+  </div>
+</PaginaConta>
+
+<script>
+  import { supabase, mudarPalavraPasse } from '../../lib/conta';
+
+  const form = document.querySelector<HTMLFormElement>('[data-nova]');
+  if (form) {
+    const erro = document.querySelector<HTMLElement>('[data-erro]')!;
+    const semLink = document.querySelector<HTMLElement>('[data-sem-link]')!;
+
+    const { data } = await supabase().auth.getSession();
+    if (!data.session) semLink.hidden = false;
+    else form.hidden = false;
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      erro.hidden = true;
+      const f = new FormData(form);
+      const nova = String(f.get('nova') ?? '');
+      if (nova !== String(f.get('repetida') ?? '')) {
+        erro.textContent = 'As duas palavras-passe não são iguais.';
+        erro.hidden = false;
+        return;
+      }
+      const botao = form.querySelector('button')!;
+      botao.disabled = true;
+      const r = await mudarPalavraPasse(nova);
+      botao.disabled = false;
+      if (!r.ok) {
+        erro.textContent = r.erro;
+        erro.hidden = false;
+        return;
+      }
+      location.href = '/conta?palavra-passe=1';
+    });
+  }
+</script>

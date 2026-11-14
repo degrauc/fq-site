@@ -1,0 +1,53 @@
+---
+// Pedir um link para escolher uma nova palavra-passe.
+import PaginaConta from '../../components/conta/PaginaConta.astro';
+import * as c from '../../components/conta/estilos';
+---
+
+<PaginaConta titulo="Recuperar a palavra-passe" subtitulo="Escreve o email da tua conta e enviamos-te um link para escolheres uma nova.">
+  <div class="grid gap-5">
+    <p data-erro hidden role="alert" class={c.erro}></p>
+    <p data-feito hidden class={c.sucesso}></p>
+    <form data-recuperar class="grid gap-5 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <label class={c.rotulo}>
+        Email
+        <input id="recuperar-email" name="email" type="email" autocomplete="email" required class={c.campo} />
+      </label>
+      <button type="submit" class={c.botao}>Enviar link</button>
+    </form>
+    <p class="text-center text-[15px] text-tinta-suave"><a href="/conta/entrar" class={c.ligacao}>Voltar a Entrar</a></p>
+  </div>
+</PaginaConta>
+
+<script>
+  import { pedirNovaPalavraPasse } from '../../lib/conta';
+
+  const form = document.querySelector<HTMLFormElement>('[data-recuperar]');
+  if (form) {
+    const erro = document.querySelector<HTMLElement>('[data-erro]')!;
+    const feito = document.querySelector<HTMLElement>('[data-feito]')!;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      erro.hidden = true;
+      const email = String(new FormData(form).get('email') ?? '').trim();
+      if (!email) {
+        erro.textContent = 'Escreve o teu email.';
+        erro.hidden = false;
+        return;
+      }
+      const botao = form.querySelector('button')!;
+      botao.disabled = true;
+      const r = await pedirNovaPalavraPasse(email);
+      botao.disabled = false;
+      if (!r.ok) {
+        erro.textContent = r.erro;
+        erro.hidden = false;
+        return;
+      }
+      // A mesma mensagem quer o email tenha conta quer não (ninguém descobre que emails estão registados).
+      form.hidden = true;
+      feito.textContent = `Se houver uma conta com ${email}, enviámos um link para escolheres uma nova palavra-passe. Vê também na pasta de spam.`;
+      feito.hidden = false;
+    });
+  }
+</script>

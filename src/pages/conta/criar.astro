@@ -1,0 +1,149 @@
+---
+// Criar conta: email, palavra-passe, nome (público no ranking), ano, disciplinas e
+// confirmação de idade (13+). Depois, o aluno confirma o email pelo link que recebe.
+import PaginaConta from '../../components/conta/PaginaConta.astro';
+import * as c from '../../components/conta/estilos';
+import { ANOS, DISCIPLINAS, MIN_PALAVRA_PASSE } from '../../lib/conta';
+---
+
+<PaginaConta titulo="Criar conta" subtitulo="Grátis. Serve para guardares o progresso na conta e entrares no desafio diário.">
+  <div class="grid gap-5">
+    <p data-erro hidden role="alert" class={c.erro}></p>
+
+    <form data-criar class="grid gap-6 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <label class={c.rotulo}>
+        Email
+        <input id="criar-email" name="email" type="email" autocomplete="email" required class={c.campo} />
+      </label>
+
+      <label class={c.rotulo}>
+        Palavra-passe
+        <input id="criar-palavra-passe" name="palavra-passe" type="password" autocomplete="new-password" minlength={MIN_PALAVRA_PASSE} required class={c.campo} />
+        <span class={c.ajuda}>Pelo menos {MIN_PALAVRA_PASSE} caracteres.</span>
+      </label>
+
+      <label class={c.rotulo}>
+        Nome no deGRAU
+        <input id="criar-nome" name="nome" maxlength="20" autocomplete="nickname" required class={c.campo} />
+        <span data-estado-nome class={c.ajuda}>Aparece no ranking, para os outros alunos. Não uses o teu nome completo.</span>
+      </label>
+
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-[13px] font-medium text-tinta-suave">Em que ano estás?</legend>
+        <div class="flex flex-wrap gap-2">
+          {ANOS.map((a, i) => (
+            <label class={c.escolha}>
+              <input id={`criar-ano-${a}`} type="radio" name="ano" value={a} class="sr-only" checked={i === 0} />
+              {a}.º ano
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-[13px] font-medium text-tinta-suave">Que disciplinas estudas?</legend>
+        <div class="flex flex-wrap gap-2">
+          {DISCIPLINAS.map((d) => (
+            <label class={c.escolha}>
+              <input id={`criar-disciplina-${d.id}`} type="checkbox" name="disciplinas" value={d.id} class="sr-only" checked={d.ativa} disabled={!d.ativa} />
+              {d.nome}{!d.ativa && ' · em breve'}
+            </label>
+          ))}
+        </div>
+        <span class={c.ajuda}>Decide que desafio diário recebes.</span>
+      </fieldset>
+
+      <label class="flex items-start gap-3 text-[15px] leading-snug">
+        <input id="criar-idade" name="idade" type="checkbox" required class="mt-0.5 size-4.5 shrink-0 accent-primaria" />
+        <span>Tenho 13 anos ou mais e li a <a href="/privacidade" class={c.ligacao}>política de privacidade</a>.</span>
+      </label>
+
+      <button type="submit" class={c.botao}>Criar conta</button>
+    </form>
+
+    <!-- Depois de criar a conta -->
+    <div data-feito hidden class="grid gap-3 rounded-[20px] bg-cartao p-7 max-md:p-5">
+      <p class="text-[21px] font-semibold tracking-[-0.01em]">Falta só confirmar o email</p>
+      <p class="text-[17px] leading-relaxed text-tinta-suave">
+        Enviámos um link para <strong data-email class="font-semibold text-tinta"></strong>. Abre-o (pode ser noutro dispositivo) e a conta fica ativa.
+        Se não o encontrares, vê na pasta de spam.
+      </p>
+    </div>
+
+    <p class="text-center text-[15px] text-tinta-suave">
+      Já tens conta? <a href="/conta/entrar" class={c.ligacao}>Entrar</a>
+    </p>
+  </div>
+</PaginaConta>
+
+<script>
+  import { criarConta, estadoNome, MENSAGEM_NOME, type Ano } from '../../lib/conta';
+
+  const form = document.querySelector<HTMLFormElement>('[data-criar]');
+  if (form) {
+    const erro = document.querySelector<HTMLElement>('[data-erro]')!;
+    const feito = document.querySelector<HTMLElement>('[data-feito]')!;
+    const estado = document.querySelector<HTMLElement>('[data-estado-nome]')!;
+    const nome = form.elements.namedItem('nome') as HTMLInputElement;
+    const textoAjuda = estado.textContent ?? '';
+
+    const mostrarErro = (texto: string) => {
+      erro.textContent = texto;
+      erro.hidden = !texto;
+      if (texto) erro.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    // Verifica o nome enquanto o aluno escreve (com uma pequena pausa).
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    nome.addEventListener('input', () => {
+      clearTimeout(espera);
+      nome.removeAttribute('aria-invalid');
+      estado.textContent = textoAjuda;
+      estado.classList.remove('text-errado-texto', 'text-certo');
+      const valor = nome.value.trim();
+      if (valor.length < 3) return;
+      espera = setTimeout(async () => {
+        const r = await estadoNome(valor);
+        if (nome.value.trim() !== valor || r === null) return;
+        if (r === 'ok') {
+          estado.textContent = 'Este nome está livre.';
+          estado.classList.add('text-certo');
+        } else {
+          estado.textContent = MENSAGEM_NOME[r];
+          estado.classList.add('text-errado-texto');
+          nome.setAttribute('aria-invalid', 'true');
+        }
+      }, 400);
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      mostrarErro('');
+      const f = new FormData(form);
+      const email = String(f.get('email') ?? '').trim();
+      if (!email) return mostrarErro('Escreve o teu email.');
+      if (!f.get('idade')) return mostrarErro('Para criar conta tens de ter 13 anos ou mais e confirmar que leste a política de privacidade.');
+      const disciplinas = f.getAll('disciplinas').map(String);
+      if (!disciplinas.length) return mostrarErro('Escolhe pelo menos uma disciplina.');
+
+      const botoes = form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input:not(:disabled)');
+      botoes.forEach((b) => (b.disabled = true));
+      const r = await criarConta({
+        email,
+        palavraPasse: String(f.get('palavra-passe') ?? ''),
+        nome: String(f.get('nome') ?? ''),
+        ano: Number(f.get('ano')) as Ano,
+        disciplinas,
+      });
+      botoes.forEach((b) => (b.disabled = false));
+
+      if (!r.ok) {
+        if (r.campo === 'nome') nome.setAttribute('aria-invalid', 'true');
+        return mostrarErro(r.erro);
+      }
+      form.hidden = true;
+      feito.querySelector('[data-email]')!.textContent = email;
+      feito.hidden = false;
+    });
+  }
+</script>

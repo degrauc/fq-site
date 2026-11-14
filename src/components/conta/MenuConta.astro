@@ -1,0 +1,48 @@
+---
+// Ligação de conta no menu do topo: "Entrar" sem sessão, o nome do aluno com sessão.
+// Com sessão, também põe a sincronização do progresso a correr (src/lib/sincronizar.ts).
+// Enquanto as contas não estão prontas para alunos, não aparece nada.
+import { CONTAS_ATIVAS } from '../../lib/conta';
+interface Props {
+  classe?: string;
+}
+const { classe = '' } = Astro.props;
+---
+
+{CONTAS_ATIVAS && <a href="/conta/entrar" data-menu-conta class={classe}>Entrar</a>}
+
+<script>
+  import { utilizadorAtual, meuPerfil } from '../../lib/conta';
+  import { sincronizar, enviarMudancas, EVENTO_SINCRONIZADO } from '../../lib/sincronizar';
+
+  const ligacoes = document.querySelectorAll<HTMLAnchorElement>('[data-menu-conta]');
+  if (ligacoes.length) {
+    const u = await utilizadorAtual();
+    if (u) {
+      const mostrarNome = (nome: string) =>
+        ligacoes.forEach((a) => {
+          a.textContent = nome;
+          a.href = '/conta';
+        });
+      mostrarNome(u.user_metadata?.nome ?? 'A minha conta');
+      const perfil = await meuPerfil();
+      if (perfil) {
+        mostrarNome(perfil.nome);
+        enviarMudancas(u);
+        // Sincronização completa: logo depois de entrar, ou de 10 em 10 minutos.
+        const AGORA = Date.now();
+        const ultima = Number(sessionStorage.getItem('degrau:sincronizado-em') ?? 0);
+        if (sessionStorage.getItem('degrau:sincronizar-ja') || AGORA - ultima > 10 * 60 * 1000) {
+          sessionStorage.removeItem('degrau:sincronizar-ja');
+          try {
+            const mudou = await sincronizar(u);
+            sessionStorage.setItem('degrau:sincronizado-em', String(AGORA));
+            if (mudou) window.dispatchEvent(new Event(EVENTO_SINCRONIZADO));
+          } catch {
+            /* sem internet: tenta na próxima página */
+          }
+        }
+      }
+    }
+  }
+</script>

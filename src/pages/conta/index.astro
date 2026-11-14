@@ -1,0 +1,145 @@
+---
+// "A minha conta": nome, ano e disciplinas; terminar sessão; apagar a conta.
+import PaginaConta from '../../components/conta/PaginaConta.astro';
+import * as c from '../../components/conta/estilos';
+import { ANOS, DISCIPLINAS } from '../../lib/conta';
+---
+
+<PaginaConta titulo="A minha conta" largura="larga">
+  <div data-conta hidden class="grid gap-6">
+    <p data-aviso hidden class={c.sucesso}></p>
+    <p data-erro hidden role="alert" class={c.erro}></p>
+    <p data-escondido hidden class="rounded-xl bg-trilho px-4 py-3 text-[15px] leading-snug text-tinta">
+      O teu nome foi denunciado por outro aluno e está escondido no ranking ("Nome escondido") até a equipa o rever.
+    </p>
+
+    <form data-perfil class="grid gap-6 rounded-[20px] bg-cartao p-7 max-md:p-5" novalidate>
+      <div class={c.rotulo}>
+        Email
+        <p data-email class="text-[17px] font-normal text-tinta"></p>
+      </div>
+
+      <label class={c.rotulo}>
+        Nome no deGRAU
+        <input id="conta-nome" name="nome" maxlength="20" required class={c.campo} />
+        <span class={c.ajuda}>Aparece no ranking. Não uses o teu nome completo.</span>
+      </label>
+
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-[13px] font-medium text-tinta-suave">Ano</legend>
+        <div class="flex flex-wrap gap-2">
+          {ANOS.map((a) => (
+            <label class={c.escolha}>
+              <input id={`conta-ano-${a}`} type="radio" name="ano" value={a} class="sr-only" />
+              {a}.º ano
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-[13px] font-medium text-tinta-suave">Disciplinas</legend>
+        <div class="flex flex-wrap gap-2">
+          {DISCIPLINAS.map((d) => (
+            <label class={c.escolha}>
+              <input id={`conta-disciplina-${d.id}`} type="checkbox" name="disciplinas" value={d.id} class="sr-only" disabled={!d.ativa} />
+              {d.nome}{!d.ativa && ' · em breve'}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <button type="submit" class={`${c.botao} justify-self-start`}>Guardar alterações</button>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-cartao p-7 max-md:p-5">
+      <div class="grid gap-1">
+        <p class="text-[17px] font-semibold">Terminar sessão</p>
+        <p class={c.ajuda}>O progresso fica guardado na conta e sai deste browser.</p>
+      </div>
+      <button type="button" data-sair class={c.botaoSecundario}>Terminar sessão</button>
+    </div>
+
+    <div class="grid gap-3 rounded-[20px] bg-cartao p-7 max-md:p-5">
+      <p class="text-[17px] font-semibold">Apagar a conta</p>
+      <p class={c.ajuda}>Apaga para sempre a conta, o perfil, o progresso e os desafios diários concluídos. Não dá para desfazer.</p>
+      <button type="button" data-apagar class={`${c.botaoSecundario} justify-self-start text-errado-texto`}>Apagar a conta…</button>
+      <div data-confirmar hidden class="grid gap-3 rounded-xl bg-errado-suave p-4">
+        <p class="text-[15px] text-errado-texto">Tens a certeza? Tudo o que está na conta desaparece.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-apagar-sim class="rounded-full bg-errado px-5 py-2.5 text-[15px] text-white transition hover:bg-errado/90 disabled:opacity-40">Sim, apagar para sempre</button>
+          <button type="button" data-apagar-nao class={c.botaoSecundario}>Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</PaginaConta>
+
+<script>
+  import {
+    utilizadorAtual, meuPerfil, minhasDisciplinas, atualizarPerfil, definirDisciplinas,
+    sair, apagarConta, type Ano,
+  } from '../../lib/conta';
+
+  const raiz = document.querySelector<HTMLElement>('[data-conta]');
+  if (raiz) {
+    const u = await utilizadorAtual();
+    if (!u) location.replace('/conta/entrar?voltar=/conta');
+    const perfil = u ? await meuPerfil() : null;
+    if (u && !perfil) location.replace('/conta/entrar?voltar=/conta'); // perfil ainda por criar
+
+    if (u && perfil) {
+      const $ = <T extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+      const form = $<HTMLFormElement>('[data-perfil]');
+      const aviso = $('[data-aviso]');
+      const erro = $('[data-erro]');
+      const mostrar = (el: HTMLElement, t: string) => ((el.textContent = t), (el.hidden = !t));
+
+      $('[data-email]').textContent = u.email ?? '';
+      (form.elements.namedItem('nome') as HTMLInputElement).value = perfil.nome;
+      form.querySelector<HTMLInputElement>(`input[name="ano"][value="${perfil.ano}"]`)!.checked = true;
+      for (const d of await minhasDisciplinas()) {
+        const caixa = form.querySelector<HTMLInputElement>(`input[name="disciplinas"][value="${d}"]`);
+        if (caixa) caixa.checked = true;
+      }
+      $('[data-escondido]').hidden = !perfil.nome_escondido;
+      if (new URLSearchParams(location.search).get('palavra-passe')) mostrar(aviso, 'Palavra-passe mudada.');
+      raiz.hidden = false;
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        mostrar(aviso, '');
+        mostrar(erro, '');
+        const f = new FormData(form);
+        const nome = String(f.get('nome') ?? '').trim();
+        const ano = Number(f.get('ano')) as Ano;
+        const disciplinas = f.getAll('disciplinas').map(String);
+        if (!disciplinas.length) return mostrar(erro, 'Escolhe pelo menos uma disciplina.');
+        const r1 = await atualizarPerfil({ ...(nome !== perfil.nome ? { nome } : {}), ano });
+        if (!r1.ok) return mostrar(erro, r1.erro);
+        const r2 = await definirDisciplinas(disciplinas);
+        if (!r2.ok) return mostrar(erro, r2.erro);
+        perfil.nome = nome;
+        mostrar(aviso, 'Alterações guardadas.');
+      });
+
+      $('[data-sair]').addEventListener('click', async () => {
+        await sair();
+        location.href = '/';
+      });
+
+      $('[data-apagar]').addEventListener('click', () => ($('[data-confirmar]').hidden = false));
+      $('[data-apagar-nao]').addEventListener('click', () => ($('[data-confirmar]').hidden = true));
+      $<HTMLButtonElement>('[data-apagar-sim]').addEventListener('click', async (ev) => {
+        const b = ev.currentTarget as HTMLButtonElement;
+        b.disabled = true;
+        const r = await apagarConta();
+        if (!r.ok) {
+          b.disabled = false;
+          return mostrar(erro, r.erro);
+        }
+        location.href = '/?conta-apagada=1';
+      });
+    }
+  }
+</script>
