@@ -66,7 +66,7 @@ const visual = z.discriminatedUnion('tipo', [
   z.object({
     ...comLegenda,
     tipo: z.literal('molecula'),
-    molecula: z.enum(['h2o', 'ch4', 'co2', 'agua-ligacoes-h']),
+    molecula: z.enum(['h2o', 'ch4', 'co2', 'nh3', 'agua-ligacoes-h']),
     cargas: z.boolean().default(false), // mostrar δ+ e δ−
   }),
   z.object({
@@ -314,9 +314,9 @@ const laboratorio = defineCollection({
   }),
 });
 
-// Teoria (por agora só de Matemática A): uma página por assunto, em src/content/teoria/.
+// Teoria (FQ e Matemática A): uma página por assunto, em src/content/teoria/.
 // O texto vem do .md; as partes interativas (círculo, gráficos) são componentes
-// escolhidos pelo campo "interativo" (ver src/pages/matematica/teoria/[id].astro).
+// escolhidos pelo campo "interativo" (ver src/components/teoria/PaginaTeoria.astro).
 // Liga-se aos desafios pelas competências: a página lista os desafios que as treinam
 // e cada desafio mostra no topo uma ligação para a teoria.
 const teoria = defineCollection({
@@ -327,7 +327,7 @@ const teoria = defineCollection({
     ano: z.union([z.literal(10), z.literal(11), z.literal(12)]),
     competencias: z.array(competencia).min(1),
     ordem: z.number().default(0), // ordem dentro do capítulo
-    interativo: z.enum(['circulo-trigonometrico']).optional(),
+    interativo: z.enum(['circulo-trigonometrico', 'ligacao-quimica']).optional(),
     autoria: z.enum(['pessoa', 'ia']),
     revisto: z.boolean(),
     notas_internas: z.string().optional(),

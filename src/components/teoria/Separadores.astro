@@ -1,0 +1,29 @@
+---
+// Separador "Desafios | Teoria" no topo das páginas de uma disciplina
+// (seletor segmentado, como os blocos de /desafios).
+import type { Disciplina } from '../../lib/competencias';
+import { urlsDisciplina } from '../../lib/teoria';
+
+interface Props {
+  disciplina: Disciplina;
+  ativo: 'desafios' | 'teoria';
+}
+const { disciplina, ativo } = Astro.props;
+const urls = urlsDisciplina[disciplina];
+const itens = [
+  { id: 'desafios', nome: 'Desafios', href: urls.desafios },
+  { id: 'teoria', nome: 'Teoria', href: urls.teoria },
+] as const;
+---
+
+<nav class="mb-8 flex w-fit items-center gap-1 rounded-2xl bg-trilho p-1 text-[15px]" aria-label="Desafios ou teoria">
+  {itens.map((i) => (
+    <a
+      href={i.href}
+      aria-current={ativo === i.id ? 'page' : undefined}
+      class="rounded-xl px-5 py-2 transition hover:bg-cartao/60 aria-[current=page]:bg-cartao aria-[current=page]:font-semibold aria-[current=page]:shadow-[0_1px_4px_rgb(0_0_0/0.12)]"
+    >
+      {i.nome}
+    </a>
+  ))}
+</nav>

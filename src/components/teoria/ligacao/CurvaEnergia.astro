@@ -1,0 +1,106 @@
+---
+// Energia de dois átomos de hidrogénio em função da distância entre os núcleos.
+// O aluno arrasta a distância; vê os átomos, o ponto na curva e o que domina
+// (nada, atrações ou repulsões). Curva de Morse com os valores reais do H₂:
+// comprimento de ligação 74 pm, energia de ligação 436 kJ/mol.
+// A curva de Morse é demasiado suave para distâncias curtas, por isso abaixo de 74 pm
+// usa-se uma subida mais íngreme (A2), que dá cerca de +300 kJ/mol a 40 pm, como no H₂ real.
+const RE = 74, DE = 436, A = 0.0194, A2 = 0.0247; // pm, kJ/mol, 1/pm, 1/pm
+const energia = (r: number) => DE * ((1 - Math.exp(-(r < RE ? A2 : A) * (r - RE))) ** 2 - 1);
+
+// Gráfico: r de 25 a 300 pm; E de −500 a +400 kJ/mol.
+const G = { x0: 72, x1: 540, y0: 44, y1: 274, rMin: 25, rMax: 300, eMin: -500, eMax: 400 };
+const X = (r: number) => G.x0 + ((r - G.rMin) / (G.rMax - G.rMin)) * (G.x1 - G.x0);
+const Y = (e: number) => G.y0 + ((G.eMax - e) / (G.eMax - G.eMin)) * (G.y1 - G.y0);
+const pontos: string[] = [];
+for (let r = 27; r <= G.rMax; r += 1) {
+  const e = energia(r);
+  if (e <= G.eMax) pontos.push(`${X(r).toFixed(1)},${Y(e).toFixed(1)}`);
+}
+const marcasR = [50, 100, 150, 200, 250, 300];
+const marcasE = [-400, -200, 0, 200, 400];
+const inicial = 200;
+---
+
+<div data-curva data-re={RE} data-de={DE} data-a={A} data-a2={A2} data-g={JSON.stringify(G)} class="grid gap-5">
+  <!-- Os dois átomos, à escala da distância escolhida -->
+  <svg viewBox="0 0 560 90" class="block h-auto w-full" aria-hidden="true">
+    <line x1="20" y1="45" x2="540" y2="45" class="stroke-linha" stroke-dasharray="2 6" />
+    {[0, 1].map((i) => (
+      <g data-atomo={i}>
+        <circle r="34" cy="45" class="fill-(--cor-suave)" opacity="0.8" />
+        <circle r="7" cy="45" class="fill-(--cor-tinta)" />
+        <text y="74" text-anchor="middle" class="fill-tinta-suave text-[12px] font-semibold">H</text>
+      </g>
+    ))}
+  </svg>
+
+  <svg viewBox="0 0 560 324" class="block h-auto w-full" role="img" aria-label="Gráfico da energia do sistema de dois átomos de hidrogénio em função da distância internuclear: a energia é nula com os átomos afastados, diminui até um mínimo de −436 kJ/mol a 74 pm e aumenta muito para distâncias menores.">
+    {marcasE.map((e) => (
+      <g>
+        <line x1={G.x0} y1={Y(e)} x2={G.x1} y2={Y(e)} class={e === 0 ? 'stroke-tinta-suave' : 'stroke-linha'} />
+        <text x={G.x0 - 8} y={Y(e) + 4} text-anchor="end" class="fill-tinta-suave font-formula text-[14px] max-md:text-[20px]">{String(e).replace('-', '−')}</text>
+      </g>
+    ))}
+    {marcasR.map((r) => (
+      <text x={X(r)} y={G.y1 + 18} text-anchor="middle" class="fill-tinta-suave font-formula text-[14px] max-md:text-[20px]">{r}</text>
+    ))}
+    <text x={G.x1} y={G.y1 + 46} text-anchor="end" class="fill-tinta-suave text-[14px] max-md:text-[19px]">distância entre os núcleos (pm)</text>
+    <text x="4" y={G.y0 - 22} class="fill-tinta-suave text-[14px] max-md:text-[19px]">E (kJ/mol)</text>
+
+    <!-- Mínimo: comprimento e energia de ligação -->
+    <line x1={X(RE)} y1={Y(-DE)} x2={X(RE)} y2={G.y1} class="stroke-(--cor-tinta)" stroke-dasharray="3 4" />
+    <text x={X(RE) + 6} y={G.y1 - 6} class="fill-(--cor-tinta) text-[14px] max-md:text-[19px] font-semibold">74 pm</text>
+    <line x1={X(RE)} y1={Y(-DE)} x2={X(160)} y2={Y(-DE)} class="stroke-(--cor-tinta)" stroke-dasharray="3 4" />
+    <text x={X(160) + 6} y={Y(-DE) + 4} class="fill-(--cor-tinta) text-[14px] max-md:text-[19px] font-semibold">−436 kJ/mol</text>
+
+    <polyline points={pontos.join(' ')} fill="none" class="stroke-tinta" stroke-width="2.5" stroke-linejoin="round" />
+    <circle data-ponto r="7" class="fill-(--cor) stroke-cartao" stroke-width="3" />
+  </svg>
+
+  <div class="grid gap-3">
+    <label class="grid gap-2 text-[15px]">
+      <span class="flex flex-wrap justify-between gap-2">
+        <span class="font-semibold">Distância entre os núcleos: <span data-r class="font-formula tabular-nums"></span></span>
+        <span>Energia: <span data-e class="font-formula font-semibold tabular-nums"></span></span>
+      </span>
+      <input type="range" min="30" max="300" step="1" value={inicial} data-controlo class="w-full accent-(--cor-tinta)" />
+    </label>
+    <p data-estado aria-live="polite" class="min-h-14 rounded-2xl bg-fundo px-4 py-3 text-[16px] leading-snug"></p>
+  </div>
+</div>
+
+<script>
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-curva]')) {
+    const RE = Number(raiz.dataset.re), DE = Number(raiz.dataset.de), A = Number(raiz.dataset.a), A2 = Number(raiz.dataset.a2);
+    const G = JSON.parse(raiz.dataset.g!);
+    const energia = (r: number) => DE * ((1 - Math.exp(-(r < RE ? A2 : A) * (r - RE))) ** 2 - 1);
+    const X = (r: number) => G.x0 + ((r - G.rMin) / (G.rMax - G.rMin)) * (G.x1 - G.x0);
+    const Y = (e: number) => G.y0 + ((G.eMax - e) / (G.eMax - G.eMin)) * (G.y1 - G.y0);
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const ponto = raiz.querySelector('[data-ponto]')!;
+    const atomos = [...raiz.querySelectorAll('[data-atomo]')];
+    const tR = raiz.querySelector('[data-r]')!, tE = raiz.querySelector('[data-e]')!, estado = raiz.querySelector('[data-estado]')!;
+    const fmt = (v: number) => String(Math.round(v)).replace('-', '−');
+
+    const desenhar = () => {
+      const r = Number(controlo.value);
+      const e = energia(r);
+      ponto.setAttribute('cx', String(X(r)));
+      ponto.setAttribute('cy', String(Y(Math.min(e, G.eMax))));
+      // Átomos: 1 pm = 1,4 px, centrados no desenho.
+      const d = r * 1.4;
+      atomos[0].setAttribute('transform', `translate(${280 - d / 2} 0)`);
+      atomos[1].setAttribute('transform', `translate(${280 + d / 2} 0)`);
+      tR.textContent = `${r} pm`;
+      tE.textContent = `${fmt(e)} kJ/mol`;
+      estado.innerHTML =
+        r > 230 ? '<b>Átomos afastados:</b> praticamente não interagem. A energia do sistema é quase nula.'
+        : r > RE + 5 ? '<b>As atrações dominam</b> (núcleo de um átomo com o eletrão do outro): a energia diminui à medida que os átomos se aproximam.'
+        : r >= RE - 5 ? '<b>Mínimo de energia: forma-se a ligação.</b> Atrações e repulsões equilibram-se. A esta distância chama-se <b>comprimento de ligação</b> (74 pm); à energia libertada, <b>energia de ligação</b> (436 kJ/mol).'
+        : '<b>As repulsões dominam</b> (núcleo–núcleo e eletrão–eletrão): a energia aumenta muito se os átomos se aproximarem mais.';
+    };
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  }
+</script>

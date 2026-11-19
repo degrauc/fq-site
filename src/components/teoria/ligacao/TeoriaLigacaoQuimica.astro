@@ -1,0 +1,221 @@
+---
+// Página de teoria "Ligação química" (10.º ano, Química): 6 secções curtas, cada uma com
+// uma ideia e um desenho. O texto corrido está no .md e aparece recolhido no fim
+// ("Resumo em texto"). A química orgânica (hidrocarbonetos, grupos funcionais) fica
+// noutra página.
+// Cores com significado, sempre as mesmas nesta página: pares não ligantes = verde-escuro
+// (quimica-tinta, como no desenho das moléculas); catiões / δ+ do lado azul, aniões do lado verde.
+import SecaoTeoria from '../SecaoTeoria.astro';
+import CurvaEnergia from './CurvaEnergia.astro';
+import TiposLigacao from './TiposLigacao.astro';
+import Molecula from '../../desafio/Molecula.astro';
+
+const SECOES = [
+  { id: 'porque', nome: 'Porque se ligam' },
+  { id: 'tipos', nome: 'Tipos de ligação' },
+  { id: 'lewis', nome: 'Estruturas de Lewis' },
+  { id: 'geometria', nome: 'Geometria e polaridade' },
+  { id: 'parametros', nome: 'Energia e comprimento' },
+  { id: 'intermoleculares', nome: 'Entre moléculas' },
+];
+
+// Lewis: F₂ (simples), O₂ (dupla), N₂ (tripla). Pares não ligantes à volta de cada átomo.
+const LEWIS = [
+  { nome: 'F₂', el: 'F', ligacao: 'simples', pares: 1, naoLigantes: 3, conta: '6 + 2 = 8' },
+  { nome: 'O₂', el: 'O', ligacao: 'dupla', pares: 2, naoLigantes: 2, conta: '4 + 4 = 8' },
+  { nome: 'N₂', el: 'N', ligacao: 'tripla', pares: 3, naoLigantes: 1, conta: '2 + 6 = 8' },
+];
+// Posições dos pares não ligantes do átomo da esquerda (o da direita é o espelho).
+// [dx, dy, horizontal?]: um par = dois pontos lado a lado (ou um por cima do outro).
+const POS_PARES: Record<number, [number, number, boolean][]> = {
+  3: [[-24, 0, false], [0, -22, true], [0, 22, true]],
+  2: [[0, -22, true], [0, 22, true]],
+  1: [[-24, 0, false]],
+};
+const parPontos = (cx: number, cy: number, horizontal: boolean) =>
+  horizontal ? [[cx - 4.5, cy], [cx + 4.5, cy]] : [[cx, cy - 4.5], [cx, cy + 4.5]];
+
+const GEOMETRIAS = [
+  { mol: 'co2', nome: 'CO₂', forma: 'Linear', angulo: '180°', pares: 0, polar: false },
+  { mol: 'h2o', nome: 'H₂O', forma: 'Angular', angulo: '104,5°', pares: 2, polar: true },
+  { mol: 'nh3', nome: 'NH₃', forma: 'Piramidal trigonal', angulo: '107°', pares: 1, polar: true },
+  { mol: 'ch4', nome: 'CH₄', forma: 'Tetraédrica', angulo: '109,5°', pares: 0, polar: false },
+] as const;
+
+// Ligações carbono–carbono (valores médios).
+const CC = [
+  { s: 'C–C', energia: 347, comprimento: 154 },
+  { s: 'C=C', energia: 614, comprimento: 134 },
+  { s: 'C≡C', energia: 839, comprimento: 120 },
+];
+
+// Pontos de ebulição (a 1 atm) e a força intermolecular que mais pesa.
+const EBULICAO = [
+  { f: 'CH₄', t: -161, forca: 'só forças de dispersão' },
+  { f: 'H₂S', t: -60, forca: 'dispersão + dipolo–dipolo' },
+  { f: 'H₂O', t: 100, forca: 'ligações de hidrogénio' },
+];
+const tx = (t: number) => 30 + ((t + 200) / 320) * 560; // −200 °C … 120 °C
+---
+
+<div class="grid gap-6">
+  <!-- Índice -->
+  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
+    {SECOES.map((s, i) => (
+      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
+        <span class="flex size-6 items-center justify-center rounded-[7px] bg-(--cor) text-[12px] font-bold text-(--cor-sobre)">{i + 1}</span>
+        {s.nome}
+      </a>
+    ))}
+  </nav>
+
+  <!-- 1. Porque se formam ligações -->
+  <SecaoTeoria id="porque" numero={1} titulo="Porque se formam ligações">
+    <Fragment slot="ideia">
+      Dois átomos ligam-se quando, juntos, têm <b>menos energia</b> do que separados. A ligação é o equilíbrio entre <b>atrações</b> e <b>repulsões</b>.
+    </Fragment>
+    <p class="mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Aproxima os dois átomos de hidrogénio
+    </p>
+    <CurvaEnergia />
+  </SecaoTeoria>
+
+  <!-- 2. Tipos de ligação -->
+  <SecaoTeoria id="tipos" numero={2} titulo="Covalente, iónica e metálica">
+    <Fragment slot="ideia">O tipo de ligação depende dos elementos: <b>metais</b> ou <b>não metais</b>.</Fragment>
+    <TiposLigacao />
+  </SecaoTeoria>
+
+  <!-- 3. Lewis -->
+  <SecaoTeoria id="lewis" numero={3} titulo="Estruturas de Lewis">
+    <Fragment slot="ideia">
+      Na ligação covalente, os átomos partilham pares de eletrões até cada um ficar com <b>8 eletrões de valência</b> à sua volta (regra do octeto; o H fica com 2).
+    </Fragment>
+    <ul class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+      {LEWIS.map((m) => (
+        <li class="grid content-start gap-2 rounded-3xl bg-fundo p-5">
+          <svg viewBox="0 0 200 100" class="block h-auto w-full" role="img" aria-label={`Estrutura de Lewis de ${m.nome}: ligação ${m.ligacao}, ${m.naoLigantes} pares não ligantes em cada átomo`}>
+            {[[70, -1], [130, 1]].map(([cx, lado]) => (
+              <g>
+                <text x={cx} y="59" text-anchor="middle" class="fill-tinta text-[28px] font-bold">{m.el}</text>
+                {POS_PARES[m.naoLigantes].map(([dx, dy, h]) =>
+                  parPontos(cx + (lado === -1 ? dx : -dx), 50 + dy, h).map(([x, y]) => <circle cx={x} cy={y} r="3" class="fill-quimica-tinta" />),
+                )}
+              </g>
+            ))}
+            {Array.from({ length: m.pares }, (_, k) => {
+              const y = 50 + (k - (m.pares - 1) / 2) * 8;
+              return <line x1="86" y1={y} x2="114" y2={y} class="stroke-tinta" stroke-width="3" stroke-linecap="round" />;
+            })}
+          </svg>
+          <p class="text-[17px] font-semibold">{m.nome} · ligação {m.ligacao}</p>
+          <p class="text-[14px] text-tinta-suave">
+            {m.pares} {m.pares === 1 ? 'par ligante' : 'pares ligantes'} · {m.naoLigantes} {m.naoLigantes === 1 ? 'par não ligante' : 'pares não ligantes'} em cada átomo
+          </p>
+          <p class="font-formula text-[13px] text-tinta-suave">eletrões à volta de cada {m.el}: {m.conta}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-tinta-suave">
+      <span class="flex items-center gap-2"><span class="h-[3px] w-6 rounded bg-tinta"></span> par ligante (partilhado)</span>
+      <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-quimica-tinta"></span><span class="size-1.5 rounded-full bg-quimica-tinta"></span> par não ligante</span>
+    </p>
+  </SecaoTeoria>
+
+  <!-- 4. Geometria e polaridade -->
+  <SecaoTeoria id="geometria" numero={4} titulo="Geometria e polaridade">
+    <Fragment slot="ideia">
+      Os pares de eletrões à volta do átomo central <b>repelem-se</b> e afastam-se o mais possível. Os pares não ligantes repelem mais e <b>fecham o ângulo</b>.
+    </Fragment>
+    <div class="group grid gap-4">
+      <label class="flex w-fit cursor-pointer items-center gap-2.5 rounded-full bg-fundo py-2 pr-4 pl-2 text-[15px] font-medium">
+        <input type="checkbox" class="peer size-5 accent-(--cor-tinta)" />
+        Mostrar as cargas parciais (δ+ e δ−)
+      </label>
+      <ul class="grid grid-cols-4 gap-4 max-lg:grid-cols-2">
+        {GEOMETRIAS.map((g) => (
+          <li class="grid content-start gap-2 rounded-3xl bg-fundo p-4">
+            <div class="group-has-checked:hidden"><Molecula molecula={g.mol} cargas={false} /></div>
+            <div class="hidden group-has-checked:block"><Molecula molecula={g.mol} cargas={true} /></div>
+            <p class="text-[17px] font-semibold">{g.nome} · {g.forma}</p>
+            <p class="text-[14px] text-tinta-suave">
+              {g.angulo} · {g.pares === 0 ? 'sem pares não ligantes' : `${g.pares} ${g.pares === 1 ? 'par não ligante' : 'pares não ligantes'}`} no átomo central
+            </p>
+            <p class:list={['w-fit rounded-full px-2.5 py-0.5 text-[13px] font-semibold', g.polar ? 'bg-fisica-suave text-fisica-tinta' : 'bg-trilho text-tinta-suave']}>
+              {g.polar ? 'Polar' : 'Apolar'}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="rounded-2xl bg-fundo px-4 py-3 text-[16px] leading-snug">
+        <b>Polaridade:</b> as ligações entre átomos diferentes são polares. Numa molécula <b>simétrica</b> (CO₂, CH₄), os efeitos das ligações anulam-se e a molécula é <b>apolar</b>. Na H₂O e no NH₃, os pares não ligantes tornam a molécula assimétrica: é <b>polar</b>.
+      </p>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 5. Energia e comprimento de ligação -->
+  <SecaoTeoria id="parametros" numero={5} titulo="Energia e comprimento de ligação">
+    <Fragment slot="ideia">
+      Entre os mesmos dois átomos, quanto <b>mais pares partilhados</b>, mais <b>forte</b> e mais <b>curta</b> é a ligação.
+    </Fragment>
+    <div class="grid grid-cols-2 gap-6 max-md:grid-cols-1">
+      {[
+        { titulo: 'Energia de ligação (kJ/mol)', chave: 'energia', max: 900 },
+        { titulo: 'Comprimento de ligação (pm)', chave: 'comprimento', max: 160 },
+      ].map((g) => (
+        <div class="rounded-3xl bg-fundo p-5">
+          <p class="text-[15px] font-semibold">{g.titulo}</p>
+          <ul class="mt-4 grid gap-3">
+            {CC.map((l) => {
+              const v = l[g.chave as 'energia' | 'comprimento'];
+              return (
+                <li class="grid grid-cols-[3.5rem_1fr_3rem] items-center gap-3">
+                  <span class="font-formula text-[17px] font-semibold">{l.s}</span>
+                  <span class="h-5 rounded-md bg-trilho"><span class="block h-full rounded-md bg-(--cor)" style={`width: ${(v / g.max) * 100}%`}></span></span>
+                  <span class="text-right font-formula text-[14px] tabular-nums">{v}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="mt-4 text-[15px] text-tinta-suave">
+      Na curva da secção 1, o <b class="text-tinta">comprimento de ligação</b> é a distância do mínimo de energia, e a <b class="text-tinta">energia de ligação</b> é a profundidade desse mínimo.
+    </p>
+  </SecaoTeoria>
+
+  <!-- 6. Forças intermoleculares -->
+  <SecaoTeoria id="intermoleculares" numero={6} titulo="Forças entre moléculas">
+    <Fragment slot="ideia">
+      Entre moléculas atuam forças muito <b>mais fracas</b> do que as ligações dentro delas. Quanto mais intensas, <b>mais alto o ponto de ebulição</b>.
+    </Fragment>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-8 max-md:grid-cols-1">
+      <Molecula molecula="agua-ligacoes-h" cargas={false} />
+      <div class="grid gap-3 text-[15px]">
+        <p class="rounded-2xl bg-fundo px-4 py-3"><b>Forças de Van der Waals:</b> existem entre todas as moléculas (forças de dispersão) e são mais intensas entre moléculas polares (dipolo–dipolo).</p>
+        <p class="rounded-2xl bg-quimica-suave px-4 py-3"><b class="text-quimica-tinta">Ligações de hidrogénio:</b> entre um H ligado a N, O ou F e um par não ligante de um N, O ou F de outra molécula. São as mais intensas.</p>
+        <p class="rounded-2xl bg-fundo px-4 py-3">Quando um líquido ferve, as moléculas <b>separam-se umas das outras</b>; as ligações covalentes dentro de cada molécula <b>não se partem</b>.</p>
+      </div>
+    </div>
+    <div class="mt-8 rounded-3xl bg-fundo p-5">
+      <p class="text-[15px] font-semibold">Ponto de ebulição a 1 atm</p>
+      <svg viewBox="0 0 620 110" class="mt-2 block h-auto w-full" role="img" aria-label="Pontos de ebulição: metano −161 °C, sulfureto de hidrogénio −60 °C, água 100 °C">
+        <line x1="30" y1="70" x2="590" y2="70" class="stroke-linha-forte" stroke-width="2" />
+        {[-200, -150, -100, -50, 0, 50, 100].map((t) => (
+          <g>
+            <line x1={tx(t)} y1="66" x2={tx(t)} y2="74" class="stroke-tinta-suave" />
+            <text x={tx(t)} y="92" text-anchor="middle" class="fill-tinta-suave font-formula text-[11px]">{String(t).replace('-', '−')} °C</text>
+          </g>
+        ))}
+        {EBULICAO.map((e) => (
+          <g>
+            <circle cx={tx(e.t)} cy="70" r="7" class="fill-(--cor) stroke-(--cor-tinta)" stroke-width="2" />
+            <text x={tx(e.t)} y="30" text-anchor="middle" class="fill-tinta text-[15px] font-semibold">{e.f} · {String(e.t).replace('-', '−')} °C</text>
+            <text x={tx(e.t)} y="48" text-anchor="middle" class="fill-tinta-suave text-[11px]">{e.forca}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </SecaoTeoria>
+</div>

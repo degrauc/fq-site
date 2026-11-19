@@ -1,0 +1,20 @@
+---
+// Uma página de teoria: /desafios/teoria/<nome-do-ficheiro em src/content/teoria/>.
+// A página em si está em components/teoria/PaginaTeoria.astro (comum a FQ e Matemática A).
+import PaginaTeoria from '../../../components/teoria/PaginaTeoria.astro';
+import { getTeorias, teoriasDe } from '../../../lib/teoria';
+import { getDesafios } from '../../../lib/desafios';
+
+export async function getStaticPaths() {
+  const teorias = await getTeorias('fq');
+  const desafios = await getDesafios('fq');
+  return teorias.map((teoria) => ({
+    params: { id: teoria.id },
+    props: { teoria, desafios: desafios.filter((d) => teoriasDe(d, [teoria]).length > 0) },
+  }));
+}
+
+const { teoria, desafios } = Astro.props;
+---
+
+<PaginaTeoria teoria={teoria} desafios={desafios} />

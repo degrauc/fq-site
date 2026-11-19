@@ -1,0 +1,130 @@
+---
+// Os três tipos de ligação (covalente, iónica, metálica), cada um com um desenho,
+// e um "Testa-te": aparece uma substância e o aluno escolhe o tipo de ligação.
+// Nada fica guardado no perfil.
+// Cores: catiões (+) azul, aniões (−) verde, eletrões em tinta escura.
+const TIPOS = [
+  { id: 'covalente', nome: 'Covalente', como: 'Partilha de pares de eletrões', entre: 'Entre átomos de não metais', ex: 'H₂, Cl₂, H₂O, CO₂' },
+  { id: 'ionica', nome: 'Iónica', como: 'Atração entre iões de carga oposta, formados por transferência de eletrões', entre: 'Entre um metal e um não metal', ex: 'NaCl, MgO, KBr' },
+  { id: 'metalica', nome: 'Metálica', como: 'Catiões numa «nuvem» de eletrões deslocalizados', entre: 'Entre átomos de metais', ex: 'Cu, Fe, Na' },
+];
+// Rede iónica 4 × 3 e rede metálica 4 × 3.
+const rede = Array.from({ length: 12 }, (_, i) => ({ x: 34 + (i % 4) * 44, y: 32 + Math.floor(i / 4) * 42, par: (i % 4 + Math.floor(i / 4)) % 2 === 0 }));
+const eletroes = [[56, 24], [100, 50], [146, 28], [78, 74], [124, 96], [168, 70], [52, 110], [100, 118], [144, 140], [30, 70], [190, 112], [76, 140]];
+
+const PERGUNTAS = [
+  { f: 'NaCl', t: 'ionica', porque: 'O sódio é um metal e o cloro um não metal: o Na cede um eletrão ao Cl e formam-se iões Na⁺ e Cl⁻.' },
+  { f: 'Cu', t: 'metalica', porque: 'O cobre é um metal: catiões Cu numa nuvem de eletrões deslocalizados.' },
+  { f: 'CO₂', t: 'covalente', porque: 'O carbono e o oxigénio são não metais: partilham pares de eletrões.' },
+  { f: 'MgO', t: 'ionica', porque: 'O magnésio é um metal e o oxigénio um não metal: formam-se iões Mg²⁺ e O²⁻.' },
+  { f: 'NH₃', t: 'covalente', porque: 'O azoto e o hidrogénio são não metais: partilham pares de eletrões.' },
+  { f: 'Fe', t: 'metalica', porque: 'O ferro é um metal: catiões Fe numa nuvem de eletrões deslocalizados.' },
+  { f: 'KBr', t: 'ionica', porque: 'O potássio é um metal e o bromo um não metal: formam-se iões K⁺ e Br⁻.' },
+  { f: 'Cl₂', t: 'covalente', porque: 'Dois átomos de cloro (não metal) partilham um par de eletrões.' },
+];
+---
+
+<div class="grid gap-8">
+  <ul class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+    {TIPOS.map((t) => (
+      <li class="grid content-start gap-3 rounded-3xl bg-fundo p-5">
+        <svg viewBox="0 0 220 160" class="block h-auto w-full" aria-hidden="true">
+          {t.id === 'covalente' && (
+            <g>
+              <circle cx="82" cy="80" r="46" class="fill-(--cor-suave) stroke-(--cor)" stroke-width="2" />
+              <circle cx="138" cy="80" r="46" class="fill-(--cor-suave) stroke-(--cor)" stroke-width="2" opacity="0.9" />
+              <text x="64" y="86" text-anchor="middle" class="fill-tinta text-[18px] font-bold">Cl</text>
+              <text x="156" y="86" text-anchor="middle" class="fill-tinta text-[18px] font-bold">Cl</text>
+              <circle cx="110" cy="72" r="4.5" class="fill-tinta" />
+              <circle cx="110" cy="88" r="4.5" class="fill-tinta" />
+              <text x="110" y="148" text-anchor="middle" class="fill-tinta-suave text-[12px]">par partilhado</text>
+            </g>
+          )}
+          {t.id === 'ionica' && rede.map((p) => (
+            <g>
+              <circle cx={p.x + 10} cy={p.y + 8} r={p.par ? 13 : 18} class={p.par ? 'fill-fisica-suave stroke-fisica' : 'fill-quimica-suave stroke-quimica-tinta'} stroke-width="2" />
+              <text x={p.x + 10} y={p.y + 13} text-anchor="middle" class={`${p.par ? 'fill-fisica-tinta' : 'fill-quimica-tinta'} text-[15px] font-bold`}>{p.par ? '+' : '−'}</text>
+            </g>
+          ))}
+          {t.id === 'metalica' && (
+            <g>
+              <rect x="6" y="6" width="208" height="148" rx="18" class="fill-trilho" />
+              {rede.map((p) => (
+                <g>
+                  <circle cx={p.x + 10} cy={p.y + 8} r="14" class="fill-fisica-suave stroke-fisica" stroke-width="2" />
+                  <text x={p.x + 10} y={p.y + 13} text-anchor="middle" class="fill-fisica-tinta text-[15px] font-bold">+</text>
+                </g>
+              ))}
+              {eletroes.map(([x, y]) => <circle cx={x} cy={y} r="3.5" class="fill-tinta" />)}
+            </g>
+          )}
+        </svg>
+        <h3 class="text-[21px] font-semibold tracking-[-0.015em]">{t.nome}</h3>
+        <p class="text-[16px] leading-snug">{t.como}</p>
+        <p class="text-[14px] text-tinta-suave">{t.entre} · por ex. <span class="font-semibold text-tinta">{t.ex}</span></p>
+      </li>
+    ))}
+  </ul>
+
+  <!-- Testa-te -->
+  <div data-tipos-teste data-perguntas={JSON.stringify(PERGUNTAS)} class="rounded-3xl bg-fundo p-6 max-md:p-5">
+    <p class="flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Testa-te</span> Que tipo de ligação há nesta substância?
+    </p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <p data-formula class="font-formula text-[40px] leading-none font-semibold"></p>
+      <div class="flex flex-wrap gap-2">
+        {TIPOS.map((t) => (
+          <button type="button" data-resposta={t.id} class="rounded-full border border-linha-forte bg-cartao px-4 py-2 text-[15px] font-medium transition hover:border-tinta disabled:opacity-50">{t.nome}</button>
+        ))}
+      </div>
+    </div>
+    <p data-feedback aria-live="polite" class="mt-4 rounded-2xl px-4 py-3 text-[15px] empty:hidden"></p>
+    <div class="mt-3 flex items-center gap-4">
+      <button type="button" data-outra class="rounded-full bg-primaria px-5 py-2.5 text-[15px] text-white transition hover:bg-primaria/90">Outra substância</button>
+      <span data-pontos class="text-[15px] text-tinta-suave tabular-nums"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Pergunta = { f: string; t: string; porque: string };
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-tipos-teste]')) {
+    const perguntas: Pergunta[] = JSON.parse(raiz.dataset.perguntas!);
+    const formula = raiz.querySelector('[data-formula]')!;
+    const feedback = raiz.querySelector<HTMLElement>('[data-feedback]')!;
+    const pontos = raiz.querySelector('[data-pontos]')!;
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-resposta]')];
+    let i = Math.floor(Math.random() * perguntas.length);
+    let certas = 0, total = 0, respondida = false;
+
+    const mostrar = () => {
+      formula.textContent = perguntas[i].f;
+      feedback.textContent = '';
+      feedback.className = feedback.className.replace(/ bg-\S+/g, '');
+      botoes.forEach((b) => (b.disabled = false));
+      respondida = false;
+    };
+    botoes.forEach((b) =>
+      b.addEventListener('click', () => {
+        const p = perguntas[i];
+        const certo = b.dataset.resposta === p.t;
+        if (!respondida) {
+          total++;
+          if (certo) certas++;
+          respondida = true;
+        }
+        feedback.textContent = `${certo ? '✓ Certo.' : 'Ainda não.'} ${certo ? p.porque : 'Pensa: os elementos são metais ou não metais?'}`;
+        feedback.classList.add(certo ? 'bg-certo-suave' : 'bg-errado-suave');
+        feedback.classList.remove(certo ? 'bg-errado-suave' : 'bg-certo-suave');
+        if (certo) botoes.forEach((x) => (x.disabled = x !== b));
+        pontos.textContent = `${certas} de ${total} à primeira`;
+      }),
+    );
+    raiz.querySelector('[data-outra]')!.addEventListener('click', () => {
+      i = (i + 1 + Math.floor(Math.random() * (perguntas.length - 1))) % perguntas.length;
+      mostrar();
+    });
+    mostrar();
+  }
+</script>

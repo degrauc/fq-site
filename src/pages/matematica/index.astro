@@ -6,13 +6,13 @@ import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
 import PainelDesafios from '../../components/desafio/PainelDesafios.astro';
-import Separadores from '../../components/matematica/Separadores.astro';
+import Separadores from '../../components/teoria/Separadores.astro';
 ---
 
 <Base titulo="Matemática A · deGRAU °C" descricao="Desafios de Matemática A (10.º, 11.º e 12.º ano), resolvidos passo a passo, e teoria interativa.">
   <Cabecalho ativo="matematica" />
   <PainelDesafios disciplina="matematica" titulo="Matemática A" subtitulo="Desafios passo a passo. O que estás a estudar?">
-    <Separadores ativo="desafios" />
+    <Separadores disciplina="matematica" ativo="desafios" />
   </PainelDesafios>
   <Rodape />
 </Base>

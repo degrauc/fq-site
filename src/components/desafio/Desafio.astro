@@ -17,7 +17,7 @@ interface Props {
   desafio: CollectionEntry<'desafios'>;
   // Atividades laboratoriais que o desafio treina (ver src/lib/laboratorio.ts).
   laboratorio?: { codigo: string; titulo: string; url: string }[];
-  // Páginas de teoria sobre as competências do desafio (só Matemática A, por agora).
+  // Páginas de teoria sobre as competências do desafio (FQ e Matemática A).
   teoria?: { titulo: string; url: string }[];
 }
 const { desafio, laboratorio = [], teoria = [] } = Astro.props;

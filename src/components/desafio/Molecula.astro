@@ -2,12 +2,12 @@
 // Moléculas em modelo de bolas e varetas, com a geometria certa.
 // "agua-ligacoes-h" mostra três moléculas de água ligadas por ligações de hidrogénio.
 interface Props {
-  molecula: 'h2o' | 'ch4' | 'co2' | 'agua-ligacoes-h';
+  molecula: 'h2o' | 'ch4' | 'co2' | 'nh3' | 'agua-ligacoes-h';
   cargas: boolean;
 }
 const { molecula, cargas } = Astro.props;
 
-type Atomo = { x: number; y: number; el: 'O' | 'H' | 'C' };
+type Atomo = { x: number; y: number; el: 'O' | 'H' | 'C' | 'N' };
 type Ligacao = { de: Atomo; para: Atomo; tipo?: 'dupla' | 'cunha' | 'tracejada' };
 const atomos: Atomo[] = [];
 const ligacoes: Ligacao[] = [];
@@ -51,6 +51,22 @@ if (molecula === 'h2o') {
     atomos.push(h);
     ligacoes.push({ de: C, para: h, tipo });
   }
+} else if (molecula === 'nh3') {
+  // Pirâmide trigonal: o N no topo, com o par não ligante por cima; um H na frente (cunha), um atrás.
+  const N: Atomo = { x: 100, y: 76, el: 'N' };
+  const hs: [Atomo, Ligacao['tipo']][] = [
+    [{ x: 46, y: 118, el: 'H' }, undefined],
+    [{ x: 150, y: 126, el: 'H' }, 'cunha'],
+    [{ x: 120, y: 150, el: 'H' }, 'tracejada'],
+  ];
+  atomos.push(N);
+  for (const [h, tipo] of hs) {
+    atomos.push(h);
+    ligacoes.push({ de: N, para: h, tipo });
+  }
+  pares.push({ x: 100, y: 44 });
+  if (cargas) cargasTxt.push({ x: 128, y: 70, t: 'δ−' }, { x: 30, y: 146, t: 'δ+' }, { x: 172, y: 152, t: 'δ+' }, { x: 120, y: 182, t: 'δ+' });
+  vb = '0 0 200 190';
 } else {
   vb = '0 0 330 270';
   const w1 = agua(120, 115, 0, 48);
@@ -60,14 +76,15 @@ if (molecula === 'h2o') {
   pontesH.push({ x1: w3.H1.x, y1: w3.H1.y, x2: w1.O.x, y2: w1.O.y });
 }
 
-const raio = { O: 19, C: 17, H: 12 };
+const raio = { O: 19, C: 17, N: 18, H: 12 };
 const estilo = {
   O: 'fill-quimica stroke-quimica-tinta',
   C: 'fill-tinta stroke-tinta',
+  N: 'fill-fisica stroke-fisica-tinta',
   H: 'fill-cartao stroke-linha-forte',
 };
-const texto = { O: 'fill-quimica-sobre', C: 'fill-white', H: 'fill-tinta' };
-const nomes = { h2o: 'água, angular', ch4: 'metano, tetraédrica', co2: 'dióxido de carbono, linear', 'agua-ligacoes-h': 'moléculas de água unidas por ligações de hidrogénio' };
+const texto = { O: 'fill-quimica-sobre', C: 'fill-white', N: 'fill-fisica-sobre', H: 'fill-tinta' };
+const nomes = { h2o: 'água, angular', ch4: 'metano, tetraédrica', co2: 'dióxido de carbono, linear', nh3: 'amoníaco, piramidal trigonal', 'agua-ligacoes-h': 'moléculas de água unidas por ligações de hidrogénio' };
 
 // Linhas paralelas para ligações duplas.
 const duplas = (l: Ligacao) => {

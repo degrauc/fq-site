@@ -70,6 +70,20 @@ src/content/laboratorio/     one page per lab activity (AL); linked to challenge
 src/pages/laboratorio/       /laboratorio/<id>; a challenge with a step in that competência shows a link to it at the top
 ```
 
+### Theory (FQ and Matemática A)
+```
+src/content/teoria/         theory pages (.md, one per subject); "interativo" picks the visual page component
+                            (map in components/teoria/PaginaTeoria.astro); the .md text = collapsed "Resumo em texto"
+src/lib/teoria.ts           getTeorias(disciplina?), urlTeoria, teoriasDe (linked to challenges by competência);
+                            a page's disciplina = that of its first competência
+src/components/teoria/      shared: PaginaTeoria, ListaTeorias, Separadores (Desafios | Teoria), SecaoTeoria
+                            (number, title, one key idea, a drawing; little reading). Colour = the chapter's
+                            componente (.cor-fisica / .cor-quimica / .cor-matematica)
+src/components/teoria/ligacao/  "Ligação química" (10.º Química): CurvaEnergia (drag H–H distance), TiposLigacao
+                            (with "Testa-te"), TeoriaLigacaoQuimica (Lewis, geometry, parameters, intermolecular)
+src/pages/desafios/teoria/  FQ theory: /desafios/teoria (list), /desafios/teoria/<id>
+```
+
 ### Matemática A (started 2026-11-13: 10.º–12.º, first chapter Trigonometria 11.º)
 ```
 src/data/competencias-matematica.json  Math skill map (same shape as competencias.json, componente "matematica");
@@ -79,12 +93,8 @@ src/lib/desafios.ts         getDesafios(disciplina?) and disciplinaDe(d) (from t
                             a challenge never mixes FQ and Math, the schema checks it)
 src/components/desafio/PainelDesafios.astro  challenge list (blocks, chapters, exercises), shared by /desafios (FQ)
                             and /matematica; Math challenges still live in src/content/desafios/ and open at /desafios/<id>
-src/content/teoria/         theory pages (.md); "interativo" picks an interactive component
-src/lib/teoria.ts           getTeorias, teoriasDe (theory pages linked to a challenge by competência)
 src/pages/matematica/       /matematica (challenges), /matematica/teoria (list), /matematica/teoria/<id>
-src/components/matematica/  Separadores (Desafios | Teoria); theory pages are built from SecaoTeoria sections
-                            (number, title, one key idea, a drawing; little reading; running text collapsed
-                            in "Resumo em texto"). TeoriaCirculoTrigonometrico = the page; pieces:
+src/components/matematica/  TeoriaCirculoTrigonometrico = the trig theory page; pieces:
                             CirculoTrigonometrico, RodaAngulos, QuadrantesSinais (with "Testa-te"), MiniCirculo.
                             Colours always mean the same: sen = fisica (blue), cos = quimica-tinta (green),
                             tg = matematica-tinta
