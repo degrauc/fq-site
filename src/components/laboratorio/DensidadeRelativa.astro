@@ -1,7 +1,7 @@
 ---
 // Corpo da página da AL "Densidade relativa de metais" (/laboratorio/densidade-relativa-metais),
 // feita de desenhos, como a do teste de chama. Segue a "Atividade Laboratorial 3" do manual da autora
-// (água a 4 °C como padrão, picnómetro com traço de referência, enchimento A–E, pesagens m₁, m₂, m₃).
+// (água a 4 °C como padrão, picnómetro com traço de referência, pesagens m₁, m₂, m₃).
 // Escrito com IA, por rever (revisto: false em src/content/laboratorio/densidade-relativa-metais.md).
 import CenaPicnometria, { type Cena } from './CenaPicnometria.astro';
 import PicnometroDesenho from './PicnometroDesenho.astro';
@@ -21,22 +21,15 @@ const material: { cena: Cena; nome: string; nota: string }[] = [
   { cena: 'mat-termometro', nome: 'Termómetro', nota: 'Para registar a temperatura da água.' },
 ];
 
-const enchimento: { cena: Cena; letra: string; titulo: string; texto: string }[] = [
-  { cena: 'encher', letra: 'A', titulo: 'Encher', texto: 'Encher até que verta.' },
-  { cena: 'tampa', letra: 'B', titulo: 'Tapar', texto: 'Inserir a tampa num movimento rápido, para evitar bolhas de ar. A água sobe acima do traço.' },
-  { cena: 'bolhas', letra: 'C', titulo: 'Verificar se há bolhas', texto: 'Verificar se existem bolhas de ar. Nesse caso, repetir os dois passos anteriores.' },
-  { cena: 'acertar', letra: 'D', titulo: 'Acertar pelo traço', texto: 'Usar papel absorvente para retirar o excesso de água até o nível ficar no traço.' },
-  { cena: 'secar', letra: 'E', titulo: 'Secar', texto: 'Secar bem o picnómetro com papel absorvente.' },
-];
 
-// Passos 3 a 8 do procedimento do manual (1 = quadro, 2 = enchimento A–E).
+// Passos do procedimento do manual (1 = quadro); o enchimento A–E não é mostrado.
 const pesagens: { n: number; cena: Cena; titulo: string; texto: string }[] = [
-  { n: 3, cena: 'm1', titulo: 'Pesar o metal, m₁', texto: 'Pese o metal.' },
-  { n: 4, cena: 'm2', titulo: 'Pesar, metal fora, m₂', texto: 'Pese o picnómetro cheio de água juntamente com o metal no seu exterior.' },
-  { n: 5, cena: 'introduzir', titulo: 'Introduzir o metal', texto: 'Destape o picnómetro e introduza o metal no seu interior.' },
-  { n: 6, cena: 'acertar-metal', titulo: 'Acertar de novo', texto: 'Acerte novamente o nível de água pelo traço, com o metal no interior (passos B–E).' },
-  { n: 7, cena: 'm3', titulo: 'Pesar, metal dentro, m₃', texto: 'Pese o picnómetro com água e o metal no seu interior.' },
-  { n: 8, cena: 'temperatura', titulo: 'Medir a temperatura', texto: 'Meça a temperatura, T, da água.' },
+  { n: 2, cena: 'm1', titulo: 'Pesar o metal, m₁', texto: 'Pese o metal.' },
+  { n: 3, cena: 'm2', titulo: 'Pesar, metal fora, m₂', texto: 'Pese o picnómetro cheio de água juntamente com o metal no seu exterior.' },
+  { n: 4, cena: 'introduzir', titulo: 'Introduzir o metal', texto: 'Destape o picnómetro e introduza o metal no seu interior.' },
+  { n: 5, cena: 'acertar-metal', titulo: 'Acertar de novo', texto: 'Acerte novamente o nível de água pelo traço, com o metal no interior.' },
+  { n: 6, cena: 'm3', titulo: 'Pesar, metal dentro, m₃', texto: 'Pese o picnómetro com água e o metal no seu interior.' },
+  { n: 7, cena: 'temperatura', titulo: 'Medir a temperatura', texto: 'Meça a temperatura, T, da água.' },
 ];
 
 // Valores de referência do manual (20 °C, relativos à água a 4 °C).
@@ -150,22 +143,7 @@ const ALVOS = [
     </table>
   </div>
 
-  <h3 class="mt-8 text-[19px] font-semibold">2. Encher com água o picnómetro de sólidos</h3>
-  <p class="mt-1 text-[15px] text-tinta-suave">Enchimento do picnómetro (A–E). Volta a fazer-se no passo 6, já com o metal no interior.</p>
-  <ol class="mt-4 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
-    {enchimento.map((p) => (
-      <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
-        <div class="flex items-center gap-2.5">
-          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-(--cor) text-[15px] font-semibold text-(--cor-sobre)">{p.letra}</span>
-          <p lang="pt-PT" class="min-w-0 font-semibold leading-snug [hyphens:auto]">{p.titulo}</p>
-        </div>
-        <div class="rounded-xl bg-cartao p-2"><CenaPicnometria cena={p.cena} /></div>
-        <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
-      </li>
-    ))}
-  </ol>
-
-  <h3 class="mt-8 text-[19px] font-semibold">3 a 8. Pesagens e temperatura</h3>
+  <h3 class="mt-8 text-[19px] font-semibold">2 a 7. Pesagens e temperatura</h3>
   <ol class="mt-4 grid grid-cols-3 gap-3 max-sm:grid-cols-2">
     {pesagens.map((p) => (
       <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
@@ -295,27 +273,4 @@ const ALVOS = [
       </div>
     ))}
   </div>
-</section>
-
-<!-- 9. Exame -->
-<section class={`${cartao} mt-6`}>
-  <h2 class={titulo2}>O que te vão perguntar</h2>
-  <p class={intro}>O tipo de questões pré e pós-laboratoriais desta atividade, que também aparecem no exame.</p>
-  <ul class="mt-5 grid gap-2.5">
-    {[
-      'A partir de d = ρ<sub>material</sub> / ρ<sub>água</sub>, mostrar que <b>d = m<sub>metal</sub> / m<sub>água</sub></b>.',
-      'Dizer a que corresponde a diferença de massa <b>m<sub>B</sub> − m<sub>C</sub></b> (ou m₂ − m₃).',
-      'Determinar <b>d</b> com <b>três algarismos significativos</b> e indicar o n.º de algarismos significativos de cada valor da tabela.',
-      'Calcular o <b>erro percentual</b> em relação ao valor de referência da tabela e interpretar o resultado.',
-      'Comparar a <b>exatidão</b> dos resultados obtidos por diferentes grupos para o mesmo metal.',
-      'Classificar erros em <b>aleatórios</b> ou <b>sistemáticos</b> e indicar erros que expliquem o afastamento do valor de referência.',
-      'Dizer se, com uma amostra de <b>maior massa</b>, o resultado seria maior, igual ou menor (igual).',
-      'Escrever uma frase com a <b>conclusão</b> do trabalho.',
-    ].map((e) => (
-      <li class="flex items-start gap-3 rounded-2xl bg-fundo px-5 py-4 text-[17px] leading-snug">
-        <svg class="mt-0.5 size-5 shrink-0 text-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-        <span set:html={e} />
-      </li>
-    ))}
-  </ul>
 </section>
