@@ -12,7 +12,7 @@ competencias:
 ordem: 1
 interativo: ligacao-quimica
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito com IA a 19 nov. 2026. Rever o texto e os valores antes de publicar. Valores: H₂ 74 pm e 436 kJ/mol; C–C 347 kJ/mol e 154 pm, C=C 614 e 134, C≡C 839 e 120 (valores médios); ângulos 104,5° (H₂O), 107° (NH₃), 109,5° (CH₄); ebulição (1 atm): CH₄ −161, SiH₄ −112, GeH₄ −88, SnH₄ −52; H₂O 100, H₂S −60, H₂Se −41, H₂Te −2; F₂ −188, Cl₂ −34, Br₂ 59, I₂ 184; HCl −85, NH₃ −33, HF 20 °C; CO₂ sublima a −78 °C. Energias (ordem de grandeza): O–H 463 kJ/mol, ligação de hidrogénio ≈ 20, Van der Waals ≈ 0,1–10. A água sem ligações de hidrogénio: estimativa de ≈ −80 °C (extrapolação do grupo 16). A química orgânica (hidrocarbonetos e grupos funcionais) fica para a página «Compostos de carbono»."
 ---
 

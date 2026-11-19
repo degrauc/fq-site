@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 2
 minutos: 10
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Valores médios: N–N 145 pm e 160 kJ/mol; N=N 125 pm e 418 kJ/mol; N≡N 110 pm e 945 kJ/mol. Os exemplos são diferentes dos da página de teoria (F₂, O₂, N₂; C–C, C=C, C≡C). Linguagem no registo dos exames nacionais."
 
 enunciado: "No modelo de Lewis, cada átomo partilha eletrões de valência até ficar com oito eletrões à sua volta (regra do octeto). O átomo de hidrogénio fica com dois."

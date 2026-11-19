@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 2
 minutos: 8
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Curvas calculadas com um potencial de Morse (mais íngreme a curta distância), com os valores reais: Cl₂ 199 pm e 242 kJ/mol; H₂ 74 pm e 436 kJ/mol. Linguagem no registo dos exames nacionais."
 
 enunciado: "O gráfico representa a energia de um sistema constituído por dois átomos de cloro, em função da distância entre os respetivos núcleos. Considera-se nula a energia do sistema quando os átomos estão muito afastados."

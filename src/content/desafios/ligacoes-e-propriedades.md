@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 3
 minutos: 12
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Nível exame. Exemplos diferentes dos da página de teoria. Pontos de ebulição: NH₃ −33 °C, PH₃ −88 °C. Linguagem no registo dos exames nacionais."
 
 enunciado: "As propriedades de uma substância dependem do tipo de ligação entre as suas unidades estruturais. Nas substâncias moleculares, dependem também da forma das moléculas e das forças que se estabelecem entre elas."
