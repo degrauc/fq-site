@@ -1,0 +1,82 @@
+---
+// Um picnómetro de sólidos (frasco + tampa com tubo e traço de referência), para usar
+// DENTRO de um <svg> (devolve um <g>). Coordenadas próprias: x 40–120, y 4–140.
+// Cores reais dos materiais: ver cores-materiais.ts.
+import { AGUA, AGUA_TRACO, METAL, METAL_TRACO } from './cores-materiais';
+interface Props {
+  transform?: string;
+  tampa?: 'posta' | 'fora' | 'a-entrar';
+  // traco: nível acertado pelo traço; acima: a água subiu acima do traço (excesso);
+  // cheio: sem tampa, cheio até à boca; transbordar: sem tampa, a verter.
+  agua?: 'traco' | 'acima' | 'cheio' | 'transbordar';
+  metal?: boolean;
+  bolhas?: boolean;
+  rotular?: boolean; // nomes das partes
+}
+const { transform, tampa = 'posta', agua = 'traco', metal = false, bolhas = false, rotular = false } = Astro.props;
+
+
+const corpo = 'M68 60 V72 C 52 80, 46 92, 46 108 C 46 128, 60 140, 80 140 C 100 140, 114 128, 114 108 C 114 92, 108 80, 92 72 V60';
+const pecas = [
+  'M60 132 l6 -7 l8 2 l1 7 l-8 3 z',
+  'M76 135 l3 -8 l9 -1 l3 7 l-6 5 z',
+  'M92 131 l5 -6 l8 3 l-1 7 l-8 1 z',
+  'M68 124 l6 -5 l7 3 l-2 6 l-7 1 z',
+];
+const dy = tampa === 'a-entrar' ? -22 : 0;
+---
+
+<g transform={transform} fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Água no frasco (sempre cheio até ao gargalo) -->
+  <path d={`${corpo} Z`} fill={AGUA} stroke="none" />
+  {tampa !== 'posta' && <rect x="69" y={agua === 'transbordar' ? 57 : 60} width="22" height="14" fill={AGUA} />}
+  {agua === 'transbordar' && (
+    <g fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.2">
+      <path d="M68 58 q -8 6 -8 16 q 0 4 3 4 q 3 0 3 -4 q 0 -8 2 -16 z" />
+      <path d="M92 58 q 8 8 9 22 q 0 4 -3 4 q -3 0 -3 -4 q -1 -12 -3 -22 z" />
+    </g>
+  )}
+
+  {metal && pecas.map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+  {bolhas && [[60, 100], [98, 114], [86, 88], [70, 118]].map(([x, y]) => <circle cx={x} cy={y} r="3" class="fill-cartao" stroke={AGUA_TRACO} stroke-width="1.4" />)}
+
+  <!-- Frasco -->
+  <path d={corpo} class="stroke-tinta" />
+
+  <!-- Tampa: rolha de vidro esmerilado + tubo com traço de referência + pequeno funil -->
+  {tampa !== 'fora' && (
+    <g transform={`translate(0 ${dy})`}>
+      <path d="M70 50 L90 50 L88 72 L72 72 Z" class="fill-cartao stroke-tinta" />
+      <rect x="76" y="18" width="8" height="32" class="fill-cartao stroke-tinta" />
+      {tampa === 'posta' && <rect x="77.6" y={agua === 'acima' ? 19 : 32} width="4.8" height={agua === 'acima' ? 31 : 18} fill={AGUA} stroke="none" />}
+      {tampa === 'posta' && <rect x="73" y="51.5" width="14" height="19" fill={AGUA} stroke="none" opacity="0.7" />}
+      <path d="M68 8 L76 18 M92 8 L84 18" class="stroke-tinta" />
+      {tampa === 'posta' && agua === 'acima' && (
+        <g fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.2">
+          <path d="M74 16 L86 16 L90 10 L70 10 Z" />
+          <path d="M91 9 q 5 6 5 12 q 0 3 -2.5 3 q -2.5 0 -2.5 -3 q 0 -6 0 -12 z" />
+        </g>
+      )}
+      <!-- traço de referência -->
+      <line x1="72" y1="32" x2="88" y2="32" class="stroke-errado" stroke-width="2.4" />
+    </g>
+  )}
+
+  {tampa === 'a-entrar' && (
+    <g class="stroke-tinta-suave">
+      <path d="M56 6 V36" stroke-dasharray="3 4" />
+      <path d="M50 30 L56 38 L62 30" />
+    </g>
+  )}
+
+  {rotular && (
+    <g class="fill-tinta-suave text-[10px]" stroke="none">
+      <line x1="90" y1="32" x2="122" y2="32" class="stroke-linha-forte" stroke-width="1" />
+      <text x="124" y="35">traço de referência</text>
+      <line x1="92" y1="58" x2="122" y2="58" class="stroke-linha-forte" stroke-width="1" />
+      <text x="124" y="61">tampa</text>
+      <line x1="112" y1="104" x2="122" y2="104" class="stroke-linha-forte" stroke-width="1" />
+      <text x="124" y="107">frasco</text>
+    </g>
+  )}
+</g>

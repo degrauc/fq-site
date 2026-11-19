@@ -1,0 +1,293 @@
+---
+// Corpo da página da AL "Densidade relativa de metais" (/laboratorio/densidade-relativa-metais),
+// feita de desenhos, como a do teste de chama. Segue a "Atividade Laboratorial 3" do manual da autora
+// (água a 4 °C como padrão, picnómetro com traço de referência, enchimento A–E, pesagens m₁, m₂, m₃).
+// Escrito com IA, por rever (revisto: false em src/content/laboratorio/densidade-relativa-metais.md).
+import CenaPicnometria, { type Cena } from './CenaPicnometria.astro';
+import PicnometroDesenho from './PicnometroDesenho.astro';
+import { AGUA, AGUA_TRACO, ALUMINIO, ALUMINIO_TRACO, METAL, METAL_TRACO } from './cores-materiais';
+
+const cartao = 'rounded-[28px] bg-cartao p-8 max-md:p-5';
+const titulo2 = 'text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-2xl';
+const intro = 'mt-2 max-w-[64ch] text-[17px] leading-relaxed text-tinta-suave';
+const formula = 'rounded-2xl bg-fundo px-5 py-4 text-center text-[20px] font-semibold tracking-[-0.01em] max-md:text-[17px]';
+
+const material: { cena: Cena; nome: string; nota: string }[] = [
+  { cena: 'mat-picnometro', nome: 'Picnómetro de sólidos', nota: 'Frasco com tampa; a tampa tem um traço de referência.' },
+  { cena: 'mat-balanca', nome: 'Balança', nota: 'Para as três pesagens.' },
+  { cena: 'mat-metal', nome: 'Amostra de metal', nota: 'Em pedaços pequenos (por ex. cobre).' },
+  { cena: 'mat-agua', nome: 'Água', nota: 'De preferência destilada.' },
+  { cena: 'mat-papel', nome: 'Papel absorvente', nota: 'Para acertar o nível e secar o exterior.' },
+  { cena: 'mat-termometro', nome: 'Termómetro', nota: 'Para registar a temperatura da água.' },
+];
+
+const enchimento: { cena: Cena; letra: string; titulo: string; texto: string }[] = [
+  { cena: 'encher', letra: 'A', titulo: 'Encher', texto: 'Encher o picnómetro com água até que verta.' },
+  { cena: 'tampa', letra: 'B', titulo: 'Tapar', texto: 'Inserir a tampa num movimento rápido, para evitar bolhas de ar. A água sobe acima do traço.' },
+  { cena: 'bolhas', letra: 'C', titulo: 'Ver se há bolhas', texto: 'Se houver bolhas de ar, repetir os passos anteriores.' },
+  { cena: 'acertar', letra: 'D', titulo: 'Acertar pelo traço', texto: 'Com papel absorvente, retirar o excesso até o nível ficar no traço.' },
+  { cena: 'secar', letra: 'E', titulo: 'Secar', texto: 'Secar bem o exterior do picnómetro com papel absorvente.' },
+];
+
+const pesagens: { cena: Cena; titulo: string; texto: string }[] = [
+  { cena: 'm1', titulo: 'Pesar o metal: m₁', texto: 'Só a amostra de metal, seca.' },
+  { cena: 'm2', titulo: 'Pesar tudo junto: m₂', texto: 'Picnómetro cheio de água e o metal ao lado, no prato.' },
+  { cena: 'introduzir', titulo: 'Metal lá dentro', texto: 'Destapar e introduzir o metal. Sai água! Voltar a acertar pelo traço (A–E).' },
+  { cena: 'm3', titulo: 'Pesar de novo: m₃', texto: 'Picnómetro com água e o metal no seu interior.' },
+  { cena: 'temperatura', titulo: 'Medir a temperatura', texto: 'Registar a temperatura, T, da água.' },
+];
+
+// Valores de referência do manual (20 °C, relativos à água a 4 °C).
+const REFERENCIA = [
+  { nome: 'Alumínio', min: 2.7, max: 2.7 },
+  { nome: 'Aço (ferro + …)', min: 7.75, max: 8.05 },
+  { nome: 'Ferro', min: 7.87, max: 7.87 },
+  { nome: 'Latão (cobre + zinco)', min: 8.4, max: 8.73 },
+  { nome: 'Cobre', min: 8.96, max: 8.96 },
+  { nome: 'Prata', min: 10.5, max: 10.5 },
+  { nome: 'Chumbo', min: 11.35, max: 11.35 },
+];
+const escala = (d: number) => (d / 12) * 100; // % da largura
+const virgula = (n: number) => n.toFixed(2).replace('.', ',');
+
+const erros: { titulo: string; efeito: '↓' | '↑' | '↑↓'; texto: string }[] = [
+  { titulo: 'Bolhas de ar', efeito: '↓', texto: 'Ocupam o lugar de água: m₃ fica menor, m₂ − m₃ maior e d menor.' },
+  { titulo: 'Exterior molhado ao pesar m₂', efeito: '↓', texto: 'm₂ fica maior, m₂ − m₃ maior e d menor.' },
+  { titulo: 'Exterior molhado ao pesar m₃', efeito: '↑', texto: 'm₃ fica maior, m₂ − m₃ menor e d maior.' },
+  { titulo: 'Nível mal acertado pelo traço', efeito: '↑↓', texto: 'O volume de água não é o mesmo nas duas pesagens: d sobe ou desce, conforme o caso.' },
+  { titulo: 'Água à temperatura ambiente', efeito: '↑', texto: 'O padrão é a água a 4 °C; a água a 20 °C é um pouco menos densa. O efeito é pequeno.' },
+];
+
+// Alvos: o centro é o valor de referência. Cada ponto é um resultado de um grupo.
+const ALVOS = [
+  { titulo: 'Exato e preciso', texto: 'Resultados perto do valor de referência e perto uns dos outros.', pontos: [[2, -3], [-3, 2], [3, 3], [-2, -2], [0, 4]] },
+  { titulo: 'Erro sistemático', texto: 'Todos afastados para o mesmo lado: precisos, mas pouco exatos. Repetir não resolve.', pontos: [[24, -20], [28, -16], [21, -14], [26, -24], [30, -19]] },
+  { titulo: 'Erros aleatórios', texto: 'Espalhados para todos os lados: pouco precisos. A média de vários ensaios aproxima-se do valor certo.', pontos: [[-26, 10], [18, 24], [22, -20], [-14, -28], [4, 30]] },
+];
+---
+
+<!-- 1. A ideia -->
+<section class={cartao}>
+  <h2 class={titulo2}>Densidade relativa</h2>
+  <p class={intro}>Compara a massa volúmica de um material com a da <b class="text-tinta">água a 4 °C</b> (1,00 g cm⁻³). Diz quantas vezes o material é mais denso do que a água.</p>
+  <div class="mt-6 grid grid-cols-[auto_1fr] items-center gap-8 max-md:grid-cols-1">
+    <svg viewBox="0 0 300 150" class="h-auto w-full max-w-[380px] max-md:mx-auto" role="img" aria-label="Um cubo de alumínio com 1 centímetro cúbico tem massa 2,70 g; um centímetro cúbico de água a 4 °C tem massa 1,00 g.">
+      {[
+        { x: 40, cor: ALUMINIO, traco: ALUMINIO_TRACO, nome: 'Alumínio', massa: '2,70 g' },
+        { x: 180, cor: AGUA, traco: AGUA_TRACO, nome: 'Água (4 °C)', massa: '1,00 g' },
+      ].map((c) => (
+        <g stroke-linejoin="round">
+          <path d={`M${c.x} 40 l50 0 l20 -16 l-50 0 z`} fill={c.cor} stroke={c.traco} stroke-width="2" style="filter: brightness(1.08)" />
+          <path d={`M${c.x + 50} 40 l20 -16 l0 50 l-20 16 z`} fill={c.cor} stroke={c.traco} stroke-width="2" style="filter: brightness(0.9)" />
+          <rect x={c.x} y="40" width="50" height="50" fill={c.cor} stroke={c.traco} stroke-width="2" />
+          <text x={c.x + 35} y="118" text-anchor="middle" class="fill-tinta text-[14px] font-semibold">{c.nome}</text>
+          <text x={c.x + 35} y="138" text-anchor="middle" class="fill-tinta-suave text-[13px]">1 cm³ · {c.massa}</text>
+        </g>
+      ))}
+    </svg>
+    <div class="grid gap-3">
+      <p class={formula}>d = ρ(material) / ρ(água, 4 °C)</p>
+      <p class={formula}>d(alumínio) = 2,70 g cm⁻³ / 1,00 g cm⁻³ = 2,70</p>
+      <ul class="grid gap-2 text-[16px]">
+        <li class="rounded-2xl bg-fundo px-4 py-3"><b>Não tem unidades</b>: é o quociente de duas grandezas iguais.</li>
+        <li class="rounded-2xl bg-fundo px-4 py-3">É <b>numericamente igual</b> à massa volúmica em g cm⁻³.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2. O picnómetro -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Basta medir massas</h2>
+  <p class={intro}>Com o <b class="text-tinta">mesmo volume</b> de metal e de água, os volumes cortam-se e a densidade relativa é um quociente de massas. O picnómetro serve para encontrar a massa de água com o volume do metal.</p>
+  <div class="mt-6 grid grid-cols-[1fr_auto] items-center gap-8 max-md:grid-cols-1">
+    <div class="grid gap-3">
+      <p class={formula}>d = (m<sub>metal</sub> / V) / (m<sub>água</sub> / V)</p>
+      <p class="text-center text-2xl text-tinta-suave" aria-hidden="true">↓</p>
+      <p class={`${formula} bg-(--cor-suave)`}>d = m<sub>metal</sub> / m<sub>água com o mesmo volume</sub></p>
+    </div>
+    <svg viewBox="0 0 230 150" class="h-auto w-full max-w-[300px] max-md:mx-auto" role="img" aria-label="Picnómetro de sólidos: frasco de vidro com uma tampa que tem um traço de referência, pelo qual se acerta o nível da água.">
+      <PicnometroDesenho tampa="posta" agua="traco" rotular />
+    </svg>
+  </div>
+</section>
+
+<!-- 3. Material -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Material</h2>
+  <ul class="mt-6 grid grid-cols-6 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {material.map((m) => (
+      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+        <div class="mx-auto w-full max-w-[120px]"><CenaPicnometria cena={m.cena} /></div>
+        <p class="font-semibold leading-snug">{m.nome}</p>
+        <p class="text-sm leading-snug text-tinta-suave">{m.nota}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<!-- 4. Procedimento -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Procedimento</h2>
+
+  <h3 class="mt-6 text-[19px] font-semibold">1. Encher o picnómetro</h3>
+  <p class="mt-1 text-[15px] text-tinta-suave">Faz-se antes de cada pesagem do picnómetro (m₂ e m₃).</p>
+  <ol class="mt-4 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {enchimento.map((p) => (
+      <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-(--cor) text-[15px] font-semibold text-(--cor-sobre)">{p.letra}</span>
+          <p lang="pt-PT" class="min-w-0 font-semibold leading-snug [hyphens:auto]">{p.titulo}</p>
+        </div>
+        <div class="rounded-xl bg-cartao p-2"><CenaPicnometria cena={p.cena} /></div>
+        <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
+      </li>
+    ))}
+  </ol>
+
+  <h3 class="mt-8 text-[19px] font-semibold">2. Medir as massas</h3>
+  <ol class="mt-4 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {pesagens.map((p, k) => (
+      <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-tinta text-[15px] font-semibold text-white">{k + 1}</span>
+          <p lang="pt-PT" class="min-w-0 font-semibold leading-snug [hyphens:auto]">{p.titulo}</p>
+        </div>
+        <div class="rounded-xl bg-cartao p-2"><CenaPicnometria cena={p.cena} /></div>
+        <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<!-- 5. m₂ − m₃ -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>O que é m₂ − m₃?</h2>
+  <p class={intro}>Nas duas pesagens está lá o mesmo picnómetro e o mesmo metal. A diferença é a <b class="text-tinta">água que saiu</b> quando o metal entrou: tem o mesmo volume do metal.</p>
+  <div class="mt-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3 max-md:grid-cols-1">
+    <div class="rounded-2xl bg-fundo p-3 text-center">
+      <CenaPicnometria cena="m2" descricao="Pesagem m₂: picnómetro cheio de água com o metal ao lado" />
+      <p class="mt-1 font-formula text-[15px] font-semibold">m₂ = 92,15 g</p>
+    </div>
+    <p class="text-center text-3xl font-semibold text-tinta-suave">−</p>
+    <div class="rounded-2xl bg-fundo p-3 text-center">
+      <CenaPicnometria cena="m3" descricao="Pesagem m₃: picnómetro com água e o metal no seu interior" />
+      <p class="mt-1 font-formula text-[15px] font-semibold">m₃ = 89,65 g</p>
+    </div>
+    <p class="text-center text-3xl font-semibold text-tinta-suave">=</p>
+    <div class="grid h-full content-center justify-items-center gap-2 rounded-2xl bg-(--cor-suave) p-4 text-center">
+      <svg viewBox="0 0 80 90" class="w-16" aria-hidden="true">
+        <path d="M40 6 C 52 26, 66 42, 66 58 a26 26 0 0 1 -52 0 C 14 42, 28 26, 40 6 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="2.5" />
+      </svg>
+      <p class="font-formula text-[17px] font-semibold">2,50 g de água</p>
+      <p class="text-[14px] leading-snug text-tinta-suave">com o mesmo volume do metal</p>
+    </div>
+  </div>
+  <div class="mt-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+    <p class={`${formula} bg-(--cor-suave)`}>d = m₁ / (m₂ − m₃)</p>
+    <p class={formula}>m₁ = 22,40 g → d = 22,40 / 2,50 = 8,96</p>
+  </div>
+  <p class="mt-3 text-[15px] text-tinta-suave">Apresenta-se com <b class="text-tinta">três algarismos significativos</b>, como os dados. O erro percentual compara com o valor de referência: <span class="font-formula text-tinta">|d − d<sub>ref</sub>| / d<sub>ref</sub> × 100</span>.</p>
+</section>
+
+<!-- 6. Valores de referência -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Que metal é?</h2>
+  <p class={intro}>Compara-se o resultado com os valores de referência (20 °C, em relação à água a 4 °C). As <b class="text-tinta">ligas</b> são misturas: têm um intervalo de valores.</p>
+  <div class="mt-6 grid gap-2.5">
+    {REFERENCIA.map((r) => (
+      <div class="grid grid-cols-[11rem_1fr_6rem] items-center gap-3 max-md:grid-cols-[1fr_auto]">
+        <span class="text-[15px] font-semibold">{r.nome}</span>
+        <span class="relative h-6 rounded-md bg-trilho max-md:col-span-2 max-md:row-start-2">
+          {r.max > r.min ? (
+            <span class="absolute inset-y-0 min-w-2 rounded-md bg-(--cor) bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgb(255_255_255/0.45)_4px_7px)]" style={`left: ${escala(r.min)}%; width: ${escala(r.max) - escala(r.min)}%`}></span>
+          ) : (
+            <span class="absolute inset-y-0 left-0 rounded-md bg-(--cor)" style={`width: ${escala(r.min)}%`}></span>
+          )}
+          <span class="absolute inset-y-[-4px] w-0.5 bg-tinta" style={`left: ${escala(8.96)}%`} aria-hidden="true"></span>
+        </span>
+        <span class="text-right font-formula text-[14px] tabular-nums">{r.max > r.min ? `${virgula(r.min)} – ${virgula(r.max)}` : virgula(r.min)}</span>
+      </div>
+    ))}
+  </div>
+  <p class="mt-3 flex items-center gap-2 text-[14px] text-tinta-suave"><span class="h-4 w-0.5 bg-tinta"></span> o resultado do exemplo, d = 8,96: <b class="text-tinta">cobre</b></p>
+</section>
+
+<!-- 7. Erros -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>Erros: d sobe ou desce?</h2>
+  <p class={intro}>A chave é d = m₁ / (m₂ − m₃): ver o que o erro faz a cada massa.</p>
+  <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-1">
+    {erros.map((e) => (
+      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+        <span class:list={[
+          'w-fit rounded-full px-3 py-1 font-formula text-[15px] font-bold',
+          e.efeito === '↓' ? 'bg-fisica-suave text-fisica-tinta' : e.efeito === '↑' ? 'bg-errado-suave text-errado-texto' : 'bg-trilho text-tinta',
+        ]}>d {e.efeito}</span>
+        <p class="font-semibold leading-snug">{e.titulo}</p>
+        <p class="text-[14px] leading-snug text-tinta-suave">{e.texto}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="mt-8 text-[19px] font-semibold">Sistemáticos ou aleatórios?</h3>
+  <p class="mt-1 text-[15px] text-tinta-suave">O centro do alvo é o valor de referência; cada ponto é o resultado de um grupo.</p>
+  <ul class="mt-4 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+    {ALVOS.map((a) => (
+      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+        <svg viewBox="-60 -60 120 120" class="mx-auto w-36" aria-hidden="true">
+          {[52, 36, 20].map((r, k) => <circle r={r} class={k === 2 ? 'fill-(--cor-suave) stroke-(--cor-tinta)' : 'fill-cartao stroke-linha-forte'} stroke-width="1.5" />)}
+          <circle r="3" class="fill-(--cor-tinta)" />
+          {a.pontos.map(([x, y]) => <circle cx={x} cy={y} r="4.5" class="fill-tinta" />)}
+        </svg>
+        <p class="font-semibold">{a.titulo}</p>
+        <p class="text-[14px] leading-snug text-tinta-suave">{a.texto}</p>
+      </li>
+    ))}
+  </ul>
+  <ul class="mt-3 grid grid-cols-2 gap-3 text-[15px] max-md:grid-cols-1">
+    <li class="rounded-2xl bg-fundo px-4 py-3"><b>Sistemático</b>, por exemplo: oscilações da temperatura da água e do metal <b>sempre no mesmo sentido</b>; balança mal calibrada.</li>
+    <li class="rounded-2xl bg-fundo px-4 py-3"><b>Aleatório</b>, por exemplo: acertar o nível da água pelo traço <b>de forma pouco cuidadosa</b>.</li>
+  </ul>
+</section>
+
+<!-- 8. Mais massa? -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>E com mais metal?</h2>
+  <p class={intro}>Com o dobro do metal, sai o dobro da água: m₁ e m₂ − m₃ crescem na mesma proporção. A densidade relativa é uma <b class="text-tinta">propriedade característica</b>, não depende da quantidade de amostra.</p>
+  <div class="mt-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+    {[
+      { n: 1, m1: '22,40', mag: '2,50' },
+      { n: 2, m1: '44,80', mag: '5,00' },
+    ].map((c) => (
+      <div class="grid grid-cols-[6rem_1fr] items-center gap-4 rounded-2xl bg-fundo p-4">
+        <svg viewBox="0 0 100 60" class="w-24" aria-hidden="true">
+          {Array.from({ length: c.n * 3 }, (_, k) => (
+            <path d={`M${14 + (k % 3) * 26} ${52 - Math.floor(k / 3) * 16} l5 -10 l12 1 l3 9 z`} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />
+          ))}
+        </svg>
+        <p class="font-formula text-[15px] leading-relaxed">m₁ = {c.m1} g<br />m₂ − m₃ = {c.mag} g<br /><b>d = 8,96</b></p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 9. Exame -->
+<section class={`${cartao} mt-6`}>
+  <h2 class={titulo2}>O que costuma sair no exame</h2>
+  <ul class="mt-5 grid gap-2.5">
+    {[
+      'Mostrar que <b>d = m(metal) / m(água)</b>, a partir de d = ρ(metal) / ρ(água).',
+      'Dizer a que corresponde <b>m₂ − m₃</b>.',
+      'Calcular <b>d</b> com três algarismos significativos e o <b>erro percentual</b>; identificar o metal pela tabela.',
+      'Comparar a <b>exatidão</b> dos resultados de vários grupos para o mesmo metal.',
+      'Classificar erros em <b>sistemáticos</b> ou <b>aleatórios</b> e prever se <b>d</b> aumenta ou diminui.',
+      'Dizer se o resultado mudaria com uma amostra de <b>maior massa</b> (não muda).',
+    ].map((e) => (
+      <li class="flex items-start gap-3 rounded-2xl bg-fundo px-5 py-4 text-[17px] leading-snug">
+        <svg class="mt-0.5 size-5 shrink-0 text-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+        <span set:html={e} />
+      </li>
+    ))}
+  </ul>
+</section>

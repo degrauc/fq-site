@@ -1,0 +1,16 @@
+---
+// Balança de laboratório, para usar DENTRO de um <svg> (devolve um <g>), numa cena de 160 × 150.
+// O prato está em y = 118: os objetos pousam aí. O visor mostra o texto dado (por ex. "m₂").
+interface Props {
+  visor: string;
+}
+const { visor } = Astro.props;
+---
+
+<g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="24" y="118" width="112" height="5" rx="2" class="fill-linha-forte stroke-tinta" />
+  <rect x="74" y="123" width="12" height="6" class="fill-trilho stroke-tinta" />
+  <rect x="16" y="129" width="128" height="19" rx="4" class="fill-trilho stroke-tinta" />
+  <rect x="48" y="131" width="64" height="15" rx="2" class="fill-tinta" stroke="none" />
+  <text x="80" y="143" text-anchor="middle" class="fill-white text-[13px] font-semibold" stroke="none">{visor}</text>
+</g>

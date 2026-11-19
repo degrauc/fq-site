@@ -1,0 +1,141 @@
+---
+// Cenas da AL "Densidade relativa de metais" (160 × 150), uma por passo ou peça de material.
+// Mesmo traço simples que os desenhos do teste de chama; água e metal nas cores reais.
+import PicnometroDesenho from './PicnometroDesenho.astro';
+import BalancaDesenho from './BalancaDesenho.astro';
+import { AGUA, AGUA_TRACO, METAL, METAL_TRACO } from './cores-materiais';
+
+export type Cena =
+  | 'encher' | 'tampa' | 'bolhas' | 'acertar' | 'secar'
+  | 'm1' | 'm2' | 'introduzir' | 'm3' | 'temperatura'
+  | 'mat-picnometro' | 'mat-balanca' | 'mat-metal' | 'mat-agua' | 'mat-papel' | 'mat-termometro';
+interface Props {
+  cena: Cena;
+  descricao?: string;
+}
+const { cena, descricao } = Astro.props;
+
+// Picnómetro pequeno, pousado no prato da balança (y = 118), centrado em x.
+const naBalanca = (x: number) => `translate(${x - 80 * 0.62} ${118 - 140 * 0.62}) scale(0.62)`;
+// Monte de pedaços de metal, pousado em (x, y).
+// "k" aumenta o monte (por ex. 1.6 quando o metal está sozinho no prato).
+const monte = (x: number, y: number, k = 1) => [
+  `M${x - 14 * k} ${y} l${4 * k} ${-7 * k} l${8 * k} ${k} l${2 * k} ${6 * k} z`,
+  `M${x - 2 * k} ${y} l${3 * k} ${-8 * k} l${9 * k} 0 l${2 * k} ${8 * k} z`,
+  `M${x - 8 * k} ${y - 6 * k} l${5 * k} ${-6 * k} l${7 * k} ${2 * k} l0 ${5 * k} l${-8 * k} ${k} z`,
+  `M${x + 8 * k} ${y} l${3 * k} ${-5 * k} l${6 * k} ${k} l${k} ${4 * k} z`,
+];
+const papel = 'fill-cartao stroke-linha-forte';
+---
+
+<svg viewBox="0 0 160 150" class="h-auto w-full" role={descricao ? 'img' : undefined} aria-label={descricao} aria-hidden={descricao ? undefined : 'true'} fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  {cena === 'encher' && (
+    <g>
+      <PicnometroDesenho tampa="fora" agua="transbordar" />
+      <!-- Esguicho a deitar água -->
+      <g transform="rotate(-35 128 34)">
+        <path d="M114 22 h28 v34 a4 4 0 0 1 -4 4 h-20 a4 4 0 0 1 -4 -4 z" class="fill-cartao stroke-tinta" />
+        <path d="M116 34 h24 v22 a3 3 0 0 1 -3 3 h-18 a3 3 0 0 1 -3 -3 z" fill={AGUA} />
+        <path d="M124 22 v-8 h8 v8" class="stroke-tinta" />
+      </g>
+      <path d="M112 26 C 100 30, 88 40, 82 56" stroke={AGUA_TRACO} stroke-width="3" />
+    </g>
+  )}
+
+  {cena === 'tampa' && <PicnometroDesenho tampa="a-entrar" agua="cheio" />}
+  {cena === 'bolhas' && (
+    <g>
+      <PicnometroDesenho tampa="posta" agua="acima" bolhas />
+      <circle cx="96" cy="104" r="22" class="stroke-tinta" stroke-width="3" />
+      <path d="M112 120 L132 140" class="stroke-tinta" stroke-width="6" />
+    </g>
+  )}
+  {cena === 'acertar' && (
+    <g>
+      <PicnometroDesenho tampa="posta" agua="traco" />
+      <rect x="86" y="2" width="34" height="20" rx="2" transform="rotate(18 103 12)" class={papel} />
+      <path d="M104 4 q 4 6 0 12" stroke={AGUA_TRACO} stroke-width="2" transform="rotate(18 103 12)" />
+      <text x="96" y="46" class="fill-errado-texto text-[10px] font-semibold" stroke="none">traço</text>
+      <path d="M95 42 L89 34" class="stroke-errado" stroke-width="1.2" />
+    </g>
+  )}
+  {cena === 'secar' && (
+    <g>
+      <PicnometroDesenho tampa="posta" agua="traco" />
+      <path d="M104 86 l26 -10 l14 36 l-26 10 z" class={papel} />
+      <path d="M112 92 l14 -5 M115 100 l14 -5 M118 108 l14 -5" class="stroke-linha" stroke-width="1.4" />
+    </g>
+  )}
+  {cena === 'introduzir' && (
+    <g>
+      <PicnometroDesenho tampa="fora" agua="transbordar" metal />
+      {monte(80, 34).map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+      <path d="M80 40 V52 M75 47 L80 53 L85 47" class="stroke-tinta-suave" />
+      <path d="M90 14 q 16 -8 30 4" class="stroke-tinta-suave" stroke-dasharray="3 4" />
+      <path d="M115 12 L121 19 L112 21" class="stroke-tinta-suave" />
+    </g>
+  )}
+
+  {cena === 'm1' && (
+    <g>
+      <BalancaDesenho visor="m₁" />
+      {monte(80, 118, 1.7).map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+    </g>
+  )}
+  {cena === 'm2' && (
+    <g>
+      <BalancaDesenho visor="m₂" />
+      <PicnometroDesenho transform={naBalanca(62)} tampa="posta" agua="traco" />
+      {monte(114, 118).map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+    </g>
+  )}
+  {cena === 'm3' && (
+    <g>
+      <BalancaDesenho visor="m₃" />
+      <PicnometroDesenho transform={naBalanca(80)} tampa="posta" agua="traco" metal />
+    </g>
+  )}
+  {cena === 'temperatura' && (
+    <g>
+      <path d="M40 50 v76 a6 6 0 0 0 6 6 h56 a6 6 0 0 0 6 -6 v-76" class="stroke-tinta" />
+      <path d="M41 70 h66 v56 a5 5 0 0 1 -5 5 h-56 a5 5 0 0 1 -5 -5 z" fill={AGUA} />
+      <rect x="84" y="14" width="10" height="104" rx="5" class="fill-cartao stroke-tinta" />
+      <circle cx="89" cy="118" r="8" class="fill-errado stroke-tinta" />
+      <rect x="87" y="70" width="4" height="46" class="fill-errado" stroke="none" />
+      {[30, 44, 58, 72, 86].map((y) => <path d={`M84 ${y} h4`} class="stroke-tinta" stroke-width="1.4" />)}
+      <text x="112" y="40" class="fill-tinta text-[16px] font-semibold" stroke="none">T</text>
+    </g>
+  )}
+
+  {cena === 'mat-picnometro' && <PicnometroDesenho tampa="posta" agua="traco" />}
+  {cena === 'mat-balanca' && <BalancaDesenho visor="0,00 g" />}
+  {cena === 'mat-metal' && (
+    <g>
+      {monte(56, 92, 1.8).map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+      {monte(106, 104, 1.6).map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
+    </g>
+  )}
+  {cena === 'mat-agua' && (
+    <g>
+      <path d="M58 52 h44 v76 a6 6 0 0 1 -6 6 h-32 a6 6 0 0 1 -6 -6 z" class="fill-cartao stroke-tinta" />
+      <path d="M60 70 h40 v58 a4 4 0 0 1 -4 4 h-32 a4 4 0 0 1 -4 -4 z" fill={AGUA} />
+      <path d="M72 52 v-10 h16 v10 M80 42 C 80 26, 96 20, 110 22" class="stroke-tinta" />
+    </g>
+  )}
+  {cena === 'mat-papel' && (
+    <g>
+      <ellipse cx="56" cy="88" rx="16" ry="34" class="fill-cartao stroke-tinta" />
+      <path d="M56 54 h52 c 9 0 16 15 16 34 s -7 34 -16 34 h-52" class="fill-cartao stroke-tinta" />
+      <ellipse cx="56" cy="88" rx="6" ry="12" class="fill-trilho stroke-tinta" />
+      <path d="M108 122 l20 14 h-30" class="fill-cartao stroke-tinta" />
+    </g>
+  )}
+  {cena === 'mat-termometro' && (
+    <g>
+      <rect x="74" y="14" width="12" height="108" rx="6" class="fill-cartao stroke-tinta" />
+      <circle cx="80" cy="126" r="9" class="fill-errado stroke-tinta" />
+      <rect x="78" y="64" width="4" height="56" class="fill-errado" stroke="none" />
+      {[28, 42, 56, 70, 84, 98].map((y) => <path d={`M74 ${y} h5`} class="stroke-tinta" stroke-width="1.4" />)}
+    </g>
+  )}
+</svg>
