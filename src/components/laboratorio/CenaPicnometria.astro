@@ -7,7 +7,7 @@ import { AGUA, AGUA_TRACO, METAL, METAL_TRACO } from './cores-materiais';
 
 export type Cena =
   | 'encher' | 'tampa' | 'bolhas' | 'acertar' | 'secar'
-  | 'm1' | 'm2' | 'introduzir' | 'm3' | 'temperatura'
+  | 'm1' | 'm2' | 'introduzir' | 'acertar-metal' | 'm3' | 'temperatura'
   | 'mat-picnometro' | 'mat-balanca' | 'mat-metal' | 'mat-agua' | 'mat-papel' | 'mat-termometro';
 interface Props {
   cena: Cena;
@@ -50,9 +50,9 @@ const papel = 'fill-cartao stroke-linha-forte';
       <path d="M112 120 L132 140" class="stroke-tinta" stroke-width="6" />
     </g>
   )}
-  {cena === 'acertar' && (
+  {(cena === 'acertar' || cena === 'acertar-metal') && (
     <g>
-      <PicnometroDesenho tampa="posta" agua="traco" />
+      <PicnometroDesenho tampa="posta" agua="traco" metal={cena === 'acertar-metal'} />
       <rect x="86" y="2" width="34" height="20" rx="2" transform="rotate(18 103 12)" class={papel} />
       <path d="M104 4 q 4 6 0 12" stroke={AGUA_TRACO} stroke-width="2" transform="rotate(18 103 12)" />
       <text x="96" y="46" class="fill-errado-texto text-[10px] font-semibold" stroke="none">traço</text>

@@ -16,7 +16,8 @@ interface Props {
 const { transform, tampa = 'posta', agua = 'traco', metal = false, bolhas = false, rotular = false } = Astro.props;
 
 
-const corpo = 'M68 60 V72 C 52 80, 46 92, 46 108 C 46 128, 60 140, 80 140 C 100 140, 114 128, 114 108 C 114 92, 108 80, 92 72 V60';
+// Corpo cónico, como na Fig. 16 do manual (frasco de vidro estreito em cima, largo em baixo).
+const corpo = 'M68 60 V74 L49 128 Q46 140 58 140 H102 Q114 140 111 128 L92 74 V60';
 const pecas = [
   'M60 132 l6 -7 l8 2 l1 7 l-8 3 z',
   'M76 135 l3 -8 l9 -1 l3 7 l-6 5 z',
@@ -38,7 +39,7 @@ const dy = tampa === 'a-entrar' ? -22 : 0;
   )}
 
   {metal && pecas.map((d) => <path d={d} fill={METAL} stroke={METAL_TRACO} stroke-width="1.4" />)}
-  {bolhas && [[60, 100], [98, 114], [86, 88], [70, 118]].map(([x, y]) => <circle cx={x} cy={y} r="3" class="fill-cartao" stroke={AGUA_TRACO} stroke-width="1.4" />)}
+  {bolhas && [[66, 104], [98, 116], [84, 92], [72, 122]].map(([x, y]) => <circle cx={x} cy={y} r="3" class="fill-cartao" stroke={AGUA_TRACO} stroke-width="1.4" />)}
 
   <!-- Frasco -->
   <path d={corpo} class="stroke-tinta" />
@@ -50,7 +51,7 @@ const dy = tampa === 'a-entrar' ? -22 : 0;
       <rect x="76" y="18" width="8" height="32" class="fill-cartao stroke-tinta" />
       {tampa === 'posta' && <rect x="77.6" y={agua === 'acima' ? 19 : 32} width="4.8" height={agua === 'acima' ? 31 : 18} fill={AGUA} stroke="none" />}
       {tampa === 'posta' && <rect x="73" y="51.5" width="14" height="19" fill={AGUA} stroke="none" opacity="0.7" />}
-      <path d="M68 8 L76 18 M92 8 L84 18" class="stroke-tinta" />
+      <path d="M66 4 L76 18 M94 4 L84 18 M66 4 H94" class="stroke-tinta" />
       {tampa === 'posta' && agua === 'acima' && (
         <g fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.2">
           <path d="M74 16 L86 16 L90 10 L70 10 Z" />
@@ -75,8 +76,8 @@ const dy = tampa === 'a-entrar' ? -22 : 0;
       <text x="124" y="35">traço de referência</text>
       <line x1="92" y1="58" x2="122" y2="58" class="stroke-linha-forte" stroke-width="1" />
       <text x="124" y="61">tampa</text>
-      <line x1="112" y1="104" x2="122" y2="104" class="stroke-linha-forte" stroke-width="1" />
-      <text x="124" y="107">frasco</text>
+      <line x1="104" y1="110" x2="122" y2="110" class="stroke-linha-forte" stroke-width="1" />
+      <text x="124" y="113">frasco</text>
     </g>
   )}
 </g>

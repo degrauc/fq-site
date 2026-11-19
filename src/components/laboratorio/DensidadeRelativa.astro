@@ -22,19 +22,21 @@ const material: { cena: Cena; nome: string; nota: string }[] = [
 ];
 
 const enchimento: { cena: Cena; letra: string; titulo: string; texto: string }[] = [
-  { cena: 'encher', letra: 'A', titulo: 'Encher', texto: 'Encher o picnómetro com água até que verta.' },
+  { cena: 'encher', letra: 'A', titulo: 'Encher', texto: 'Encher até que verta.' },
   { cena: 'tampa', letra: 'B', titulo: 'Tapar', texto: 'Inserir a tampa num movimento rápido, para evitar bolhas de ar. A água sobe acima do traço.' },
-  { cena: 'bolhas', letra: 'C', titulo: 'Ver se há bolhas', texto: 'Se houver bolhas de ar, repetir os passos anteriores.' },
-  { cena: 'acertar', letra: 'D', titulo: 'Acertar pelo traço', texto: 'Com papel absorvente, retirar o excesso até o nível ficar no traço.' },
-  { cena: 'secar', letra: 'E', titulo: 'Secar', texto: 'Secar bem o exterior do picnómetro com papel absorvente.' },
+  { cena: 'bolhas', letra: 'C', titulo: 'Verificar se há bolhas', texto: 'Verificar se existem bolhas de ar. Nesse caso, repetir os dois passos anteriores.' },
+  { cena: 'acertar', letra: 'D', titulo: 'Acertar pelo traço', texto: 'Usar papel absorvente para retirar o excesso de água até o nível ficar no traço.' },
+  { cena: 'secar', letra: 'E', titulo: 'Secar', texto: 'Secar bem o picnómetro com papel absorvente.' },
 ];
 
-const pesagens: { cena: Cena; titulo: string; texto: string }[] = [
-  { cena: 'm1', titulo: 'Pesar o metal: m₁', texto: 'Só a amostra de metal, seca.' },
-  { cena: 'm2', titulo: 'Pesar tudo junto: m₂', texto: 'Picnómetro cheio de água e o metal ao lado, no prato.' },
-  { cena: 'introduzir', titulo: 'Metal lá dentro', texto: 'Destapar e introduzir o metal. Sai água! Voltar a acertar pelo traço (A–E).' },
-  { cena: 'm3', titulo: 'Pesar de novo: m₃', texto: 'Picnómetro com água e o metal no seu interior.' },
-  { cena: 'temperatura', titulo: 'Medir a temperatura', texto: 'Registar a temperatura, T, da água.' },
+// Passos 3 a 8 do procedimento do manual (1 = quadro, 2 = enchimento A–E).
+const pesagens: { n: number; cena: Cena; titulo: string; texto: string }[] = [
+  { n: 3, cena: 'm1', titulo: 'Pesar o metal, m₁', texto: 'Pese o metal.' },
+  { n: 4, cena: 'm2', titulo: 'Pesar, metal fora, m₂', texto: 'Pese o picnómetro cheio de água juntamente com o metal no seu exterior.' },
+  { n: 5, cena: 'introduzir', titulo: 'Introduzir o metal', texto: 'Destape o picnómetro e introduza o metal no seu interior.' },
+  { n: 6, cena: 'acertar-metal', titulo: 'Acertar de novo', texto: 'Acerte novamente o nível de água pelo traço, com o metal no interior (passos B–E).' },
+  { n: 7, cena: 'm3', titulo: 'Pesar, metal dentro, m₃', texto: 'Pese o picnómetro com água e o metal no seu interior.' },
+  { n: 8, cena: 'temperatura', titulo: 'Medir a temperatura', texto: 'Meça a temperatura, T, da água.' },
 ];
 
 // Valores de referência do manual (20 °C, relativos à água a 4 °C).
@@ -51,11 +53,11 @@ const escala = (d: number) => (d / 12) * 100; // % da largura
 const virgula = (n: number) => n.toFixed(2).replace('.', ',');
 
 const erros: { titulo: string; efeito: '↓' | '↑' | '↑↓'; texto: string }[] = [
-  { titulo: 'Bolhas de ar', efeito: '↓', texto: 'Ocupam o lugar de água: m₃ fica menor, m₂ − m₃ maior e d menor.' },
-  { titulo: 'Exterior molhado ao pesar m₂', efeito: '↓', texto: 'm₂ fica maior, m₂ − m₃ maior e d menor.' },
-  { titulo: 'Exterior molhado ao pesar m₃', efeito: '↑', texto: 'm₃ fica maior, m₂ − m₃ menor e d maior.' },
-  { titulo: 'Nível mal acertado pelo traço', efeito: '↑↓', texto: 'O volume de água não é o mesmo nas duas pesagens: d sobe ou desce, conforme o caso.' },
-  { titulo: 'Água à temperatura ambiente', efeito: '↑', texto: 'O padrão é a água a 4 °C; a água a 20 °C é um pouco menos densa. O efeito é pequeno.' },
+  { titulo: 'Bolhas de ar na superfície do metal', efeito: '↓', texto: 'Na pesagem m₃, ocupam o lugar de água: m₃ fica menor, m₂ − m₃ maior e d menor.' },
+  { titulo: 'Picnómetro mal seco ao pesar m₂', efeito: '↓', texto: 'm₂ fica maior, m₂ − m₃ maior e d menor.' },
+  { titulo: 'Picnómetro mal seco ao pesar m₃', efeito: '↑', texto: 'm₃ fica maior, m₂ − m₃ menor e d maior.' },
+  { titulo: 'Nível acertado de forma pouco cuidadosa', efeito: '↑↓', texto: 'O volume de água não é o mesmo nas duas pesagens: d sobe ou desce, conforme o caso.' },
+  { titulo: 'Oscilações da temperatura', efeito: '↑↓', texto: 'A massa volúmica da água muda com a temperatura. Se oscila sempre no mesmo sentido, o desvio repete-se em todos os ensaios.' },
 ];
 
 // Alvos: o centro é o valor de referência. Cada ponto é um resultado de um grupo.
@@ -69,25 +71,31 @@ const ALVOS = [
 <!-- 1. A ideia -->
 <section class={cartao}>
   <h2 class={titulo2}>Densidade relativa</h2>
-  <p class={intro}>Compara a massa volúmica de um material com a da <b class="text-tinta">água a 4 °C</b> (1,00 g cm⁻³). Diz quantas vezes o material é mais denso do que a água.</p>
+  <p class={intro}>A <b class="text-tinta">massa volúmica</b> de um material é a sua massa por unidade de volume. A <b class="text-tinta">densidade relativa</b> compara-a com a de um padrão: para sólidos e líquidos, a <b class="text-tinta">água a 4 °C</b>, ρ<sub>H₂O (4 °C)</sub> = 1,00 g cm⁻³.</p>
   <div class="mt-6 grid grid-cols-[auto_1fr] items-center gap-8 max-md:grid-cols-1">
-    <svg viewBox="0 0 300 150" class="h-auto w-full max-w-[380px] max-md:mx-auto" role="img" aria-label="Um cubo de alumínio com 1 centímetro cúbico tem massa 2,70 g; um centímetro cúbico de água a 4 °C tem massa 1,00 g.">
-      {[
-        { x: 40, cor: ALUMINIO, traco: ALUMINIO_TRACO, nome: 'Alumínio', massa: '2,70 g' },
-        { x: 180, cor: AGUA, traco: AGUA_TRACO, nome: 'Água (4 °C)', massa: '1,00 g' },
-      ].map((c) => (
+    <figure class="grid gap-2 max-md:mx-auto">
+      <svg viewBox="0 0 300 150" class="h-auto w-full max-w-[380px]" role="img" aria-label="Um cubo de alumínio com 1 cm de aresta, a 20 °C, tem massa 2,70 g; um tubo de ensaio com 1 cm³ de água líquida a 4 °C tem massa 1,00 g.">
         <g stroke-linejoin="round">
-          <path d={`M${c.x} 40 l50 0 l20 -16 l-50 0 z`} fill={c.cor} stroke={c.traco} stroke-width="2" style="filter: brightness(1.08)" />
-          <path d={`M${c.x + 50} 40 l20 -16 l0 50 l-20 16 z`} fill={c.cor} stroke={c.traco} stroke-width="2" style="filter: brightness(0.9)" />
-          <rect x={c.x} y="40" width="50" height="50" fill={c.cor} stroke={c.traco} stroke-width="2" />
-          <text x={c.x + 35} y="118" text-anchor="middle" class="fill-tinta text-[14px] font-semibold">{c.nome}</text>
-          <text x={c.x + 35} y="138" text-anchor="middle" class="fill-tinta-suave text-[13px]">1 cm³ · {c.massa}</text>
+          <path d="M40 40 l50 0 l20 -16 l-50 0 z" fill={ALUMINIO} stroke={ALUMINIO_TRACO} stroke-width="2" style="filter: brightness(1.08)" />
+          <path d="M90 40 l20 -16 l0 50 l-20 16 z" fill={ALUMINIO} stroke={ALUMINIO_TRACO} stroke-width="2" style="filter: brightness(0.9)" />
+          <rect x="40" y="40" width="50" height="50" fill={ALUMINIO} stroke={ALUMINIO_TRACO} stroke-width="2" />
+          <text x="75" y="118" text-anchor="middle" class="fill-tinta text-[14px] font-semibold">Alumínio, Al (20 °C)</text>
+          <text x="75" y="138" text-anchor="middle" class="fill-tinta-suave text-[13px]">1 cm³ · m = 2,70 g</text>
         </g>
-      ))}
-    </svg>
+        <g fill="none" stroke-width="2.2" stroke-linecap="round">
+          <path d="M209 50 H231 V84 a11 11 0 0 1 -22 0 Z" fill={AGUA} stroke="none" />
+          <path d="M209 6 V84 a11 11 0 0 0 22 0 V6" class="stroke-tinta" />
+          <path d="M205 6 h4 M231 6 h4" class="stroke-tinta" />
+          <text x="220" y="118" text-anchor="middle" class="fill-tinta text-[14px] font-semibold" stroke="none">Água, H₂O (l) (4 °C)</text>
+          <text x="220" y="138" text-anchor="middle" class="fill-tinta-suave text-[13px]" stroke="none">1 cm³ · m = 1,00 g</text>
+        </g>
+      </svg>
+      <figcaption class="text-center text-[14px] text-tinta-suave">A 20 °C, o alumínio é 2,70 vezes mais denso do que a água líquida a 4 °C.</figcaption>
+    </figure>
     <div class="grid gap-3">
-      <p class={formula}>d = ρ(material) / ρ(água, 4 °C)</p>
-      <p class={formula}>d(alumínio) = 2,70 g cm⁻³ / 1,00 g cm⁻³ = 2,70</p>
+      <p class={formula}>ρ<sub>material</sub> = m<sub>material</sub> / V<sub>material</sub></p>
+      <p class={`${formula} bg-(--cor-suave)`}>d = ρ<sub>material</sub> / ρ<sub>H₂O (4 °C)</sub></p>
+      <p class={formula}>d<sub>Al</sub> = 2,70 g cm⁻³ / 1,00 g cm⁻³ = 2,70</p>
       <ul class="grid gap-2 text-[16px]">
         <li class="rounded-2xl bg-fundo px-4 py-3"><b>Não tem unidades</b>: é o quociente de duas grandezas iguais.</li>
         <li class="rounded-2xl bg-fundo px-4 py-3">É <b>numericamente igual</b> à massa volúmica em g cm⁻³.</li>
@@ -99,12 +107,12 @@ const ALVOS = [
 <!-- 2. O picnómetro -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Basta medir massas</h2>
-  <p class={intro}>Com o <b class="text-tinta">mesmo volume</b> de metal e de água, os volumes cortam-se e a densidade relativa é um quociente de massas. O picnómetro serve para encontrar a massa de água com o volume do metal.</p>
+  <p class={intro}>A densidade relativa pode ser determinada pelo quociente entre a <b class="text-tinta">massa de um material</b> e a <b class="text-tinta">massa de água que tenha o mesmo volume</b> desse material. Para encontrar essa massa de água usa-se um <b class="text-tinta">picnómetro de sólidos</b>: um frasco de vidro cuja tampa tem um traço de referência, pelo qual se acerta o nível da água antes e depois de se colocar o sólido no seu interior. É a técnica da <b class="text-tinta">picnometria</b>.</p>
   <div class="mt-6 grid grid-cols-[1fr_auto] items-center gap-8 max-md:grid-cols-1">
     <div class="grid gap-3">
-      <p class={formula}>d = (m<sub>metal</sub> / V) / (m<sub>água</sub> / V)</p>
-      <p class="text-center text-2xl text-tinta-suave" aria-hidden="true">↓</p>
-      <p class={`${formula} bg-(--cor-suave)`}>d = m<sub>metal</sub> / m<sub>água com o mesmo volume</sub></p>
+      <p class={formula}>d = ρ<sub>material</sub> / ρ<sub>H₂O (4 °C)</sub> = (m<sub>material</sub> / V) / (m<sub>H₂O (4 °C)</sub> / V)</p>
+      <p class="text-center text-[15px] text-tinta-suave">↓ o volume é o mesmo e corta-se</p>
+      <p class={`${formula} bg-(--cor-suave)`}>d<sub>material</sub> = m<sub>material</sub> / m<sub>H₂O (4 °C)</sub></p>
     </div>
     <svg viewBox="0 0 230 150" class="h-auto w-full max-w-[300px] max-md:mx-auto" role="img" aria-label="Picnómetro de sólidos: frasco de vidro com uma tampa que tem um traço de referência, pelo qual se acerta o nível da água.">
       <PicnometroDesenho tampa="posta" agua="traco" rotular />
@@ -130,8 +138,20 @@ const ALVOS = [
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Procedimento</h2>
 
-  <h3 class="mt-6 text-[19px] font-semibold">1. Encher o picnómetro</h3>
-  <p class="mt-1 text-[15px] text-tinta-suave">Faz-se antes de cada pesagem do picnómetro (m₂ e m₃).</p>
+  <h3 class="mt-6 text-[19px] font-semibold">1. Construir um quadro para registar as medições</h3>
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full min-w-[420px] border-separate border-spacing-1 text-center text-[15px]">
+      <thead>
+        <tr>{['Massa m₁ / g', 'Massa m₂ / g', 'Massa m₃ / g', 'Temperatura T / °C'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold">{c}</th>)}</tr>
+      </thead>
+      <tbody>
+        <tr>{[0, 1, 2, 3].map(() => <td class="rounded-xl bg-fundo px-3 py-3 text-tinta-suave">…</td>)}</tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="mt-8 text-[19px] font-semibold">2. Encher com água o picnómetro de sólidos</h3>
+  <p class="mt-1 text-[15px] text-tinta-suave">Enchimento do picnómetro (A–E). Volta a fazer-se no passo 6, já com o metal no interior.</p>
   <ol class="mt-4 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
     {enchimento.map((p) => (
       <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
@@ -145,15 +165,15 @@ const ALVOS = [
     ))}
   </ol>
 
-  <h3 class="mt-8 text-[19px] font-semibold">2. Medir as massas</h3>
-  <ol class="mt-4 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
-    {pesagens.map((p, k) => (
+  <h3 class="mt-8 text-[19px] font-semibold">3 a 8. Pesagens e temperatura</h3>
+  <ol class="mt-4 grid grid-cols-3 gap-3 max-sm:grid-cols-2">
+    {pesagens.map((p) => (
       <li class="grid content-start gap-3 rounded-2xl bg-fundo p-4">
         <div class="flex items-center gap-2.5">
-          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-tinta text-[15px] font-semibold text-white">{k + 1}</span>
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-tinta text-[15px] font-semibold text-white">{p.n}</span>
           <p lang="pt-PT" class="min-w-0 font-semibold leading-snug [hyphens:auto]">{p.titulo}</p>
         </div>
-        <div class="rounded-xl bg-cartao p-2"><CenaPicnometria cena={p.cena} /></div>
+        <div class="rounded-xl bg-cartao p-2"><div class="mx-auto max-w-[180px]"><CenaPicnometria cena={p.cena} /></div></div>
         <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
       </li>
     ))}
@@ -187,6 +207,7 @@ const ALVOS = [
     <p class={`${formula} bg-(--cor-suave)`}>d = m₁ / (m₂ − m₃)</p>
     <p class={formula}>m₁ = 22,40 g → d = 22,40 / 2,50 = 8,96</p>
   </div>
+  <p class="mt-3 rounded-2xl bg-fundo px-4 py-3 text-[15px]">Nas <b>questões pré-laboratoriais</b>, as mesmas três pesagens chamam-se <b>A</b>, <b>B</b> e <b>C</b>: m<sub>A</sub> = m₁ (metal), m<sub>B</sub> = m₂ (metal fora) e m<sub>C</sub> = m₃ (metal dentro). Então d = m<sub>A</sub> / (m<sub>B</sub> − m<sub>C</sub>).</p>
   <p class="mt-3 text-[15px] text-tinta-suave">Apresenta-se com <b class="text-tinta">três algarismos significativos</b>, como os dados. O erro percentual compara com o valor de referência: <span class="font-formula text-tinta">|d − d<sub>ref</sub>| / d<sub>ref</sub> × 100</span>.</p>
 </section>
 
@@ -211,6 +232,10 @@ const ALVOS = [
     ))}
   </div>
   <p class="mt-3 flex items-center gap-2 text-[14px] text-tinta-suave"><span class="h-4 w-0.5 bg-tinta"></span> o resultado do exemplo, d = 8,96: <b class="text-tinta">cobre</b></p>
+  <div class="mt-5 rounded-2xl bg-fundo px-4 py-3 text-[15px]">
+    <p>Se, para uma substância, o resultado se <b>afastar dos valores de referência</b>, tal pode dever-se:</p>
+    <ul class="mt-1 list-disc pl-5"><li>a <b>erros de medição</b>;</li><li>à amostra ser uma <b>mistura</b> e não uma substância.</li></ul>
+  </div>
 </section>
 
 <!-- 7. Erros -->
@@ -274,15 +299,18 @@ const ALVOS = [
 
 <!-- 9. Exame -->
 <section class={`${cartao} mt-6`}>
-  <h2 class={titulo2}>O que costuma sair no exame</h2>
+  <h2 class={titulo2}>O que te vão perguntar</h2>
+  <p class={intro}>O tipo de questões pré e pós-laboratoriais desta atividade, que também aparecem no exame.</p>
   <ul class="mt-5 grid gap-2.5">
     {[
-      'Mostrar que <b>d = m(metal) / m(água)</b>, a partir de d = ρ(metal) / ρ(água).',
-      'Dizer a que corresponde <b>m₂ − m₃</b>.',
-      'Calcular <b>d</b> com três algarismos significativos e o <b>erro percentual</b>; identificar o metal pela tabela.',
-      'Comparar a <b>exatidão</b> dos resultados de vários grupos para o mesmo metal.',
-      'Classificar erros em <b>sistemáticos</b> ou <b>aleatórios</b> e prever se <b>d</b> aumenta ou diminui.',
-      'Dizer se o resultado mudaria com uma amostra de <b>maior massa</b> (não muda).',
+      'A partir de d = ρ<sub>material</sub> / ρ<sub>água</sub>, mostrar que <b>d = m<sub>metal</sub> / m<sub>água</sub></b>.',
+      'Dizer a que corresponde a diferença de massa <b>m<sub>B</sub> − m<sub>C</sub></b> (ou m₂ − m₃).',
+      'Determinar <b>d</b> com <b>três algarismos significativos</b> e indicar o n.º de algarismos significativos de cada valor da tabela.',
+      'Calcular o <b>erro percentual</b> em relação ao valor de referência da tabela e interpretar o resultado.',
+      'Comparar a <b>exatidão</b> dos resultados obtidos por diferentes grupos para o mesmo metal.',
+      'Classificar erros em <b>aleatórios</b> ou <b>sistemáticos</b> e indicar erros que expliquem o afastamento do valor de referência.',
+      'Dizer se, com uma amostra de <b>maior massa</b>, o resultado seria maior, igual ou menor (igual).',
+      'Escrever uma frase com a <b>conclusão</b> do trabalho.',
     ].map((e) => (
       <li class="flex items-start gap-3 rounded-2xl bg-fundo px-5 py-4 text-[17px] leading-snug">
         <svg class="mt-0.5 size-5 shrink-0 text-certo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
