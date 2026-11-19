@@ -1,72 +1,115 @@
 ---
 codigo: "AL 1.3"
 titulo: "Densidade relativa de metais"
-resumo: "Determinar a densidade relativa de um metal com um picnómetro, avaliar o resultado com o erro percentual e identificar o metal."
+resumo: "Determinar a densidade relativa de um metal pela técnica da picnometria, avaliar a exatidão do resultado e identificar o metal."
 ano: 10
 competencia: q10-tp-picnometria
-objetivo: "Determinar, experimentalmente, a densidade relativa de metais por picnometria, avaliando os procedimentos e interpretando os resultados."
+objetivo: "Determinar a densidade relativa de um metal usando a técnica da picnometria."
 autoria: ia
 revisto: false
-notas_internas: "Rascunho rápido escrito com IA a 19 nov. 2026, em texto (sem desenhos). Confirmar a numeração (AL 1.3 do programa de Química do 10.º ano), o material e os valores de referência com um professor. Densidades relativas a cerca de 20 °C: Al 2,70; Zn 7,14; Fe 7,87; Cu 8,96; Pb 11,3. Exemplo: m₁ = 22,40 g, m₂ = 92,15 g, m₃ = 89,65 g → d = 8,96 (cobre)."
+notas_internas: "Escrito com IA a 19 nov. 2026, a seguir a «Atividade Laboratorial 3 — Densidade relativa de metais» do manual da autora (fotografias enviadas a 19 nov.): padrão água a 4 °C; picnómetro de sólidos com traço de referência na tampa; procedimento de enchimento A–E; pesagens m₁, m₂, m₃; tabela de referência do manual (20 °C, relativa à água a 4 °C). Confirmar com um professor: a numeração (o manual diz «Atividade Laboratorial 3»; no programa é a AL 1.3?) e a classificação dos erros (só se classificaram os casos inequívocos). Exemplo: m₁ = 22,40 g, m₂ = 92,15 g, m₃ = 89,65 g → d = 8,96 (cobre)."
 ---
 
 ## A ideia
 
-A **densidade relativa** de um metal é a razão entre a massa volúmica do metal e a da água, à mesma temperatura:
+A **massa volúmica** de um material é a massa por unidade de volume: **ρ = m / V**. Por exemplo, a 20 °C, o alumínio tem ρ = 2,70 g cm⁻³: cada centímetro cúbico de alumínio tem 2,70 g de massa.
 
-**d = ρ(metal) / ρ(água)**
+A **densidade relativa**, **d**, é o quociente entre a massa volúmica do material e a massa volúmica de um padrão. Para sólidos e líquidos, o padrão é a **água a 4 °C** (ρ = 1,00 g cm⁻³):
 
-Como é uma razão entre duas grandezas iguais, **não tem unidades**. Se volumes iguais tiverem massas m(metal) e m(água), então **d = m(metal) / m(água com o mesmo volume)**.
+**d = ρ(material) / ρ(água, 4 °C)**
 
-O problema é medir o volume de uma amostra de forma irregular (aparas, esferas, pedaços). O **picnómetro** resolve-o: o metal, ao entrar no picnómetro cheio de água, faz sair um volume de água igual ao seu. Basta medir a **massa da água que saiu**.
+Para o alumínio, d = 2,70 g cm⁻³ / 1,00 g cm⁻³ = **2,70**: o alumínio é 2,70 vezes mais denso do que a água a 4 °C.
+
+- A densidade relativa **não tem unidades** (é o quociente de duas grandezas iguais).
+- É **numericamente igual** à massa volúmica do material expressa em g cm⁻³.
+
+## Porque basta medir massas
+
+Se o volume do material e o volume de água forem **iguais** (V):
+
+d = ρ(material) / ρ(água) = (m(material) / V) / (m(água) / V) = **m(material) / m(água)**
+
+Ou seja, a densidade relativa é o quociente entre a **massa do material** e a **massa de água com o mesmo volume**.
+
+Para encontrar essa massa de água usa-se um **picnómetro de sólidos**: um frasco de vidro cuja tampa tem um **traço de referência**, pelo qual se acerta o nível da água antes e depois de se introduzir o sólido. O sólido ocupa o lugar de um volume de água igual ao seu. A esta técnica chama-se **picnometria**.
 
 ## Material
 
-- **Picnómetro de sólidos**, com tampa atravessada por um tubo capilar (garante que o volume interior é sempre o mesmo).
-- **Balança** (de preferência com resolução de 0,01 g ou 0,001 g).
-- **Amostras de metal** em pedaços pequenos (por exemplo, cobre, alumínio, ferro, zinco, chumbo).
-- **Água destilada**, à temperatura ambiente, e **termómetro**.
-- **Papel absorvente**, vareta ou pinça, conta-gotas.
+- Picnómetro de sólidos (tampa com traço de referência)
+- Balança
+- Amostra de metal (por exemplo, cobre, alumínio, ferro ou chumbo)
+- Água (de preferência destilada)
+- Papel absorvente
+- Termómetro
 
 ## Procedimento
 
-1. **Massa do metal, m₁.** Medir a massa da amostra de metal, seca.
-2. **Metal + picnómetro cheio de água, m₂.** Encher o picnómetro com água destilada, tapar (a água em excesso sai pelo capilar) e secar bem o exterior. Colocar na balança o picnómetro **e, ao lado, a amostra de metal**, e medir a massa do conjunto.
-3. **Picnómetro com o metal lá dentro, m₃.** Introduzir a amostra no picnómetro (sai água), voltar a encher, tapar, secar o exterior e medir a massa.
-4. **Repetir** o ensaio (ou usar outras amostras) e registar a temperatura da água.
+**Enchimento do picnómetro**
+
+- **A.** Encher o picnómetro com água até que verta.
+- **B.** Inserir a tampa num movimento rápido, para evitar bolhas de ar. A água sobe pela tampa, acima do traço.
+- **C.** Verificar se existem bolhas de ar. Se existirem, repetir os passos anteriores.
+- **D.** Com papel absorvente, retirar o excesso de água até o nível ficar acertado pelo traço.
+- **E.** Secar bem o exterior do picnómetro com papel absorvente.
+
+**Pesagens**
+
+1. Pesar o metal: **m₁**.
+2. Pesar o picnómetro cheio de água **juntamente com o metal no seu exterior** (ao lado, no prato da balança): **m₂**.
+3. Destapar o picnómetro e introduzir o metal no seu interior.
+4. Acertar novamente o nível da água pelo traço, com o metal lá dentro (passos A a E).
+5. Pesar o picnómetro com água e o metal no seu interior: **m₃**.
+6. Medir a temperatura, **T**, da água.
+
+Registar, para cada metal: m₁, m₂, m₃ e T.
 
 ## Cálculos
 
-- Massa de água que saiu (com o mesmo volume do metal): **m(água) = m₂ − m₃**
-- Densidade relativa do metal: **d = m₁ / (m₂ − m₃)**
-- Erro percentual: **erro (%) = |d(experimental) − d(referência)| / d(referência) × 100**
+- **m₂ − m₃** é a massa da água que saiu do picnómetro quando se introduziu o metal, ou seja, a massa de água com o **mesmo volume do metal**.
+- **d = m₁ / (m₂ − m₃)**
+- **Erro percentual = |d(experimental) − d(referência)| / d(referência) × 100**
 
-**Exemplo.** m₁ = 22,40 g; m₂ = 92,15 g; m₃ = 89,65 g.
-A água que saiu tem massa 92,15 − 89,65 = 2,50 g, pelo que d = 22,40 / 2,50 = **8,96**. O valor coincide com o do **cobre**.
+**Exemplo (cobre).** m₁ = 22,40 g; m₂ = 92,15 g; m₃ = 89,65 g.
+m₂ − m₃ = 2,50 g, pelo que d = 22,40 / 2,50 = **8,96** (três algarismos significativos). O valor coincide com o valor de referência do cobre: erro percentual de 0 %.
+Se outro grupo obtiver d = 8,72, o erro percentual é |8,72 − 8,96| / 8,96 × 100 = **2,7 %**: o resultado é menos **exato** (mais afastado do valor de referência).
 
-## Valores de referência (≈ 20 °C)
+## Valores de referência
 
-| Metal | Densidade relativa |
+Densidade relativa a 20 °C, em relação à água a 4 °C:
+
+| Metais e ligas metálicas | Densidade relativa, d |
 |---|---|
+| Aço (ferro + …) | 7,75 – 8,05 |
 | Alumínio | 2,70 |
-| Zinco | 7,14 |
-| Ferro | 7,87 |
+| Chumbo | 11,35 |
 | Cobre | 8,96 |
-| Chumbo | 11,3 |
+| Ferro | 7,87 |
+| Latão (cobre + zinco) | 8,40 – 8,73 |
+| Prata | 10,50 |
 
-## Cuidados e fontes de erro
+As **ligas** (aço, latão) são misturas: a sua densidade relativa é um intervalo, porque depende da composição.
 
-- **Bolhas de ar** junto ao metal: ocupam lugar de água, sai água a mais, m₂ − m₃ fica maior e **d fica menor** do que o real. Retiram-se agitando ligeiramente o picnómetro.
-- **Água no exterior** do picnómetro ou na tampa: altera as massas medidas. Secar sempre antes de pesar.
-- **Picnómetro mal cheio** (capilar sem água até ao topo): o volume interior não é o mesmo nas duas pesagens.
-- **Amostra molhada** na primeira pesagem: m₁ fica maior do que a massa do metal.
-- **Temperatura:** a massa volúmica da água varia com a temperatura, por isso o valor de referência deve ser o dessa temperatura.
-- A **resolução da balança** limita a precisão: com m₂ − m₃ pequeno (poucos gramas), um erro de 0,01 g pesa muito. Usar uma amostra com massa razoável ajuda.
+## Erros: o que faz d subir ou descer
 
-## O que costuma sair no exame
+- **Bolhas de ar** nas paredes do picnómetro ou na superfície do metal: ocupam o lugar de água, e o picnómetro com o metal fica com menos água. m₃ fica menor, m₂ − m₃ maior e **d menor** do que o real.
+- **Picnómetro mal seco** por fora numa pesagem: essa massa fica maior do que devia. Se for em m₂, d diminui; se for em m₃, d aumenta.
+- **Nível da água mal acertado pelo traço:** o volume de água deixa de ser o mesmo nas duas pesagens.
+- **Temperatura:** os valores de referência são em relação à água a 4 °C, mas o ensaio faz-se com água à temperatura ambiente, um pouco menos densa.
 
-- Escrever a expressão de cálculo **d = m₁ / (m₂ − m₃)** e explicar o significado de m₂ − m₃.
-- Explicar porque é que a densidade relativa **não tem unidades**.
-- Calcular o **erro percentual** e identificar o metal a partir de uma tabela.
-- Prever o efeito de um erro de procedimento (bolhas de ar, picnómetro molhado por fora) no valor de **d**: aumenta ou diminui?
-- Justificar o uso do **tubo capilar** na tampa do picnómetro.
+**Classificar os erros:**
+
+- **Sistemáticos:** afetam o resultado **sempre no mesmo sentido**, por exemplo, oscilações da temperatura da água e do metal sempre no mesmo sentido, ou uma balança mal calibrada. Não se eliminam repetindo o ensaio.
+- **Aleatórios:** afetam o resultado **ora num sentido, ora noutro**, por exemplo, acertar o nível da água pelo traço de forma pouco cuidadosa. Atenuam-se repetindo o ensaio e fazendo a média.
+
+## E se a amostra tivesse mais massa?
+
+O resultado seria **igual**. Com mais metal, m₁ e m₂ − m₃ aumentam na mesma proporção. A densidade relativa é uma **propriedade característica** da substância e não depende da quantidade de amostra. Por isso serve para identificar o metal.
+
+## Questões que costumam sair
+
+- Mostrar que **d = m(metal) / m(água)**, a partir de d = ρ(metal) / ρ(água).
+- Dizer a que corresponde **m₂ − m₃**.
+- Calcular **d** com três algarismos significativos e o **erro percentual**, e identificar o metal pela tabela.
+- Comparar a **exatidão** dos resultados de vários grupos para o mesmo metal.
+- Classificar erros em **sistemáticos** ou **aleatórios** e prever se **d** aumenta ou diminui.
+- Dizer se o resultado mudaria com uma amostra de **maior massa** (não muda).
