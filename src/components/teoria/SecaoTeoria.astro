@@ -11,7 +11,7 @@ interface Props {
 const { id, numero, titulo } = Astro.props;
 ---
 
-<section id={id} class="scroll-mt-20 rounded-[28px] bg-cartao p-8 max-md:p-5">
+<section id={id} class="min-w-0 scroll-mt-20 rounded-[28px] bg-cartao p-8 max-md:p-5">
   <header class="flex items-start gap-4">
     <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-(--cor) text-[17px] font-bold text-(--cor-sobre)" aria-hidden="true">{numero}</span>
     <div>

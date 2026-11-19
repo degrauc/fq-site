@@ -79,8 +79,10 @@ src/lib/teoria.ts           getTeorias(disciplina?), urlTeoria, teoriasDe (linke
 src/components/teoria/      shared: PaginaTeoria, ListaTeorias, Separadores (Desafios | Teoria), SecaoTeoria
                             (number, title, one key idea, a drawing; little reading). Colour = the chapter's
                             componente (.cor-fisica / .cor-quimica / .cor-matematica)
-src/components/teoria/ligacao/  "Ligação química" (10.º Química): CurvaEnergia (drag H–H distance), TiposLigacao
-                            (with "Testa-te"), TeoriaLigacaoQuimica (Lewis, geometry, parameters, intermolecular)
+src/components/teoria/ligacao/  "Ligação química" (10.º Química, 7 sections): CurvaEnergia (drag H–H distance),
+                            TiposLigacao (with "Testa-te"), ForcasIntermoleculares (3 force types + "which forces?"
+                            explorer), ForcasPropriedades (intra vs inter, boiling-point graphs, miscibility),
+                            TeoriaLigacaoQuimica = the page
 src/pages/desafios/teoria/  FQ theory: /desafios/teoria (list), /desafios/teoria/<id>
 ```
 

@@ -1,0 +1,183 @@
+---
+// Secção "Forças e propriedades" da teoria de Ligação química:
+// 1. dentro vs. entre moléculas (barras de energia, ordem de grandeza);
+// 2. pontos de ebulição em gráfico, com dois separadores: hidretos dos grupos 14 e 16
+//    (anomalia da água) e halogéneos (dispersão e estado físico a 25 °C);
+// 3. misturar ou não (água + etanol, água + hexano).
+// Valores de ponto de ebulição a 1 atm (°C).
+
+const ENERGIAS = [
+  { nome: 'Ligação covalente O–H', onde: 'dentro da molécula de água', valor: 463, texto: '463 kJ/mol', classe: 'bg-tinta' },
+  { nome: 'Ligação de hidrogénio', onde: 'entre moléculas de água', valor: 20, texto: '≈ 20 kJ/mol', classe: 'bg-quimica-tinta' },
+  { nome: 'Forças de Van der Waals', onde: 'entre moléculas pequenas', valor: 5, texto: '≈ 0,1 a 10 kJ/mol', classe: 'bg-linha-forte' },
+];
+
+// pos: onde fica a etiqueta em relação ao ponto (a = acima, b = abaixo; d = direita, e = esquerda),
+// escolhida para não tocar nas linhas.
+type Ponto = { f: string; t: number; estado?: string; pos?: 'ad' | 'ae' | 'bd' | 'be' };
+const GRAFICOS = {
+  hidretos: {
+    nome: 'Hidretos dos grupos 14 e 16',
+    descricao: 'Pontos de ebulição dos hidretos dos grupos 14 e 16, do período 2 ao 5. Grupo 14: CH₄ −161, SiH₄ −112, GeH₄ −88, SnH₄ −52 °C. Grupo 16: H₂O 100, H₂S −60, H₂Se −41, H₂Te −2 °C.',
+    tMin: -200, tMax: 120, marcas: [-200, -150, -100, -50, 0, 50, 100], ambiente: false,
+    series: [
+      { nome: 'Grupo 16', classe: 'quimica', pontos: [{ f: 'H₂O', t: 100 }, { f: 'H₂S', t: -60 }, { f: 'H₂Se', t: -41, pos: 'ae' }, { f: 'H₂Te', t: -2, pos: 'ae' }] as Ponto[] },
+      { nome: 'Grupo 14', classe: 'tinta', pontos: [{ f: 'CH₄', t: -161, pos: 'bd' }, { f: 'SiH₄', t: -112, pos: 'bd' }, { f: 'GeH₄', t: -88, pos: 'bd' }, { f: 'SnH₄', t: -52, pos: 'bd' }] as Ponto[] },
+    ],
+    ideia: 'Ao descer no grupo, as moléculas são maiores e as forças de dispersão mais intensas: o ponto de ebulição sobe. A <b>água</b> é a exceção: as <b class="text-quimica-tinta">ligações de hidrogénio</b> põem-na muito acima. Sem elas, estima-se que ferveria a cerca de −80 °C.',
+  },
+  halogeneos: {
+    nome: 'Halogéneos',
+    descricao: 'Pontos de ebulição dos halogéneos: F₂ −188, Cl₂ −34, Br₂ 59, I₂ 184 °C. A 25 °C, o flúor e o cloro são gases, o bromo é líquido e o iodo é sólido.',
+    tMin: -200, tMax: 250, marcas: [-200, -100, 0, 100, 200], ambiente: true,
+    series: [
+      { nome: 'Halogéneos', classe: 'fisica', pontos: [{ f: 'F₂', t: -188, pos: 'ae', estado: 'gás' }, { f: 'Cl₂', t: -34, pos: 'bd', estado: 'gás' }, { f: 'Br₂', t: 59, pos: 'ae', estado: 'líquido' }, { f: 'I₂', t: 184, pos: 'ae', estado: 'sólido' }] as Ponto[] },
+    ],
+    ideia: 'Moléculas apolares, só com forças de dispersão: quanto <b>maior</b> a molécula (mais eletrões), mais intensas são, e mais alto o ponto de ebulição. Por isso, a 25 °C, o flúor e o cloro são gases, o bromo é líquido e o iodo é sólido.',
+  },
+};
+
+const W = 640, H = 300, m = { esq: 64, dir: 96, cima: 24, baixo: 40 };
+const px = (i: number) => m.esq + 40 + i * ((W - m.esq - m.dir - 80) / 3);
+const desenho = (g: (typeof GRAFICOS)[keyof typeof GRAFICOS]) => {
+  const py = (t: number) => m.cima + ((g.tMax - t) / (g.tMax - g.tMin)) * (H - m.cima - m.baixo);
+  return { py };
+};
+const COR: Record<string, { linha: string; ponto: string; texto: string }> = {
+  quimica: { linha: 'stroke-quimica-tinta', ponto: 'fill-quimica stroke-quimica-tinta', texto: 'fill-quimica-tinta' },
+  tinta: { linha: 'stroke-tinta-suave', ponto: 'fill-cartao stroke-tinta-suave', texto: 'fill-tinta-suave' },
+  fisica: { linha: 'stroke-fisica', ponto: 'fill-fisica stroke-fisica-tinta', texto: 'fill-fisica-tinta' },
+};
+const menos = (t: number) => String(t).replace('-', '−');
+---
+
+<div class="grid gap-6">
+  <!-- 1. Dentro vs. entre moléculas -->
+  <div class="rounded-3xl bg-fundo p-5">
+    <p class="text-[15px] font-semibold">Dentro e entre moléculas <span class="font-normal text-tinta-suave">(ordem de grandeza)</span></p>
+    <ul class="mt-4 grid gap-3">
+      {ENERGIAS.map((e) => (
+        <li class="grid grid-cols-[minmax(0,15rem)_1fr_10.5rem] items-center gap-3 max-md:grid-cols-[1fr_auto]">
+          <span class="text-[15px]"><b>{e.nome}</b> <span class="block text-[13px] text-tinta-suave">{e.onde}</span></span>
+          <span class="h-5 rounded-md bg-trilho max-md:col-span-2 max-md:row-start-2"><span class={`block h-full min-w-1 rounded-md ${e.classe}`} style={`width: ${(e.valor / 463) * 100}%`}></span></span>
+          <span class="text-right font-formula text-[14px] tabular-nums">{e.texto}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 text-[15px]">Por isso, quando a água ferve, separam-se as <b>moléculas</b> (vencem-se as ligações de hidrogénio); as ligações O–H dentro de cada molécula <b>não se partem</b>.</p>
+  </div>
+
+  <!-- 2. Pontos de ebulição -->
+  <div data-ebulicao class="min-w-0 rounded-3xl bg-fundo p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-[15px] font-semibold">Ponto de ebulição (1 atm)</p>
+      <div class="flex w-fit gap-1 rounded-xl bg-trilho p-1 text-[14px]" role="group" aria-label="Gráfico">
+        {Object.entries(GRAFICOS).map(([id, g], i) => (
+          <button type="button" data-grafico-botao={id} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-lg px-3.5 py-1.5 aria-pressed:bg-cartao aria-pressed:font-semibold aria-pressed:shadow-[0_1px_4px_rgb(0_0_0/0.12)]">{g.nome}</button>
+        ))}
+      </div>
+    </div>
+
+    {Object.entries(GRAFICOS).map(([id, g], i) => {
+      const { py } = desenho(g);
+      return (
+        <div data-grafico={id} hidden={i !== 0} class="mt-4">
+          <!-- No telemóvel o gráfico mantém uma largura legível e desliza para o lado dentro do cartão. -->
+          <div class="mx-auto max-w-[680px] max-md:-mx-5 max-md:overflow-x-auto max-md:px-5">
+            <svg viewBox={`0 0 ${W} ${H}`} class="block h-auto w-full max-md:w-[540px] max-md:max-w-none" role="img" aria-label={g.descricao}>
+              {g.marcas.map((t) => (
+                <g>
+                  <line x1={m.esq} y1={py(t)} x2={W - m.dir} y2={py(t)} class={t === 0 ? 'stroke-linha-forte' : 'stroke-linha'} />
+                  <text x={m.esq - 8} y={py(t) + 4} text-anchor="end" class="fill-tinta-suave font-formula text-[13px]">{menos(t)}</text>
+                </g>
+              ))}
+              <text x="6" y="14" class="fill-tinta-suave text-[13px]">°C</text>
+              {[2, 3, 4, 5].map((p, k) => (
+                <text x={px(k)} y={H - 12} text-anchor="middle" class="fill-tinta-suave text-[13px]">{p}.º período</text>
+              ))}
+              {g.ambiente && (
+                <g>
+                  <line x1={m.esq} y1={py(25)} x2={W - m.dir} y2={py(25)} class="stroke-errado" stroke-width="1.5" stroke-dasharray="6 5" />
+                  <text x={W - m.dir} y={py(25) - 6} text-anchor="end" class="fill-errado-texto text-[12px] font-semibold">25 °C</text>
+                </g>
+              )}
+              {g.series.map((s) => (
+                <g>
+                  <polyline points={s.pontos.map((pt, k) => `${px(k)},${py(pt.t)}`).join(' ')} fill="none" class={COR[s.classe].linha} stroke-width="2.5" />
+                  {s.pontos.map((pt, k) => (
+                    <g>
+                      <circle cx={px(k)} cy={py(pt.t)} r="6.5" class={COR[s.classe].ponto} stroke-width="2" />
+                      {(() => {
+                        // O estado físico (halogéneos) fica numa segunda linha, do mesmo lado do nome.
+                        const pos = pt.pos ?? 'ad';
+                        const dir = pos.endsWith('d');
+                        const x = px(k) + (dir ? 11 : -11);
+                        const y = py(pt.t) + (pos.startsWith('a') ? (pt.estado ? -30 : -12) : 23);
+                        return (
+                          <g>
+                            <text x={x} y={y} text-anchor={dir ? 'start' : 'end'} class={`${COR[s.classe].texto} text-[14px] font-semibold`}>{pt.f} <tspan class="font-normal">{menos(pt.t)}</tspan></text>
+                            {pt.estado && <text x={x} y={y + 17} text-anchor={dir ? 'start' : 'end'} class="fill-tinta-suave text-[12px]">{pt.estado} a 25 °C</text>}
+                          </g>
+                        );
+                      })()}
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </svg>
+          </div>
+          {g.series.length > 1 && (
+            <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-tinta-suave">
+              {g.series.map((s) => (
+                <span class="flex items-center gap-2"><span class={`h-[3px] w-5 rounded ${s.classe === 'quimica' ? 'bg-quimica-tinta' : 'bg-tinta-suave'}`}></span>{s.nome}</span>
+              ))}
+            </p>
+          )}
+          <p class="mt-1 hidden text-[12px] text-tinta-suave max-md:block">Desliza o gráfico para o lado →</p>
+          <p class="mt-3 text-[15px] leading-snug" set:html={g.ideia} />
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- 3. Misturar ou não -->
+  <div class="rounded-3xl bg-fundo p-5">
+    <p class="text-[15px] font-semibold">Misturam-se ou não?</p>
+    <div class="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4 max-md:grid-cols-1">
+      <svg viewBox="0 0 200 150" class="block h-auto w-full max-w-[220px] max-md:mx-auto" role="img" aria-label="Dois tubos de ensaio: água com etanol forma uma só fase; água com hexano forma duas fases, com o hexano por cima.">
+        {[[50, 'água + etanol'], [150, 'água + hexano']].map(([x, rotulo], k) => (
+          <g>
+            <path d={`M ${Number(x) - 22} 10 L ${Number(x) - 22} 104 A 22 22 0 0 0 ${Number(x) + 22} 104 L ${Number(x) + 22} 10`} class="fill-cartao stroke-tinta-suave" stroke-width="2" />
+            {k === 0 ? (
+              <path d={`M ${Number(x) - 20} 40 L ${Number(x) - 20} 104 A 20 20 0 0 0 ${Number(x) + 20} 104 L ${Number(x) + 20} 40 Z`} class="fill-fisica-suave" />
+            ) : (
+              <g>
+                <path d={`M ${Number(x) - 20} 72 L ${Number(x) - 20} 104 A 20 20 0 0 0 ${Number(x) + 20} 104 L ${Number(x) + 20} 72 Z`} class="fill-fisica-suave" />
+                <rect x={Number(x) - 20} y="40" width="40" height="32" class="fill-matematica-suave" />
+                <line x1={Number(x) - 20} y1="72" x2={Number(x) + 20} y2="72" class="stroke-tinta-suave" stroke-width="1.5" />
+              </g>
+            )}
+            <text x={x} y="144" text-anchor="middle" class="fill-tinta-suave text-[11px]">{rotulo}</text>
+          </g>
+        ))}
+      </svg>
+      <div class="grid gap-3 text-[15px]">
+        <p><b>Água + etanol: uma só fase.</b> As moléculas de etanol (com um grupo O–H) formam ligações de hidrogénio com as de água.</p>
+        <p><b>Água + hexano: duas fases.</b> O hexano é apolar: as suas moléculas não formam ligações de hidrogénio com a água, e as moléculas de água mantêm-se juntas.</p>
+        <p class="text-tinta-suave">Regra prática: misturam-se substâncias com forças intermoleculares <b class="text-tinta">semelhantes</b>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-ebulicao]')) {
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-grafico-botao]')];
+    botoes.forEach((b) =>
+      b.addEventListener('click', () => {
+        botoes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        raiz.querySelectorAll<HTMLElement>('[data-grafico]').forEach((g) => (g.hidden = g.dataset.grafico !== b.dataset.graficoBotao));
+      }),
+    );
+  }
+</script>

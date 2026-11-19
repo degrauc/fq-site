@@ -1,0 +1,170 @@
+---
+// Secção "Forças entre moléculas" da teoria de Ligação química:
+// três cartões (dispersão, dipolo–dipolo, ligações de hidrogénio), cada um com um desenho,
+// e um "Experimenta": o aluno escolhe uma substância e vê o raciocínio
+// (É polar? Tem H ligado a N, O ou F?), as forças que atuam e o ponto de ebulição.
+// Cores, como no resto da página: ligações de hidrogénio a verde tracejado (quimica-tinta);
+// δ+ e δ− a tinta escura; atrações de Van der Waals a cinzento pontilhado.
+
+const SUBSTANCIAS = [
+  { f: 'CH₄', nome: 'metano', polar: false, hNOF: false, pe: -161, nota: 'Molécula tetraédrica e simétrica: apolar.' },
+  { f: 'CO₂', nome: 'dióxido de carbono', polar: false, hNOF: false, pe: -78, sublima: true, nota: 'Molécula linear e simétrica: apolar. A 1 atm não ferve: sublima a −78 °C.' },
+  { f: 'I₂', nome: 'iodo', polar: false, hNOF: false, pe: 184, nota: 'Apolar, mas a molécula é grande (muitos eletrões): as forças de dispersão são intensas.' },
+  { f: 'HCl', nome: 'cloreto de hidrogénio', polar: true, hNOF: false, pe: -85, nota: 'O H está ligado ao Cl, que não é N, O nem F.' },
+  { f: 'H₂S', nome: 'sulfureto de hidrogénio', polar: true, hNOF: false, pe: -60, nota: 'Angular, como a água, mas o H está ligado ao S.' },
+  { f: 'NH₃', nome: 'amoníaco', polar: true, hNOF: true, pe: -33, nota: 'H ligado a N, e o N tem um par não ligante.' },
+  { f: 'H₂O', nome: 'água', polar: true, hNOF: true, pe: 100, nota: 'H ligado a O, e o O tem dois pares não ligantes.' },
+  { f: 'HF', nome: 'fluoreto de hidrogénio', polar: true, hNOF: true, pe: 20, nota: 'H ligado a F.' },
+];
+
+const FORCAS = [
+  { id: 'dispersao', nome: 'Forças de dispersão', entre: 'Entre todas as moléculas', classe: 'bg-trilho text-tinta' },
+  { id: 'dipolo', nome: 'Dipolo–dipolo', entre: 'Entre moléculas polares', classe: 'bg-fisica-suave text-fisica-tinta' },
+  { id: 'hidrogenio', nome: 'Ligações de hidrogénio', entre: 'H ligado a N, O ou F', classe: 'bg-quimica-suave text-quimica-tinta' },
+];
+---
+
+<div class="grid gap-8">
+  <!-- Os três tipos de força -->
+  <ul class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+    <!-- Dispersão -->
+    <li class="grid content-start gap-3 rounded-3xl bg-fundo p-5">
+      <svg viewBox="0 0 240 120" class="block h-auto w-full" aria-hidden="true">
+        {[[62, 'instantâneo'], [178, 'induzido']].map(([cx, rotulo]) => (
+          <g>
+            <ellipse cx={cx} cy="52" rx="46" ry="28" class="fill-trilho stroke-linha-forte" stroke-width="1.5" />
+            <ellipse cx={Number(cx) - 18} cy="52" rx="22" ry="20" class="fill-linha-forte" opacity="0.7" />
+            <circle cx={Number(cx) - 14} cy="52" r="9" class="fill-tinta-suave" />
+            <circle cx={Number(cx) + 14} cy="52" r="9" class="fill-tinta-suave" />
+            <text x={Number(cx) - 34} y="22" text-anchor="middle" class="fill-tinta text-[13px] font-semibold">δ−</text>
+            <text x={Number(cx) + 34} y="22" text-anchor="middle" class="fill-tinta text-[13px] font-semibold">δ+</text>
+            <text x={cx} y="104" text-anchor="middle" class="fill-tinta-suave text-[12px]">dipolo {rotulo}</text>
+          </g>
+        ))}
+        <line x1="104" y1="52" x2="136" y2="52" class="stroke-tinta-suave" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" />
+      </svg>
+      <h3 class="text-[19px] font-semibold tracking-[-0.015em]">Forças de dispersão</h3>
+      <p class="text-[15px] leading-snug">Os eletrões estão sempre em movimento: por instantes, a molécula fica com um lado δ− e outro δ+, e induz o mesmo na vizinha.</p>
+      <p class="text-[14px] text-tinta-suave">Entre <b class="text-tinta">todas</b> as moléculas. Mais intensas em moléculas maiores (com mais eletrões).</p>
+    </li>
+
+    <!-- Dipolo–dipolo -->
+    <li class="grid content-start gap-3 rounded-3xl bg-fundo p-5">
+      <svg viewBox="0 0 240 120" class="block h-auto w-full" aria-hidden="true">
+        {[34, 138].map((x) => (
+          <g>
+            <line x1={x} y1="56" x2={x + 40} y2="56" class="stroke-tinta-suave" stroke-width="4" />
+            <circle cx={x} cy="56" r="12" class="fill-cartao stroke-linha-forte" stroke-width="2" />
+            <text x={x} y="61" text-anchor="middle" class="fill-tinta text-[13px] font-bold">H</text>
+            <circle cx={x + 44} cy="56" r="20" class="fill-quimica-clara stroke-quimica-tinta" stroke-width="2" />
+            <text x={x + 44} y="61" text-anchor="middle" class="fill-tinta text-[13px] font-bold">Cl</text>
+            <text x={x} y="28" text-anchor="middle" class="fill-tinta text-[13px] font-semibold">δ+</text>
+            <text x={x + 44} y="28" text-anchor="middle" class="fill-tinta text-[13px] font-semibold">δ−</text>
+          </g>
+        ))}
+        <line x1="100" y1="56" x2="124" y2="56" class="stroke-tinta-suave" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" />
+        <text x="120" y="104" text-anchor="middle" class="fill-tinta-suave text-[12px]">δ− de uma atrai o δ+ da outra</text>
+      </svg>
+      <h3 class="text-[19px] font-semibold tracking-[-0.015em]">Dipolo–dipolo</h3>
+      <p class="text-[15px] leading-snug">Moléculas polares têm um lado sempre δ+ e outro sempre δ−: o lado δ− de uma atrai o lado δ+ da outra.</p>
+      <p class="text-[14px] text-tinta-suave">Entre moléculas <b class="text-tinta">polares</b> (HCl, H₂S), somam-se às de dispersão.</p>
+    </li>
+
+    <!-- Ligações de hidrogénio -->
+    <li class="grid content-start gap-3 rounded-3xl bg-quimica-suave/60 p-5">
+      <svg viewBox="0 0 240 120" class="block h-auto w-full" aria-hidden="true">
+        <!-- água da esquerda: O com dois H, um deles apontado para a direita -->
+        <line x1="60" y1="54" x2="96" y2="54" class="stroke-tinta-suave" stroke-width="4" />
+        <line x1="60" y1="54" x2="44" y2="86" class="stroke-tinta-suave" stroke-width="4" />
+        <circle cx="60" cy="54" r="18" class="fill-quimica stroke-quimica-tinta" stroke-width="2" />
+        <text x="60" y="59" text-anchor="middle" class="fill-quimica-sobre text-[13px] font-bold">O</text>
+        <circle cx="98" cy="54" r="11" class="fill-cartao stroke-linha-forte" stroke-width="2" />
+        <text x="98" y="59" text-anchor="middle" class="fill-tinta text-[12px] font-bold">H</text>
+        <circle cx="42" cy="90" r="11" class="fill-cartao stroke-linha-forte" stroke-width="2" />
+        <text x="42" y="95" text-anchor="middle" class="fill-tinta text-[12px] font-bold">H</text>
+        <!-- ligação de hidrogénio -->
+        <line x1="110" y1="54" x2="142" y2="54" class="stroke-quimica-tinta" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" />
+        <!-- água da direita: par não ligante virado para o H -->
+        <g class="fill-quimica-tinta"><circle cx="146" cy="49" r="2.6" /><circle cx="146" cy="59" r="2.6" /></g>
+        <line x1="168" y1="54" x2="196" y2="30" class="stroke-tinta-suave" stroke-width="4" />
+        <line x1="168" y1="54" x2="196" y2="80" class="stroke-tinta-suave" stroke-width="4" />
+        <circle cx="168" cy="54" r="18" class="fill-quimica stroke-quimica-tinta" stroke-width="2" />
+        <text x="168" y="59" text-anchor="middle" class="fill-quimica-sobre text-[13px] font-bold">O</text>
+        <circle cx="198" cy="28" r="11" class="fill-cartao stroke-linha-forte" stroke-width="2" />
+        <text x="198" y="33" text-anchor="middle" class="fill-tinta text-[12px] font-bold">H</text>
+        <circle cx="198" cy="82" r="11" class="fill-cartao stroke-linha-forte" stroke-width="2" />
+        <text x="198" y="87" text-anchor="middle" class="fill-tinta text-[12px] font-bold">H</text>
+        <text x="126" y="112" text-anchor="middle" class="fill-quimica-tinta text-[12px] font-semibold">ligação de hidrogénio</text>
+      </svg>
+      <h3 class="text-[19px] font-semibold tracking-[-0.015em]">Ligações de hidrogénio</h3>
+      <p class="text-[15px] leading-snug">Um H ligado a N, O ou F fica muito δ+ e é atraído por um par não ligante de um N, O ou F de outra molécula.</p>
+      <p class="text-[14px] text-tinta-suave">As <b class="text-tinta">mais intensas</b> das três (H₂O, NH₃, HF).</p>
+    </li>
+  </ul>
+  <p class="-mt-4 text-[14px] text-tinta-suave">As forças de dispersão e as de dipolo–dipolo são <b class="text-tinta">forças de Van der Waals</b>. Entre uma molécula polar e uma apolar há ainda forças dipolo–dipolo induzido.</p>
+
+  <!-- Experimenta: que forças atuam? -->
+  <div data-forcas data-substancias={JSON.stringify(SUBSTANCIAS)} class="rounded-3xl bg-fundo p-6 max-md:p-5">
+    <p class="flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Que forças atuam entre estas moléculas?
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Substância">
+      {SUBSTANCIAS.map((s, i) => (
+        <button type="button" data-sub={i} class="rounded-full border border-linha-forte bg-cartao px-4 py-1.5 text-[16px] font-semibold transition hover:border-tinta aria-pressed:border-(--cor-tinta) aria-pressed:bg-(--cor) aria-pressed:text-(--cor-sobre)">{s.f}</button>
+      ))}
+    </div>
+
+    <div class="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 max-md:grid-cols-1" aria-live="polite">
+      <div class="grid content-start gap-3">
+        <p><span data-formula class="text-[40px] leading-none font-bold tracking-[-0.02em]"></span> <span data-nome class="text-[15px] text-tinta-suave"></span></p>
+        <p class="flex items-start gap-3 rounded-2xl bg-cartao px-4 py-3 text-[15px]">
+          <span data-r-polar class="shrink-0 font-semibold"></span><span><b>1. É polar?</b> <span data-t-polar class="text-tinta-suave"></span></span>
+        </p>
+        <p class="flex items-start gap-3 rounded-2xl bg-cartao px-4 py-3 text-[15px]">
+          <span data-r-h class="shrink-0 font-semibold"></span><span><b>2. Tem H ligado a N, O ou F?</b> <span data-t-h class="text-tinta-suave"></span></span>
+        </p>
+        <p data-nota class="px-1 text-[14px] text-tinta-suave"></p>
+      </div>
+      <div class="grid content-start gap-2.5">
+        <p class="text-[13px] font-semibold text-tinta-suave">Forças entre as moléculas</p>
+        {FORCAS.map((f) => (
+          <p data-forca={f.id} class={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-[15px] transition data-[ativa=nao]:bg-cartao data-[ativa=nao]:text-tinta-suave/50 data-[ativa=nao]:line-through ${f.classe}`}>
+            <span><b>{f.nome}</b> <span class="text-[13px] opacity-80">· {f.entre}</span></span>
+            <span data-marca class="font-bold"></span>
+          </p>
+        ))}
+        <p class="mt-2 text-[15px]"><span data-pe-rotulo>Ponto de ebulição</span> <span data-pe class="font-formula text-[18px] font-semibold"></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Sub = { f: string; nome: string; polar: boolean; hNOF: boolean; pe: number; sublima?: boolean; nota: string };
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-forcas]')) {
+    const subs: Sub[] = JSON.parse(raiz.dataset.substancias!);
+    const q = (s: string) => raiz.querySelector<HTMLElement>(s)!;
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-sub]')];
+    const mostrar = (i: number) => {
+      const s = subs[i];
+      botoes.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      q('[data-formula]').textContent = s.f;
+      q('[data-nome]').textContent = s.nome;
+      q('[data-r-polar]').textContent = s.polar ? '✓ Sim' : '✗ Não';
+      q('[data-t-polar]').textContent = s.polar ? 'Há forças dipolo–dipolo.' : 'Só forças de dispersão.';
+      q('[data-r-h]').textContent = s.hNOF ? '✓ Sim' : '✗ Não';
+      q('[data-t-h]').textContent = s.hNOF ? 'Há ligações de hidrogénio.' : 'Não há ligações de hidrogénio.';
+      q('[data-nota]').textContent = s.nota;
+      const ativas: Record<string, boolean> = { dispersao: true, dipolo: s.polar, hidrogenio: s.hNOF };
+      raiz.querySelectorAll<HTMLElement>('[data-forca]').forEach((el) => {
+        const a = ativas[el.dataset.forca!];
+        el.dataset.ativa = a ? 'sim' : 'nao';
+        el.querySelector('[data-marca]')!.textContent = a ? '✓' : '';
+      });
+      q('[data-pe-rotulo]').textContent = s.sublima ? 'Sublima a' : 'Ponto de ebulição';
+      q('[data-pe]').textContent = `${String(s.pe).replace('-', '−')} °C`;
+    };
+    botoes.forEach((b) => b.addEventListener('click', () => mostrar(Number(b.dataset.sub))));
+    mostrar(6); // começa na água
+  }
+</script>
