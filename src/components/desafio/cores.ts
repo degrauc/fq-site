@@ -19,7 +19,8 @@ export const preenchimento: Record<Cor, string> = {
 };
 
 // 2.5 → "2,5"
-export const num = (n: number) => String(n).replace('.', ',');
+// Número em português: vírgula decimal e sinal de menos verdadeiro (−, não o hífen).
+export const num = (n: number) => String(n).replace('.', ',').replace('-', '−');
 
 // Seta de (x1,y1) para (x2,y2): devolve o caminho da linha e o da ponta.
 export function seta(x1: number, y1: number, x2: number, y2: number, ponta = 9) {

@@ -62,5 +62,13 @@
   "troca-seno-cosseno": "Trocar o seno com o cosseno (o seno é a ordenada, o cosseno a abcissa)",
   "modelo-sem-centro": "Esquecer a posição do centro ao modelar uma rotação",
   "conversao-graus-radianos": "Converter graus em radianos (180° = π rad)",
-  "mesmo-seno-suplementar": "Ângulos com o mesmo seno: α e 180° − α (não −α)"
+  "mesmo-seno-suplementar": "Ângulos com o mesmo seno: α e 180° − α (não −α)",
+
+  "curva-energia-ligacao": "Ler a curva de energia: comprimento e energia de ligação, atrações e repulsões",
+  "energia-por-mole-vs-molecula": "Energia por mole e energia por molécula (constante de Avogadro)",
+  "contar-pares-lewis": "Contar pares ligantes e não ligantes numa estrutura de Lewis",
+  "eletroes-valencia-vs-totais": "Na estrutura de Lewis só entram os eletrões de valência",
+  "comprimento-energia-ligacao": "Mais pares partilhados: ligação mais forte e mais curta",
+  "tipo-ligacao-elementos": "Tipo de ligação a partir dos elementos (metais e não metais)",
+  "transferencia-eletroes-ionica": "Na ligação iónica há transferência de eletrões do metal para o não metal"
 }
