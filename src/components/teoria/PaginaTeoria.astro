@@ -10,6 +10,7 @@ import Cabecalho from '../Cabecalho.astro';
 import Rodape from '../Rodape.astro';
 import TeoriaCirculoTrigonometrico from '../matematica/TeoriaCirculoTrigonometrico.astro';
 import TeoriaReducaoPrimeiroQuadrante from '../matematica/TeoriaReducaoPrimeiroQuadrante.astro';
+import TeoriaFuncoesTrigonometricas from '../matematica/TeoriaFuncoesTrigonometricas.astro';
 import TeoriaLigacaoQuimica from './ligacao/TeoriaLigacaoQuimica.astro';
 import { capituloDe, disciplinaDaTeoria, urlsDisciplina, type Teoria } from '../../lib/teoria';
 import { nomeComponente } from '../../lib/competencias';
@@ -30,6 +31,7 @@ const etiqueta = disciplina === 'matematica' ? urls.nome : nomeComponente[capitu
 const PAGINAS = {
   'circulo-trigonometrico': TeoriaCirculoTrigonometrico,
   'reducao-primeiro-quadrante': TeoriaReducaoPrimeiroQuadrante,
+  'funcoes-trigonometricas': TeoriaFuncoesTrigonometricas,
   'ligacao-quimica': TeoriaLigacaoQuimica,
 };
 const Pagina = interativo ? PAGINAS[interativo] : undefined;

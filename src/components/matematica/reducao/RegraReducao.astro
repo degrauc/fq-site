@@ -5,54 +5,84 @@
 // Nada fica guardado no perfil.
 ---
 
-<div data-regra class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-8">
-  <!-- A regra, em dois passos -->
-  <div class="grid gap-4">
-    <div class="rounded-2xl bg-fundo p-5">
-      <p class="flex items-center gap-3 text-[19px] font-semibold">
-        <span class="flex size-8 items-center justify-center rounded-full bg-tinta text-[16px] text-white">1</span>
+<div data-regra class="grid gap-8">
+  <!-- A regra, em dois passos (em cima e em grande: é a parte que ensina) -->
+  <div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+    <div class="rounded-2xl bg-fundo p-6 max-md:p-5">
+      <p class="flex items-center gap-3 text-[24px] font-bold tracking-[-0.01em]">
+        <span class="flex size-9 items-center justify-center rounded-full bg-tinta text-[18px] text-white">1</span>
         Que função?
       </p>
-      <div class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5">
+      <div class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-6 max-md:gap-4">
         <!-- eixo deitado = fica; eixo em pé = troca -->
-        <svg viewBox="-88 -74 176 148" class="w-[150px]" aria-hidden="true">
+        <svg viewBox="-92 -80 184 160" class="w-[190px] max-md:w-[130px]" aria-hidden="true">
           <circle r="50" fill="none" class="stroke-linha-forte" stroke-width="1.5" />
-          <line x1="-62" y1="0" x2="62" y2="0" class="stroke-tinta" stroke-width="4" stroke-linecap="round" />
-          <line x1="0" y1="-62" x2="0" y2="62" class="stroke-matematica" stroke-width="4" stroke-linecap="round" />
-          <g class="text-[13px] font-bold">
-            <text x="-66" y="-6" text-anchor="end" class="fill-tinta">π</text>
-            <text x="66" y="-6" class="fill-tinta">2π</text>
-            <text x="8" y="-56" class="fill-matematica-tinta">π/2</text>
-            <text x="8" y="66" class="fill-matematica-tinta">3π/2</text>
+          <line x1="-62" y1="0" x2="62" y2="0" class="stroke-tinta" stroke-width="5" stroke-linecap="round" />
+          <line x1="0" y1="-62" x2="0" y2="62" class="stroke-matematica" stroke-width="5" stroke-linecap="round" />
+          <g class="text-[17px] font-bold">
+            <text x="-68" y="6" text-anchor="end" class="fill-tinta">π</text>
+            <text x="68" y="6" class="fill-tinta">2π</text>
+            <text x="0" y="-68" text-anchor="middle" class="fill-matematica-tinta">π/2</text>
+            <text x="0" y="80" text-anchor="middle" class="fill-matematica-tinta">3π/2</text>
           </g>
         </svg>
-        <div class="grid gap-3 text-[18px]">
-          <p><b>π, 2π</b> (eixo deitado)<br /><span class="font-semibold">fica a mesma</span></p>
-          <p><b class="text-matematica-tinta">π/2, 3π/2</b> (eixo em pé)<br /><span class="font-semibold">troca: <span class="text-fisica-tinta">sen</span> ↔ <span class="text-quimica-tinta">cos</span></span></p>
+        <div class="grid gap-5">
+          <div>
+            <p class="text-[20px] font-semibold text-tinta-suave max-md:text-[18px]">π, 2π</p>
+            <p class="text-[26px] leading-tight font-bold max-md:text-[22px]">fica igual</p>
+            <p class="text-[20px] font-semibold max-md:text-[18px]"><span class="text-fisica-tinta">sen</span> → <span class="text-fisica-tinta">sen</span></p>
+          </div>
+          <div>
+            <p class="text-[20px] font-semibold text-matematica-tinta max-md:text-[18px]">π/2, 3π/2</p>
+            <p class="text-[26px] leading-tight font-bold max-md:text-[22px]">troca</p>
+            <p class="text-[20px] font-semibold max-md:text-[18px]"><span class="text-fisica-tinta">sen</span> ↔ <span class="text-quimica-tinta">cos</span></p>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="rounded-2xl bg-fundo p-5">
-      <p class="flex items-center gap-3 text-[19px] font-semibold">
-        <span class="flex size-8 items-center justify-center rounded-full bg-tinta text-[16px] text-white">2</span>
+    <div class="rounded-2xl bg-fundo p-6 max-md:p-5">
+      <p class="flex items-center gap-3 text-[24px] font-bold tracking-[-0.01em]">
+        <span class="flex size-9 items-center justify-center rounded-full bg-tinta text-[18px] text-white">2</span>
         Que sinal?
       </p>
-      <p class="mt-3 text-[18px] leading-snug">
-        Imagina α <b>pequenino</b> (1.º quadrante). Vê <b>onde cai</b> o ângulo e usa o sinal da função <b>do início</b> nesse quadrante.
+      <div class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-6 max-md:grid-cols-1 max-md:justify-items-center max-md:gap-4">
+        <!-- Exemplo: α pequenino (20°) → π − α cai no 2.º quadrante -->
+        <svg viewBox="-80 -80 160 160" class="w-[190px] max-md:w-[170px]" aria-hidden="true">
+          <path d="M 0 0 L 0 -60 A 60 60 0 0 0 -60 0 Z" class="fill-matematica-suave" />
+          <line x1="-72" y1="0" x2="72" y2="0" class="stroke-linha-forte" stroke-width="1.2" />
+          <line x1="0" y1="-72" x2="0" y2="72" class="stroke-linha-forte" stroke-width="1.2" />
+          <circle r="60" fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+          <line x1="0" y1="0" x2="56.4" y2="-20.5" class="stroke-tinta" stroke-width="1.5" />
+          <line x1="0" y1="0" x2="-56.4" y2="-20.5" class="stroke-tinta" stroke-width="1.5" stroke-dasharray="4 3" />
+          <path d="M 18 0 A 18 18 0 0 0 16.9 -6.2" fill="none" class="stroke-matematica-tinta" stroke-width="2" />
+          <circle cx="56.4" cy="-20.5" r="5.5" class="fill-tinta" />
+          <circle cx="-56.4" cy="-20.5" r="5.5" class="fill-cartao stroke-tinta" stroke-width="2" />
+          <text x="66" y="-22" class="fill-matematica-tinta text-[15px] font-bold">α</text>
+          <text x="-18" y="-40" text-anchor="middle" class="fill-matematica-tinta text-[15px] font-bold">2.º</text>
+          <text x="-50" y="-34" text-anchor="middle" class="fill-tinta text-[14px] font-bold">π − α</text>
+        </svg>
+        <ol class="grid gap-2.5 text-[20px] leading-snug font-semibold max-md:justify-self-stretch max-md:text-[18px]">
+          <li><span class="text-tinta-suave">a)</span> α <b class="font-bold">pequenino</b></li>
+          <li><span class="text-tinta-suave">b)</span> vê <b class="font-bold">onde cai</b></li>
+          <li><span class="text-tinta-suave">c)</span> sinal da função <b class="font-bold">do início</b> nesse quadrante</li>
+        </ol>
+      </div>
+      <p class="mt-5 rounded-xl bg-cartao px-4 py-3 text-[20px] font-semibold max-md:text-[18px]">
+        <span class="text-quimica-tinta">cos</span>(π − α): cai no 2.º, <span class="text-quimica-tinta">cos</span> é − → <b class="font-bold whitespace-nowrap">−<span class="text-quimica-tinta">cos</span> α</b>
       </p>
     </div>
   </div>
 
   <!-- Testa-te -->
-  <div aria-live="polite">
+  <div aria-live="polite" class="border-t border-linha pt-8">
     <p class="flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
       <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Testa-te</span>
       <span data-pontos class="tabular-nums"></span>
     </p>
     <p data-pergunta class="mt-3 text-[34px] leading-tight font-bold tracking-[-0.02em] max-md:text-[28px]"></p>
-    <div data-opcoes class="mt-5 grid grid-cols-2 gap-2.5"></div>
-    <div data-explicacao class="mt-5 grid gap-2" hidden></div>
+    <div data-opcoes class="mt-5 grid grid-cols-4 gap-2.5 max-md:grid-cols-2"></div>
+    <div data-explicacao class="mt-5 grid max-w-2xl gap-2" hidden></div>
     <button type="button" data-outra class="mt-5 rounded-full bg-primaria px-5 py-2.5 text-[17px] text-white transition hover:bg-primaria/90" hidden>Outra pergunta</button>
   </div>
 </div>
