@@ -1,6 +1,6 @@
 ---
 titulo: "Redução ao 1.º quadrante"
-resumo: "Os ângulos −α, π ± α, π/2 ± α e 3π/2 ± α dão pontos simétricos de P. Vê as fórmulas a nascer do desenho e usa-as para calcular valores exatos, simplificar, demonstrar e resolver problemas."
+resumo: "Os ângulos associados a α dão pontos simétricos de P, e daí saem todas as fórmulas. Usa-as para calcular valores exatos, simplificar e resolver problemas."
 ano: 11
 competencias:
   - m11-trig-relacoes
