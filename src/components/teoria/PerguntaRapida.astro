@@ -1,0 +1,103 @@
+---
+// "Prevê primeiro": uma pergunta rápida antes de mostrar a explicação.
+// Investigação: tentar adivinhar antes de ver a resposta aumenta a curiosidade e ajuda
+// a lembrar a resposta certa, desde que ela apareça logo a seguir (pretesting).
+// Como funciona: o aluno escolhe uma opção → vê se acertou (opção errada com o seu "porquê")
+// e o conteúdo do slot aparece. Um só clique, sem penalização. Nada fica guardado no perfil.
+interface Opcao {
+  texto: string;
+  certo?: boolean;
+  feedback?: string; // porquê (sobretudo nas erradas: o erro comum que leva a esta opção)
+}
+interface Props {
+  pergunta: string;
+  opcoes: Opcao[];
+}
+const { pergunta, opcoes } = Astro.props;
+---
+
+<div data-pergunta-rapida>
+  <div class="rounded-2xl bg-fundo p-6 max-md:p-5">
+    <p class="flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Prevê</span> Antes de ver, arrisca
+    </p>
+    <p class="mt-3 text-[24px] leading-snug font-semibold tracking-[-0.015em] max-md:text-[20px]">{pergunta}</p>
+    <div class="mt-5 flex flex-wrap gap-2.5" role="group" aria-label="Opções">
+      {opcoes.map((o, i) => (
+        <button
+          type="button"
+          data-opcao={i}
+          data-certo={o.certo ? '' : undefined}
+          class="opcao min-w-20 rounded-2xl bg-cartao px-5 py-3 text-[20px] font-semibold tabular-nums ring-1 ring-linha transition hover:ring-linha-forte"
+        >
+          {o.texto}
+        </button>
+      ))}
+    </div>
+    <p data-feedback class="mt-4 rounded-2xl px-4 py-3 text-[17px]" hidden aria-live="polite"></p>
+  </div>
+
+  <div data-revelar class="mt-6" hidden>
+    <slot />
+  </div>
+
+  <script type="application/json" data-feedbacks set:html={JSON.stringify(opcoes.map((o) => o.feedback ?? ''))} />
+</div>
+
+<style>
+  .opcao[data-estado='certo'] {
+    background: var(--color-certo-suave);
+    color: var(--color-certo);
+    --tw-ring-color: var(--color-certo);
+  }
+  .opcao[data-estado='errado'] {
+    background: var(--color-errado-suave);
+    color: var(--color-errado-texto);
+    --tw-ring-color: var(--color-errado);
+  }
+  .opcao:disabled {
+    cursor: default;
+  }
+  .opcao:disabled:not([data-estado]) {
+    opacity: 0.45;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-revelar]:not([hidden]) {
+      animation: aparecer 0.45s ease-out;
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pergunta-rapida]').forEach((raiz) => {
+    const feedbacks = JSON.parse(raiz.querySelector('[data-feedbacks]')!.textContent!) as string[];
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-opcao]')];
+    const fb = raiz.querySelector<HTMLElement>('[data-feedback]')!;
+    const revelar = raiz.querySelector<HTMLElement>('[data-revelar]')!;
+
+    botoes.forEach((b) =>
+      b.addEventListener('click', () => {
+        const acertou = b.hasAttribute('data-certo');
+        botoes.forEach((o) => {
+          o.disabled = true;
+          if (o.hasAttribute('data-certo')) {
+            o.dataset.estado = 'certo';
+            o.textContent = `✓ ${o.textContent!.trim()}`;
+          }
+        });
+        if (!acertou) b.dataset.estado = 'errado';
+        const porque = feedbacks[Number(b.dataset.opcao)];
+        fb.textContent = acertou ? `Certo! ${porque}`.trim() : porque || 'Não é essa. A certa está a verde.';
+        fb.className = `mt-4 rounded-2xl px-4 py-3 text-[17px] ${acertou ? 'bg-certo-suave text-certo' : 'bg-errado-suave text-errado-texto'}`;
+        fb.hidden = false;
+        revelar.hidden = false;
+      }),
+    );
+  });
+</script>

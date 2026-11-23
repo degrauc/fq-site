@@ -9,6 +9,7 @@ import CirculoTrigonometrico from './CirculoTrigonometrico.astro';
 import RodaAngulos from './RodaAngulos.astro';
 import QuadrantesSinais from './QuadrantesSinais.astro';
 import MiniCirculo from './MiniCirculo.astro';
+import PerguntaRapida from '../teoria/PerguntaRapida.astro';
 
 const SEN = 'font-semibold text-fisica-tinta';
 const COS = 'font-semibold text-quimica-tinta';
@@ -76,6 +77,15 @@ const SECOES = [
   <!-- 4. Mais de uma volta -->
   <SecaoTeoria id="voltas" numero={4} titulo="Mais de uma volta">
     <Fragment slot="ideia">Somar ou tirar <b>360°</b> (2π) leva P ao <b>mesmo sítio</b>: o seno e o cosseno não mudam.</Fragment>
+    <PerguntaRapida
+      pergunta="Com α = 390°, P fica no mesmo sítio que…"
+      opcoes={[
+        { texto: '39°', feedback: 'Não é tirar o zero: tira-se uma volta inteira. 390° − 360° = 30°.' },
+        { texto: '30°', certo: true, feedback: '390° = 360° + 30°: uma volta completa e mais 30°.' },
+        { texto: '210°', feedback: '390° − 180° é só meia volta: P ficaria do lado oposto. Tira 360°: 30°.' },
+        { texto: '−30°', feedback: '−30° é o mesmo que 330°. Tira uma volta a 390°: dá 30°.' },
+      ]}
+    >
     <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
       {[
         { g: 30, titulo: '30°', sub: 'menos de uma volta' },
@@ -96,6 +106,7 @@ const SECOES = [
       <span>Por isso sen e cos <b>repetem-se a cada 2π</b>: são funções periódicas.</span>
       <a href="#circulo" class="text-[15px] text-ligacao hover:underline">Vê o gráfico na secção 1 ↑</a>
     </p>
+    </PerguntaRapida>
   </SecaoTeoria>
 
   <!-- 5. Fórmulas -->
@@ -157,8 +168,18 @@ const SECOES = [
       </figure>
     </div>
 
-    <!-- Exemplo: sen x = 1/2, em três degraus -->
-    <p class="mt-8 text-[15px] font-semibold text-tinta-suave">Na prática: resolver <span class={SEN}>sen x = 1/2</span></p>
+    <!-- Exemplo: sen x = 1/2. Primeiro prevê, depois vê os três degraus. -->
+    <div class="mt-8">
+    <PerguntaRapida
+      pergunta="sen x = 1/2. Já sabes que x = 30°. Qual é o outro ângulo, entre 0° e 360°?"
+      opcoes={[
+        { texto: '60°', feedback: 'cos 60° = 1/2, não sen. Troca muito comum!' },
+        { texto: '150°', certo: true, feedback: 'À mesma altura que 30°: 180° − 30° = 150°.' },
+        { texto: '210°', feedback: 'Em 210° P está em baixo: sen 210° = −1/2. Procura à mesma altura: 180° − 30°.' },
+        { texto: '330°', feedback: '330° = −30° tem o mesmo cosseno, não o mesmo seno. Procura à mesma altura: 150°.' },
+      ]}
+    >
+    <p class="text-[15px] font-semibold text-tinta-suave">Na prática: resolver <span class={SEN}>sen x = 1/2</span></p>
     <ol class="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-3 max-md:grid-cols-1">
       <li class="rounded-2xl bg-fundo p-5">
         <span class="text-[13px] text-tinta-suave">1. Um ângulo que sabes</span>
@@ -175,5 +196,7 @@ const SECOES = [
         <span class="mt-1 block text-[26px] font-bold tracking-[-0.02em]">+ k × 360°</span>
       </li>
     </ol>
+    </PerguntaRapida>
+    </div>
   </SecaoTeoria>
 </div>
