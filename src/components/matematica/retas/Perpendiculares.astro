@@ -1,0 +1,116 @@
+---
+// Retas perpendiculares: o aluno roda r (preta); s (amarela) fica sempre a 90°.
+// As inclinações diferem 90°, e os declives multiplicados dão −1: m_s = −1/m_r.
+// Se uma for horizontal, a outra é vertical (sem declive).
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -4, xmax: 4, ymin: -3.5, ymax: 3.5, largura: 432, altura: 378 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const INICIAL = 30;
+---
+
+<div data-perpendiculares data-j={JSON.stringify(J)} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+  <svg data-svg viewBox={caixa(J)} class="w-full touch-none select-none" role="img" aria-label="Duas retas perpendiculares">
+    <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+    <g clip-path={`url(#${recorte})`}>
+      <line data-s class="stroke-matematica-tinta" stroke-width="3.5" />
+      <line data-r class="stroke-tinta" stroke-width="3.5" />
+    </g>
+    <path data-reto fill="none" class="stroke-tinta" stroke-width="2" />
+    <text data-r-rot class="fill-tinta text-[18px] font-bold" text-anchor="middle">r</text>
+    <text data-s-rot class="fill-matematica-tinta text-[18px] font-bold" text-anchor="middle">s</text>
+    <g data-pega class="cursor-grab">
+      <circle r="22" fill="transparent" />
+      <circle r="9" class="fill-tinta stroke-cartao" stroke-width="2.5" />
+    </g>
+  </svg>
+
+  <div class="grid gap-3">
+    <label class="flex items-center gap-3 rounded-2xl bg-fundo px-5 py-4">
+      <span class="text-[17px] font-semibold whitespace-nowrap">Roda r</span>
+      <input type="range" min="0" max="179" step="1" value={INICIAL} data-controlo aria-label="Inclinação de r, em graus" class="w-full accent-(--cor-tinta)" />
+    </label>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-2xl bg-fundo px-5 py-4">
+        <p class="text-[17px] font-bold">r</p>
+        <p data-ar class="mt-1 text-[19px] font-semibold"></p>
+        <p data-mr class="mt-1 text-[19px] font-semibold"></p>
+      </div>
+      <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+        <p class="text-[17px] font-bold text-matematica-tinta">s ⟂ r</p>
+        <p data-as class="mt-1 text-[19px] font-semibold"></p>
+        <p data-ms class="mt-1 text-[19px] font-semibold"></p>
+      </div>
+    </div>
+    <p data-produto class="rounded-2xl px-5 py-4 text-[24px] font-bold"></p>
+  </div>
+</div>
+
+<script>
+  import { gx, gy, type Janela } from '../../../lib/graficos';
+  import { RAD } from '../../../lib/retas';
+  import { mostrar, tg } from '../../../lib/trigonometria';
+  import { atributos } from '../funcoes/missao';
+  import { anguloDe, arrastar, extremos } from './desenho';
+
+  document.querySelectorAll<HTMLElement>('[data-perpendiculares]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const svg = raiz.querySelector<SVGSVGElement>('[data-svg]')!;
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    const ox = gx(J, 0);
+    const oy = gy(J, 0);
+    const u = gx(J, 1) - ox;
+    const p = (ang: number, r: number) => [ox + r * u * Math.cos(ang * RAD), oy - r * u * Math.sin(ang * RAD)];
+    const textoM = (a: number) => {
+      const m = tg(a);
+      return m === null ? 'sem declive (vertical)' : `m = ${mostrar(m, a)}`;
+    };
+
+    function desenhar() {
+      const a = Number(controlo.value);
+      const b = (a + 90) % 180;
+      atributos($('[data-r]'), extremos(J, 0, 0, a));
+      atributos($('[data-s]'), extremos(J, 0, 0, b));
+      const [px, py] = p(a, 2.6);
+      atributos($('[data-pega]'), { transform: `translate(${px.toFixed(1)} ${py.toFixed(1)})` });
+      const [rx, ry] = p(a, 3.1);
+      atributos($('[data-r-rot]'), { x: rx + 14, y: ry - 6 });
+      const [sx, sy] = p(a + 90, 2.6);
+      atributos($('[data-s-rot]'), { x: sx + 14, y: sy - 6 });
+      // Esquadro do ângulo reto, entre as semirretas a e a + 90°
+      const [x1, y1] = p(a, 0.42);
+      const [x3, y3] = p(a + 90, 0.42);
+      atributos($('[data-reto]'), { d: `M${x1.toFixed(1)} ${y1.toFixed(1)} L${(x1 + x3 - ox).toFixed(1)} ${(y1 + y3 - oy).toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)}` });
+
+      $('[data-ar]').textContent = `α = ${a}°`;
+      $('[data-as]').textContent = `α = ${b}° (${b > a ? `${a}° + 90°` : `${a}° − 90°`})`;
+      $('[data-mr]').textContent = textoM(a);
+      $('[data-ms]').textContent = textoM(b);
+      const mr = tg(a);
+      const ms = tg(b);
+      const produto = $('[data-produto]');
+      if (mr === null || ms === null) {
+        produto.textContent = 'Uma é horizontal e a outra vertical';
+        produto.className = 'rounded-2xl bg-fundo px-5 py-4 text-[22px] font-bold';
+      } else {
+        produto.textContent = 'mᵣ × mₛ = −1, ou seja, mₛ = −1/mᵣ';
+        produto.className = 'rounded-2xl bg-certo-suave px-5 py-4 text-[22px] font-bold text-certo';
+      }
+    }
+
+    arrastar(
+      svg,
+      J,
+      (x, y) => Math.hypot(x, y) > 0.6,
+      (x, y) => {
+        if (Math.hypot(x, y) < 0.4) return;
+        controlo.value = String(anguloDe(x, y));
+        desenhar();
+      },
+    );
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

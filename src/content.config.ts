@@ -327,7 +327,7 @@ const teoria = defineCollection({
     ano: z.union([z.literal(10), z.literal(11), z.literal(12)]),
     competencias: z.array(competencia).min(1),
     ordem: z.number().default(0), // ordem dentro do capítulo
-    interativo: z.enum(['circulo-trigonometrico', 'reducao-primeiro-quadrante', 'funcoes-trigonometricas', 'ligacao-quimica']).optional(),
+    interativo: z.enum(['circulo-trigonometrico', 'reducao-primeiro-quadrante', 'funcoes-trigonometricas', 'declive-inclinacao', 'ligacao-quimica']).optional(),
     autoria: z.enum(['pessoa', 'ia']),
     revisto: z.boolean(),
     notas_internas: z.string().optional(),

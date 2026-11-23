@@ -3,7 +3,7 @@
     "documentos": [
       "Aprendizagens Essenciais, Matemática A, 10.º, 11.º e 12.º anos (DGE, 2023)"
     ],
-    "notas": "PROVISÓRIO: escrito a 13 nov. 2026 sem acesso ao documento oficial (o site da DGE não respondia). Confirmar nomes e textos com as AE antes de publicar o primeiro desafio revisto. Os ids nunca devem mudar depois de publicados (o progresso dos alunos fica guardado por id). Por agora só há o tema de Trigonometria do 11.º ano; os outros temas entram quando houver conteúdo.",
+    "notas": "PROVISÓRIO: escrito a 13 nov. 2026 sem acesso ao documento oficial (o site da DGE não respondia). Confirmar nomes e textos com as AE antes de publicar o primeiro desafio revisto. Os ids nunca devem mudar depois de publicados (o progresso dos alunos fica guardado por id). Por agora só há os temas de Trigonometria e de Geometria analítica (declive e inclinação) do 11.º ano; os outros temas entram quando houver conteúdo.",
     "tipos": {
       "conceito": "compreender, interpretar, explicar",
       "calculo": "resolver problemas com cálculos"
@@ -36,6 +36,21 @@
             { "id": "m11-trig-funcoes", "tipo": "conceito", "nome": "Funções seno, cosseno e tangente", "ae": "Reconhecer as funções seno, cosseno e tangente e as suas propriedades (domínio, contradomínio, período, paridade, zeros) a partir do gráfico e do círculo trigonométrico." },
             { "id": "m11-trig-equacoes", "tipo": "calculo", "nome": "Equações trigonométricas", "ae": "Resolver equações trigonométricas elementares (sen x = a, cos x = a, tg x = a), num intervalo dado ou em ℝ." },
             { "id": "m11-trig-modelacao", "tipo": "calculo", "nome": "Fenómenos periódicos", "ae": "Modelar fenómenos periódicos (marés, rodas, oscilações) com funções trigonométricas e interpretar os resultados no contexto." }
+          ]
+        }
+      ]
+    },
+    {
+      "ano": 11,
+      "componente": "matematica",
+      "tema": "Geometria analítica",
+      "subtemas": [
+        {
+          "subtema": "Declive e inclinação de uma reta",
+          "competencias": [
+            { "id": "m11-geo-retas-plano", "tipo": "conceito", "nome": "Equações da reta no plano", "ae": "Escrever equações vetoriais e reduzidas de retas no plano, relacionando o vetor diretor com o declive, e reconhecer retas paralelas e retas verticais." },
+            { "id": "m11-geo-inclinacao", "tipo": "conceito", "nome": "Inclinação e declive", "ae": "Definir a inclinação de uma reta, relacioná-la com o declive (m = tg α) e calcular uma a partir da outra." },
+            { "id": "m11-geo-inclinacao-problemas", "tipo": "calculo", "nome": "Problemas com declive e inclinação", "ae": "Resolver problemas com declive e inclinação: equação de uma reta dada a inclinação e um ponto, retas perpendiculares, ângulo de duas retas, áreas de figuras, retas tangentes a uma circunferência e cálculo de cos α a partir do declive." }
           ]
         }
       ]

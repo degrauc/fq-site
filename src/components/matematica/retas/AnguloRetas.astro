@@ -1,0 +1,91 @@
+---
+// Ângulo de duas retas: o aluno escolhe as inclinações de r (preta) e s (amarela).
+// Cruzam-se e fazem dois pares de ângulos; o ângulo das retas é o menor, entre 0° e 90° (pintado).
+// Conta: |α_r − α_s|; se passar de 90°, usa-se 180° menos isso.
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -4, xmax: 4, ymin: -3.5, ymax: 3.5, largura: 432, altura: 378 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const RETAS = [
+  { id: 'r', inicial: 30, cor: 'text-tinta' },
+  { id: 's', inicial: 140, cor: 'text-matematica-tinta' },
+];
+---
+
+<div data-angulo-retas data-j={JSON.stringify(J)} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+  <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Duas retas que se cruzam e o ângulo entre elas">
+    <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+    <path data-setor class="fill-certo-suave stroke-certo" stroke-width="2.5" />
+    <path data-setor-oposto class="fill-certo-suave stroke-certo" stroke-width="2.5" />
+    <text data-theta-rot class="fill-certo text-[17px] font-bold" text-anchor="middle">θ</text>
+    <g clip-path={`url(#${recorte})`}>
+      <line data-reta="s" class="stroke-matematica-tinta" stroke-width="3.5" />
+      <line data-reta="r" class="stroke-tinta" stroke-width="3.5" />
+    </g>
+  </svg>
+
+  <div class="grid gap-3">
+    {RETAS.map((r) => (
+      <label class="flex items-center gap-3 rounded-2xl bg-fundo px-5 py-4">
+        <span class={`w-28 shrink-0 text-[20px] font-bold tabular-nums ${r.cor}`}>α<sub>{r.id}</sub> = <output data-saida={r.id}></output></span>
+        <input type="range" min="0" max="179" step="1" value={r.inicial} data-controlo={r.id} aria-label={`Inclinação de ${r.id}, em graus`} class="w-full accent-(--cor-tinta)" />
+      </label>
+    ))}
+    <ol class="grid gap-2.5">
+      <li class="rounded-2xl bg-fundo px-5 py-3 text-[21px] font-bold" data-diferenca></li>
+      <li class="rounded-2xl px-5 py-3 text-[21px] font-bold" data-regra></li>
+    </ol>
+    <p class="rounded-2xl bg-certo-suave px-5 py-4 text-[30px] font-bold text-certo tabular-nums">θ = <span data-theta></span></p>
+  </div>
+</div>
+
+<script>
+  import { gx, gy, type Janela } from '../../../lib/graficos';
+  import { anguloRetas, arco, RAD } from '../../../lib/retas';
+  import { atributos } from '../funcoes/missao';
+  import { extremos } from './desenho';
+
+  document.querySelectorAll<HTMLElement>('[data-angulo-retas]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    const valor = (id: string) => Number(raiz.querySelector<HTMLInputElement>(`[data-controlo="${id}"]`)!.value);
+    const ox = gx(J, 0);
+    const oy = gy(J, 0);
+    const u = gx(J, 1) - ox;
+
+    function desenhar() {
+      const ar = valor('r');
+      const as = valor('s');
+      $('[data-saida="r"]').textContent = `${ar}°`;
+      $('[data-saida="s"]').textContent = `${as}°`;
+      atributos($('[data-reta="r"]'), extremos(J, 0, 0, ar));
+      atributos($('[data-reta="s"]'), extremos(J, 0, 0, as));
+
+      const d = Math.abs(ar - as);
+      const theta = anguloRetas(ar, as);
+      // Setor do ângulo agudo (e o seu verticalmente oposto)
+      const lo = Math.min(ar, as);
+      const hi = Math.max(ar, as);
+      const [de, ate] = d <= 90 ? [lo, hi] : [hi, lo + 180];
+      const r = 1.1 * u;
+      atributos($('[data-setor]'), { d: theta === 0 ? '' : arco(ox, oy, r, de, ate, true) });
+      atributos($('[data-setor-oposto]'), { d: theta === 0 ? '' : arco(ox, oy, r, de + 180, ate + 180, true) });
+      const meio = (de + ate) / 2;
+      atributos($('[data-theta-rot]'), { x: ox + 1.45 * u * Math.cos(meio * RAD), y: oy - 1.45 * u * Math.sin(meio * RAD) + 6 });
+
+      $('[data-diferenca]').textContent = `|${ar}° − ${as}°| = ${d}°`;
+      const regra = $('[data-regra]');
+      if (d > 90) {
+        regra.textContent = `Passa de 90°: 180° − ${d}° = ${theta}°`;
+        regra.className = 'rounded-2xl bg-matematica-suave px-5 py-3 text-[21px] font-bold';
+      } else {
+        regra.textContent = d === 0 ? 'Mesma inclinação: são paralelas' : 'Até 90°: é já o ângulo';
+        regra.className = 'rounded-2xl bg-fundo px-5 py-3 text-[21px] font-bold';
+      }
+      $('[data-theta]').textContent = `${theta}°`;
+    }
+    raiz.querySelectorAll('[data-controlo]').forEach((c) => c.addEventListener('input', desenhar));
+    desenhar();
+  });
+</script>

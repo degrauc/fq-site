@@ -1,0 +1,246 @@
+---
+// Página de teoria "Declive e inclinação de uma reta" (Matemática A, 11.º ano; manual pp. 144–154).
+// Uma ideia por secção, explicada pelo desenho; o texto corrido está no .md ("Resumo em texto").
+// Fio condutor: o declive diz quanto a reta sobe por cada 1 para o lado; a inclinação é o ângulo
+// com o semieixo positivo Ox; ligam-se por m = tg α. As aplicações (perpendiculares, ângulo de
+// duas retas, áreas, tangentes, cos α) usam esta ligação.
+// Cores: reta principal = preto; segunda reta e inclinação = amarelo (matematica-tinta);
+// "para o lado" = verde, "para cima" = azul (como cos e sen no círculo).
+import SecaoTeoria from '../teoria/SecaoTeoria.astro';
+import IndiceSecoes from '../teoria/IndiceSecoes.astro';
+import PerguntaRapida from '../teoria/PerguntaRapida.astro';
+import PassosRevelar from './reducao/PassosRevelar.astro';
+import Eixos from './funcoes/Eixos.astro';
+import RetasPlano from './retas/RetasPlano.astro';
+import InclinacaoReta from './retas/InclinacaoReta.astro';
+import DecliveInclinacao from './retas/DecliveInclinacao.astro';
+import Perpendiculares from './retas/Perpendiculares.astro';
+import AnguloRetas from './retas/AnguloRetas.astro';
+import TangenteCircunferencia from './retas/TangenteCircunferencia.astro';
+import { caixa, gx, gy, marcasNum, type Janela } from '../../lib/graficos';
+import { arco } from '../../lib/retas';
+import { pintar } from './reducao/pintar';
+
+const SECOES = [
+  { id: 'retas', nome: 'Retas no plano' },
+  { id: 'inclinacao', nome: 'Inclinação' },
+  { id: 'calculadora', nome: 'De m para α' },
+  { id: 'equacao', nome: 'Reta por um ponto' },
+  { id: 'perpendiculares', nome: 'Perpendiculares' },
+  { id: 'angulo', nome: 'Ângulo de 2 retas' },
+  { id: 'areas', nome: 'Áreas' },
+  { id: 'tangentes', nome: 'Tangentes' },
+  { id: 'cosseno', nome: 'cos α' },
+];
+
+const EXPERIMENTA = 'mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave';
+const S3 = Math.sqrt(3);
+
+// Secção 4: r tem inclinação 135° e passa em P(2, 1) → y = −x + 3.
+const J4: Janela = { xmin: -1.5, xmax: 5, ymin: -1.5, ymax: 4.5, largura: 390, altura: 360 };
+const r4 = (x: number) => -x + 3;
+
+// Secção 7: r tem inclinação 120° e passa em B(0, 3); A = (√3, 0).
+const J7: Janela = { xmin: -1, xmax: 3, ymin: -1, ymax: 4, largura: 320, altura: 400 };
+
+// Secção 9: triângulo "anda 1, sobe |m| = 2", hipotenusa √5.
+const J9: Janela = { xmin: -0.5, xmax: 2, ymin: -0.5, ymax: 2.5, largura: 250, altura: 300 };
+---
+
+<div class="grid gap-6">
+  <IndiceSecoes secoes={SECOES} />
+
+  <!-- 1. Retas no plano -->
+  <SecaoTeoria id="retas" numero={1} titulo="Retas no plano">
+    <Fragment slot="ideia">
+      O vetor diretor diz para onde a reta vai: por cada <span class="font-semibold text-quimica-tinta">u₁</span> para o lado, sobe
+      <span class="font-semibold text-fisica-tinta">u₂</span>. O declive é <b class="whitespace-nowrap">m = u₂/u₁</b>.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Arrasta A e B. Põe-nos na mesma vertical
+    </p>
+    <RetasPlano />
+  </SecaoTeoria>
+
+  <!-- 2. Inclinação -->
+  <SecaoTeoria id="inclinacao" numero={2} titulo="Inclinação de uma reta">
+    <Fragment slot="ideia">
+      É o ângulo <b>α</b> do semieixo positivo Ox até à reta, no sentido positivo, com <b class="whitespace-nowrap">0° ≤ α &lt; 180°</b>. E
+      <b class="whitespace-nowrap">m = <span class="text-matematica-tinta">tg</span> α</b>.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Roda a reta e vê os quatro casos
+    </p>
+    <InclinacaoReta />
+  </SecaoTeoria>
+
+  <!-- 3. Do declive à inclinação -->
+  <SecaoTeoria id="calculadora" numero={3} titulo="Do declive à inclinação">
+    <Fragment slot="ideia">α = tan⁻¹(m). Se a calculadora der um ângulo <b>negativo</b>, <b>soma 180°</b>.</Fragment>
+    <PerguntaRapida
+      pergunta="Uma reta tem declive −1. Qual é a sua inclinação?"
+      opcoes={[
+        { texto: '−45°', feedback: 'É o que a calculadora dá, mas a inclinação nunca é negativa: −45° + 180° = 135°.' },
+        { texto: '45°', feedback: 'Com 45° a reta subia (m = 1). Com m = −1 desce: α = 135°.' },
+        { texto: '135°', certo: true, feedback: 'tan⁻¹(−1) = −45°, e −45° + 180° = 135°.' },
+      ]}
+    >
+      <p class={EXPERIMENTA}>
+        <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Escolhe o declive
+      </p>
+      <DecliveInclinacao />
+    </PerguntaRapida>
+  </SecaoTeoria>
+
+  <!-- 4. Reta dada a inclinação e um ponto -->
+  <SecaoTeoria id="equacao" numero={4} titulo="Reta dada a inclinação e um ponto">
+    <Fragment slot="ideia">Da inclinação tiras o declive (<b>m = tg α</b>); o ponto dá-te o <b>b</b>.</Fragment>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <svg viewBox={caixa(J4)} class="w-full max-w-[400px] justify-self-center" role="img" aria-label="Reta com inclinação 135° que passa em P(2, 1)">
+        <Eixos j={J4} xs={marcasNum(J4.xmin, J4.xmax, 1)} ys={marcasNum(J4.ymin, J4.ymax, 1)} />
+        <path d={arco(gx(J4, 3), gy(J4, 0), 34, 0, 135, true)} class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="2" />
+        <text x={gx(J4, 3) + 26} y={gy(J4, 0) - 34} class="fill-matematica-tinta text-[16px] font-bold">135°</text>
+        <line x1={gx(J4, -1.5)} y1={gy(J4, r4(-1.5))} x2={gx(J4, 4.5)} y2={gy(J4, r4(4.5))} class="stroke-tinta" stroke-width="3.5" />
+        <circle cx={gx(J4, 2)} cy={gy(J4, 1)} r="7" class="fill-tinta stroke-cartao" stroke-width="2" />
+        <text x={gx(J4, 2) + 12} y={gy(J4, 1) - 10} class="fill-tinta text-[17px] font-bold">P(2, 1)</text>
+      </svg>
+      <div>
+        <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]">A reta r tem inclinação 135° e passa em P(2, 1). Escreve a equação reduzida.</p>
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'Declive', html: 'm = tg 135° = −1' },
+              { titulo: 'Forma', html: 'y = −x + b' },
+              { titulo: 'Usa P(2, 1)', html: '1 = −2 + b, logo b = 3' },
+              { titulo: 'Equação', html: 'r: y = −x + 3' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 5. Perpendiculares -->
+  <SecaoTeoria id="perpendiculares" numero={5} titulo="Retas perpendiculares">
+    <Fragment slot="ideia">As inclinações diferem <b>90°</b>, e os declives multiplicados dão <b>−1</b>: <b class="whitespace-nowrap">mₛ = −1/mᵣ</b>.</Fragment>
+    <PerguntaRapida
+      pergunta="A reta r tem declive 2. Qual é o declive de uma reta perpendicular a r?"
+      opcoes={[
+        { texto: '−2', feedback: 'Só trocar o sinal não chega: 2 × (−2) = −4. É preciso que o produto dê −1.' },
+        { texto: '−1/2', certo: true, feedback: '2 × (−1/2) = −1. Inverte e troca o sinal.' },
+        { texto: '1/2', feedback: 'Inverteste, mas falta trocar o sinal: 2 × 1/2 = 1, não −1.' },
+      ]}
+    >
+      <p class={EXPERIMENTA}>
+        <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Roda r. A reta s acompanha
+      </p>
+      <Perpendiculares />
+    </PerguntaRapida>
+  </SecaoTeoria>
+
+  <!-- 6. Ângulo de duas retas -->
+  <SecaoTeoria id="angulo" numero={6} titulo="Ângulo de duas retas">
+    <Fragment slot="ideia">É o <b>menor</b> dos ângulos que fazem: entre 0° e 90°. Faz <b>|αᵣ − αₛ|</b>; se passar de 90°, tira-o a 180°.</Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Muda as duas inclinações
+    </p>
+    <AnguloRetas />
+    <div class="mt-8 rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+      <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]">Qual é o ângulo das retas r: y = 2x + 1 e s: y = −x + 4?</p>
+      <div class="mt-5">
+        <PassosRevelar
+          passos={[
+            { titulo: 'Inclinação de r', html: 'tan⁻¹(2) ≈ 63,43°' },
+            { titulo: 'Inclinação de s', html: 'tan⁻¹(−1) = −45°, e −45° + 180° = 135°' },
+            { titulo: 'Diferença', html: '|63,43° − 135°| = 71,57°' },
+            { titulo: 'Até 90°: é o ângulo', html: 'θ ≈ 71,57°' },
+          ]}
+        />
+      </div>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 7. Áreas -->
+  <SecaoTeoria id="areas" numero={7} titulo="Áreas de figuras">
+    <Fragment slot="ideia">Escreve a equação da reta e encontra os <b>vértices</b> (onde corta os eixos). Depois é só a fórmula da área.</Fragment>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <svg viewBox={caixa(J7)} class="w-full max-w-[340px] justify-self-center" role="img" aria-label="Triângulo OAB formado pela reta r e pelos eixos">
+        <Eixos j={J7} xs={marcasNum(J7.xmin, J7.xmax, 1)} ys={marcasNum(J7.ymin, J7.ymax, 1)} />
+        <polygon points={`${gx(J7, 0)},${gy(J7, 0)} ${gx(J7, S3)},${gy(J7, 0)} ${gx(J7, 0)},${gy(J7, 3)}`} class="fill-matematica-suave stroke-tinta" stroke-width="1.5" />
+        <path d={arco(gx(J7, S3), gy(J7, 0), 30, 0, 120, true)} class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="2" />
+        <text x={gx(J7, S3) + 22} y={gy(J7, 0) - 30} class="fill-matematica-tinta text-[16px] font-bold">120°</text>
+        <line x1={gx(J7, -0.4)} y1={gy(J7, 3 + 0.4 * S3)} x2={gx(J7, 2.3)} y2={gy(J7, 3 - 2.3 * S3)} class="stroke-tinta" stroke-width="3.5" />
+        <line x1={gx(J7, 0)} y1={gy(J7, 0) + 34} x2={gx(J7, S3)} y2={gy(J7, 0) + 34} class="stroke-quimica-tinta" stroke-width="3" />
+        <text x={gx(J7, S3 / 2)} y={gy(J7, 0) + 54} text-anchor="middle" class="fill-quimica-tinta text-[16px] font-bold">√3</text>
+        <line x1={gx(J7, 0) + 14} y1={gy(J7, 0)} x2={gx(J7, 0) + 14} y2={gy(J7, 3)} class="stroke-fisica" stroke-width="3" />
+        <text x={gx(J7, 0) + 22} y={gy(J7, 1.5)} class="fill-fisica-tinta text-[16px] font-bold">3</text>
+        <g class="fill-tinta text-[17px] font-bold">
+          <text x={gx(J7, 0) - 10} y={gy(J7, 3) - 8} text-anchor="end">B</text>
+          <text x={gx(J7, S3) - 8} y={gy(J7, 0) + 22} text-anchor="end">A</text>
+        </g>
+      </svg>
+      <div>
+        <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]" set:html={pintar('A reta r tem inclinação 120° e passa em B(0, 3). Corta o eixo Ox em A. Calcula a área do triângulo [OAB].')} />
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'Declive', html: 'm = tg 120° = −√3' },
+              { titulo: 'Equação', html: 'B é a ordenada na origem: y = −√3x + 3' },
+              { titulo: 'Corta Ox (y = 0)', html: '−√3x + 3 = 0, logo x = 3/√3 = √3: A(√3, 0)' },
+              { titulo: 'Área', html: '(√3 × 3)/2 = 3√3/2 ≈ 2,60' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 8. Tangentes à circunferência -->
+  <SecaoTeoria id="tangentes" numero={8} titulo="Retas tangentes à circunferência">
+    <Fragment slot="ideia">A tangente em T é <b>perpendicular ao raio</b> [CT]. Declive do raio → declive da tangente → equação.</Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Arrasta T à volta da circunferência
+    </p>
+    <TangenteCircunferencia />
+  </SecaoTeoria>
+
+  <!-- 9. cos α a partir do declive -->
+  <SecaoTeoria id="cosseno" numero={9} titulo="cos α a partir do declive">
+    <Fragment slot="ideia">
+      Anda 1, sobe |m|: a hipotenusa é <b class="whitespace-nowrap">√(1 + m²)</b>. O sinal de <span class="font-semibold text-quimica-tinta">cos</span> α é o
+      sinal de m.
+    </Fragment>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <div class="grid gap-3">
+        <svg viewBox={caixa(J9)} class="w-full max-w-[280px] justify-self-center" role="img" aria-label="Triângulo retângulo de catetos 1 e 2 e hipotenusa raiz de 5">
+          <Eixos j={J9} xs={marcasNum(J9.xmin, J9.xmax, 1)} ys={marcasNum(J9.ymin, J9.ymax, 1)} />
+          <path d={arco(gx(J9, 0), gy(J9, 0), 26, 0, Math.atan(2) * (180 / Math.PI), true)} class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="2" />
+          <line x1={gx(J9, 0)} y1={gy(J9, 0)} x2={gx(J9, 1)} y2={gy(J9, 0)} class="stroke-quimica-tinta" stroke-width="5" stroke-linecap="round" />
+          <line x1={gx(J9, 1)} y1={gy(J9, 0)} x2={gx(J9, 1)} y2={gy(J9, 2)} class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+          <line x1={gx(J9, 0)} y1={gy(J9, 0)} x2={gx(J9, 1)} y2={gy(J9, 2)} class="stroke-tinta" stroke-width="3.5" stroke-linecap="round" />
+          <text x={gx(J9, 0.5)} y={gy(J9, 0) + 22} text-anchor="middle" class="fill-quimica-tinta text-[17px] font-bold">1</text>
+          <text x={gx(J9, 1) + 10} y={gy(J9, 1) + 6} class="fill-fisica-tinta text-[17px] font-bold">|m| = 2</text>
+          <text x={gx(J9, 0.5) - 12} y={gy(J9, 1) - 4} text-anchor="end" class="fill-tinta text-[17px] font-bold">√5</text>
+          <text x={gx(J9, 0) + 34} y={gy(J9, 0) - 10} class="fill-matematica-tinta text-[15px] font-bold">α</text>
+        </svg>
+        <ul class="grid grid-cols-2 gap-2.5">
+          <li class="rounded-2xl bg-fundo px-3 py-3 text-[17px] font-bold whitespace-nowrap">m &gt; 0 → <span class="text-quimica-tinta">cos</span> α &gt; 0</li>
+          <li class="rounded-2xl bg-fundo px-3 py-3 text-[17px] font-bold whitespace-nowrap">m &lt; 0 → <span class="text-quimica-tinta">cos</span> α &lt; 0</li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]" set:html={pintar('A reta r: y = −2x + 1 tem inclinação α. Calcula cos α sem calcular α.')} />
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'Sinal', html: 'tg α = −2 < 0: α ∈ ]90°, 180°[, logo cos α < 0' },
+              { titulo: 'Fórmula', html: '1 + tg²α = 1/cos²α, logo 1 + 4 = 1/cos²α' },
+              { titulo: 'Resolve', html: 'cos²α = 1/5' },
+              { titulo: 'Com o sinal', html: 'cos α = −1/√5 = −√5/5' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </SecaoTeoria>
+</div>

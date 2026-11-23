@@ -1,0 +1,140 @@
+---
+// Reta tangente a uma circunferência: é perpendicular ao raio no ponto de tangência T.
+// Circunferência de centro C(1, 1) e raio √5; T só pára nos 8 pontos da grelha que estão nela
+// (C + (±1, ±2) ou C + (±2, ±1)), para as contas ficarem exatas.
+// Os passos ao lado mudam com T: declive do raio → declive da tangente → equação.
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, gx, gy, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -3, xmax: 5, ymin: -3, ymax: 5, largura: 400, altura: 400 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const C: [number, number] = [1, 1];
+const R = Math.sqrt(5);
+const PASSOS = ['Declive do raio [CT]', 'Tangente ⟂ raio', 'Passa em T', 'Equação reduzida'];
+---
+
+<div data-tangente-circ data-j={JSON.stringify(J)} data-c={JSON.stringify(C)} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+  <svg data-svg viewBox={caixa(J)} class="w-full touch-none select-none" role="img" aria-label="Circunferência, raio CT e reta tangente em T">
+    <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+    <circle cx={gx(J, C[0])} cy={gy(J, C[1])} r={gx(J, R) - gx(J, 0)} fill="none" class="stroke-tinta-suave" stroke-width="2.5" />
+    <g clip-path={`url(#${recorte})`}>
+      <line data-tangente class="stroke-matematica-tinta" stroke-width="3.5" />
+    </g>
+    <line data-raio x1={gx(J, C[0])} y1={gy(J, C[1])} class="stroke-fisica" stroke-width="4" stroke-linecap="round" />
+    <path data-reto fill="none" class="stroke-tinta" stroke-width="2" />
+    <circle cx={gx(J, C[0])} cy={gy(J, C[1])} r="6" class="fill-fisica" />
+    <text x={gx(J, C[0]) - 10} y={gy(J, C[1]) + 20} text-anchor="end" class="fill-fisica-tinta text-[17px] font-bold">C</text>
+    <g data-t class="cursor-grab">
+      <circle r="22" fill="transparent" />
+      <circle r="9" class="fill-tinta stroke-cartao" stroke-width="2.5" />
+    </g>
+    <text data-t-rot class="fill-tinta text-[17px] font-bold" text-anchor="middle"></text>
+  </svg>
+
+  <div class="grid gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-[19px] font-semibold">Centro C(1, 1), raio √5</p>
+      <button type="button" data-outro class="rounded-full bg-tinta px-4 py-2 text-[16px] text-white transition hover:bg-tinta/85">Outro ponto T</button>
+    </div>
+    <ol class="grid gap-2.5">
+      {PASSOS.map((t, i) => (
+        <li class={`grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 rounded-2xl px-4 py-3 ${i === PASSOS.length - 1 ? 'bg-certo-suave' : 'bg-fundo'}`}>
+          <span class="flex size-7 items-center justify-center rounded-full bg-tinta text-[14px] font-semibold text-white">{i + 1}</span>
+          <span>
+            <span class="block text-[15px] font-semibold text-tinta-suave">{t}</span>
+            <span data-passo={i} class={`block font-bold ${i === PASSOS.length - 1 ? 'text-[24px] text-certo' : 'text-[20px]'}`}></span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  import { gx, gy, num, type Janela } from '../../../lib/graficos';
+  import { coef, menos, multQ, q, somaQ, textoQ, textoReduzida } from '../../../lib/retas';
+  import { atributos } from '../funcoes/missao';
+  import { arrastar } from './desenho';
+
+  // Os 8 pontos, por ordem de ângulo (deslocamentos a partir de C).
+  const DESL: [number, number][] = [
+    [2, 1],
+    [1, 2],
+    [-1, 2],
+    [-2, 1],
+    [-2, -1],
+    [-1, -2],
+    [1, -2],
+    [2, -1],
+  ];
+
+  document.querySelectorAll<HTMLElement>('[data-tangente-circ]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const [cx, cy] = JSON.parse(raiz.dataset.c!) as [number, number];
+    const svg = raiz.querySelector<SVGSVGElement>('[data-svg]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    let i = 1;
+
+    function desenhar() {
+      const [dx, dy] = DESL[i];
+      const [tx, ty] = [cx + dx, cy + dy];
+      const [TX, TY] = [gx(J, tx), gy(J, ty)];
+      atributos($('[data-t]'), { transform: `translate(${TX.toFixed(1)} ${TY.toFixed(1)})` });
+      atributos($('[data-raio]'), { x2: TX, y2: TY });
+      const rot = $('[data-t-rot]');
+      atributos(rot, { x: gx(J, tx + dx * 0.45), y: gy(J, ty + dy * 0.45) + 6 });
+      rot.textContent = `T(${num(tx)}, ${num(ty)})`;
+      // Tangente: direção (−dy, dx), perpendicular ao raio
+      const k = 100 / Math.hypot(dx, dy);
+      atributos($('[data-tangente]'), { x1: gx(J, tx + dy * k), y1: gy(J, ty - dx * k), x2: gx(J, tx - dy * k), y2: gy(J, ty + dx * k) });
+      // Esquadro em T: um lado para C, outro ao longo da tangente
+      const L = 0.35 / Math.hypot(dx, dy);
+      const a: [number, number] = [tx - dx * L, ty - dy * L];
+      const b: [number, number] = [tx - dy * L, ty + dx * L];
+      const c: [number, number] = [a[0] + b[0] - tx, a[1] + b[1] - ty];
+      atributos($('[data-reto]'), { d: `M${gx(J, a[0]).toFixed(1)} ${gy(J, a[1]).toFixed(1)} L${gx(J, c[0]).toFixed(1)} ${gy(J, c[1]).toFixed(1)} L${gx(J, b[0]).toFixed(1)} ${gy(J, b[1]).toFixed(1)}` });
+
+      const mct = q(dy, dx);
+      const mt = q(-dx, dy);
+      const b0 = somaQ(q(ty), multQ(mt, q(-tx)));
+      const passos = [
+        `m<sub>CT</sub> = (${num(ty)} − ${cy})/(${num(tx)} − ${cx}) = ${textoQ(mct)}`,
+        `m = −1/m<sub>CT</sub> = ${textoQ(mt)}`,
+        `${menos('y', ty)} = ${coef(mt)}(${menos('x', tx)})`,
+        textoReduzida(mt, b0),
+      ];
+      passos.forEach((t, n) => ($(`[data-passo="${n}"]`).innerHTML = t));
+    }
+
+    arrastar(
+      svg,
+      J,
+      (x, y) => {
+        const [dx, dy] = DESL[i];
+        return Math.hypot(x - (cx + dx), y - (cy + dy)) < 1.2;
+      },
+      (x, y) => {
+        // O ponto da lista mais perto da direção do dedo
+        const ang = Math.atan2(y - cy, x - cx);
+        let melhor = i;
+        let dist = Infinity;
+        DESL.forEach(([dx, dy], n) => {
+          const d = Math.abs(Math.atan2(Math.sin(ang - Math.atan2(dy, dx)), Math.cos(ang - Math.atan2(dy, dx))));
+          if (d < dist) {
+            dist = d;
+            melhor = n;
+          }
+        });
+        if (melhor !== i) {
+          i = melhor;
+          desenhar();
+        }
+      },
+    );
+    $('[data-outro]').addEventListener('click', () => {
+      i = (i + 1) % DESL.length;
+      desenhar();
+    });
+    desenhar();
+  });
+</script>

@@ -1,0 +1,137 @@
+---
+// Inclinação de uma reta: o ângulo α que o semieixo positivo Ox faz com a reta, no sentido
+// positivo, com α ∈ [0°, 180°[. O aluno roda a reta (arrastando ou com o controlo).
+// O triângulo "anda 1 (verde), sobe m (azul)" mostra que m = tg α.
+// Os quatro casos (horizontal, m > 0, vertical, m < 0) acendem conforme α.
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -4, xmax: 4, ymin: -3.5, ymax: 3.5, largura: 432, altura: 378 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const INICIAL = 60;
+const CASOS = [
+  { id: 'horizontal', titulo: 'Horizontal', angulo: 'α = 0°', m: 'm = 0', ang: 0 },
+  { id: 'positivo', titulo: 'Sobe', angulo: '0° < α < 90°', m: 'm > 0', ang: 40 },
+  { id: 'vertical', titulo: 'Vertical', angulo: 'α = 90°', m: 'sem declive', ang: 90 },
+  { id: 'negativo', titulo: 'Desce', angulo: '90° < α < 180°', m: 'm < 0', ang: 140 },
+];
+---
+
+<div data-inclinacao data-j={JSON.stringify(J)} class="grid gap-5">
+  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+    <svg data-svg viewBox={caixa(J)} class="w-full touch-none select-none" role="img" aria-label="Reta que passa na origem e a sua inclinação">
+      <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+      <line x1={J.largura / 2} y1={J.altura / 2} x2={J.largura} y2={J.altura / 2} class="stroke-matematica" stroke-width="6" stroke-linecap="round" opacity="0.6" />
+      <path data-arco class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="2" />
+      <text data-alfa-rot class="fill-matematica-tinta text-[17px] font-bold" text-anchor="middle">α</text>
+      <g clip-path={`url(#${recorte})`}>
+        <line data-reta class="stroke-tinta" stroke-width="3.5" />
+      </g>
+      <g data-triangulo>
+        <line data-t1 class="stroke-quimica-tinta" stroke-width="4" stroke-linecap="round" />
+        <line data-t2 class="stroke-fisica" stroke-width="4" stroke-linecap="round" />
+        <text data-t1-rot class="fill-quimica-tinta text-[16px] font-bold" text-anchor="middle">1</text>
+        <text data-t2-rot class="fill-fisica-tinta text-[16px] font-bold">m</text>
+      </g>
+      <g data-pega class="cursor-grab">
+        <circle r="22" fill="transparent" />
+        <circle r="9" class="fill-tinta stroke-cartao" stroke-width="2.5" />
+      </g>
+    </svg>
+
+    <div class="grid gap-3">
+      <p class="text-[38px] leading-none font-bold tracking-[-0.02em] tabular-nums">α = <span data-alfa></span></p>
+      <div data-caixa-m class="rounded-2xl bg-fundo px-5 py-4">
+        <p class="text-[15px] font-semibold text-tinta-suave">Declive</p>
+        <p data-m class="mt-1 text-[24px] font-bold"></p>
+      </div>
+      <label class="flex items-center gap-3 rounded-2xl bg-fundo px-5 py-4">
+        <span class="text-[17px] font-semibold whitespace-nowrap">Roda</span>
+        <input type="range" min="0" max="179" step="1" value={INICIAL} data-controlo aria-label="Inclinação α, em graus" class="w-full accent-(--cor-tinta)" />
+      </label>
+      <ul class="grid grid-cols-2 gap-2.5">
+        {CASOS.map((c) => {
+          const dx = Math.cos((c.ang * Math.PI) / 180) * 16;
+          const dy = Math.sin((c.ang * Math.PI) / 180) * 16;
+          return (
+            <li data-caso={c.id} class="caso flex items-center gap-3 rounded-2xl px-3.5 py-3 ring-1 ring-linha">
+              <svg viewBox="-20 -20 40 40" class="size-10 shrink-0" aria-hidden="true">
+                <line x1="-18" x2="18" y1="0" y2="0" class="stroke-linha-forte" stroke-width="1.5" />
+                <line x1={-dx} y1={dy} x2={dx} y2={-dy} class="stroke-tinta" stroke-width="3" stroke-linecap="round" />
+              </svg>
+              <span>
+                <span class="block text-[16px] font-bold">{c.titulo}</span>
+                <span class="block text-[15px]">{c.angulo}</span>
+                <span class="block text-[15px] font-semibold">{c.m}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .caso[data-ativo] {
+    background: var(--color-matematica-suave);
+    --tw-ring-color: var(--color-matematica);
+  }
+</style>
+
+<script>
+  import { gx, gy, type Janela } from '../../../lib/graficos';
+  import { arco, RAD } from '../../../lib/retas';
+  import { mostrar, tg } from '../../../lib/trigonometria';
+  import { atributos } from '../funcoes/missao';
+  import { anguloDe, arrastar, extremos } from './desenho';
+
+  document.querySelectorAll<HTMLElement>('[data-inclinacao]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const svg = raiz.querySelector<SVGSVGElement>('[data-svg]')!;
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    const ox = gx(J, 0);
+    const oy = gy(J, 0);
+    const u = gx(J, 1) - ox; // píxeis por unidade
+
+    function desenhar() {
+      const a = Number(controlo.value);
+      atributos($('[data-reta]'), extremos(J, 0, 0, a));
+      atributos($('[data-pega]'), { transform: `translate(${gx(J, 2.6 * Math.cos(a * RAD)).toFixed(1)} ${gy(J, 2.6 * Math.sin(a * RAD)).toFixed(1)})` });
+      atributos($('[data-arco]'), { d: a === 0 ? '' : arco(ox, oy, 0.75 * u, 0, a, true) });
+      atributos($('[data-alfa-rot]'), { x: ox + 1.05 * u * Math.cos((a / 2) * RAD), y: oy - 1.05 * u * Math.sin((a / 2) * RAD) + 6 });
+      $('[data-alfa-rot]').textContent = a === 0 ? '' : 'α';
+      $('[data-alfa]').textContent = `${a}°`;
+
+      const m = tg(a);
+      const tri = $('[data-triangulo]');
+      if (m === null || Math.abs(m) > 3.2 || m === 0) tri.setAttribute('display', 'none');
+      else {
+        tri.setAttribute('display', 'inline');
+        const [x1, y1, y2] = [gx(J, 1), oy, gy(J, m)];
+        atributos($('[data-t1]'), { x1: ox, y1: oy, x2: x1, y2: y1 });
+        atributos($('[data-t2]'), { x1, y1, x2: x1, y2 });
+        atributos($('[data-t1-rot]'), { x: (ox + x1) / 2, y: oy + 20 });
+        atributos($('[data-t2-rot]'), { x: x1 + 8, y: (y1 + y2) / 2 + 6 });
+      }
+      $('[data-m]').textContent = m === null ? 'não existe: a reta é vertical' : `m = tg ${a}° ${m === 0 ? '= 0' : `= ${mostrar(m, a)}`}`;
+      $('[data-caixa-m]').className = `rounded-2xl px-5 py-4 ${m === null ? 'bg-errado-suave' : 'bg-fundo'}`;
+      const caso = a === 0 ? 'horizontal' : a < 90 ? 'positivo' : a === 90 ? 'vertical' : 'negativo';
+      raiz.querySelectorAll<HTMLElement>('[data-caso]').forEach((li) => li.toggleAttribute('data-ativo', li.dataset.caso === caso));
+    }
+
+    arrastar(
+      svg,
+      J,
+      (x, y) => Math.hypot(x, y) > 0.6,
+      (x, y) => {
+        if (Math.hypot(x, y) < 0.4) return;
+        controlo.value = String(anguloDe(x, y));
+        desenhar();
+      },
+    );
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

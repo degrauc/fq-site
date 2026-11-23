@@ -11,6 +11,7 @@ import Rodape from '../Rodape.astro';
 import TeoriaCirculoTrigonometrico from '../matematica/TeoriaCirculoTrigonometrico.astro';
 import TeoriaReducaoPrimeiroQuadrante from '../matematica/TeoriaReducaoPrimeiroQuadrante.astro';
 import TeoriaFuncoesTrigonometricas from '../matematica/TeoriaFuncoesTrigonometricas.astro';
+import TeoriaDecliveInclinacao from '../matematica/TeoriaDecliveInclinacao.astro';
 import TeoriaLigacaoQuimica from './ligacao/TeoriaLigacaoQuimica.astro';
 import { capituloDe, disciplinaDaTeoria, urlsDisciplina, type Teoria } from '../../lib/teoria';
 import { nomeComponente } from '../../lib/competencias';
@@ -32,6 +33,7 @@ const PAGINAS = {
   'circulo-trigonometrico': TeoriaCirculoTrigonometrico,
   'reducao-primeiro-quadrante': TeoriaReducaoPrimeiroQuadrante,
   'funcoes-trigonometricas': TeoriaFuncoesTrigonometricas,
+  'declive-inclinacao': TeoriaDecliveInclinacao,
   'ligacao-quimica': TeoriaLigacaoQuimica,
 };
 const Pagina = interativo ? PAGINAS[interativo] : undefined;

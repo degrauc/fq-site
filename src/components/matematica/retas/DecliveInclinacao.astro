@@ -1,0 +1,91 @@
+---
+// Do declive à inclinação: o aluno escolhe m. A calculadora dá tan⁻¹(m), um ângulo entre −90° e 90°
+// (arco vermelho tracejado, por baixo do eixo quando m < 0). A inclinação tem de estar em [0°, 180°[:
+// se tan⁻¹(m) for negativo, soma-se 180° (arco amarelo).
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -4, xmax: 4, ymin: -3.5, ymax: 3.5, largura: 432, altura: 378 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const MS = [-4, -3, -2, -1, -0.5, 0, 0.5, 1, 2, 3, 4];
+const INICIAL = MS.indexOf(-2);
+---
+
+<div data-declive-inclinacao data-j={JSON.stringify(J)} data-ms={JSON.stringify(MS)} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+  <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Reta de declive m, o ângulo da calculadora e a inclinação">
+    <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+    <path data-arco-alfa class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="2" />
+    <path data-arco-calc fill="none" class="stroke-errado" stroke-width="3" stroke-dasharray="5 4" />
+    <text data-rot-alfa class="fill-matematica-tinta text-[16px] font-bold" text-anchor="middle"></text>
+    <text data-rot-calc class="fill-errado-texto text-[16px] font-bold" text-anchor="middle"></text>
+    <g clip-path={`url(#${recorte})`}>
+      <line data-reta class="stroke-tinta" stroke-width="3.5" />
+    </g>
+  </svg>
+
+  <div class="grid gap-3">
+    <label class="grid gap-2 rounded-2xl bg-fundo px-5 py-4">
+      <span class="text-[26px] font-bold tabular-nums">m = <output data-m></output></span>
+      <input type="range" min="0" max={MS.length - 1} step="1" value={INICIAL} data-controlo aria-label="Declive m" class="w-full accent-(--cor-tinta)" />
+    </label>
+    <ol class="grid gap-2.5">
+      <li class="flex items-baseline gap-3 rounded-2xl bg-errado-suave px-4 py-3">
+        <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-tinta text-[14px] font-semibold text-white">1</span>
+        <span>
+          <span class="block text-[15px] font-semibold text-errado-texto">Na calculadora (modo graus)</span>
+          <span data-passo1 class="block text-[21px] font-bold"></span>
+        </span>
+      </li>
+      <li data-caixa2 class="flex items-baseline gap-3 rounded-2xl px-4 py-3">
+        <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-tinta text-[14px] font-semibold text-white">2</span>
+        <span>
+          <span data-passo2-titulo class="block text-[15px] font-semibold"></span>
+          <span data-passo2 class="block text-[21px] font-bold"></span>
+        </span>
+      </li>
+    </ol>
+    <p class="rounded-2xl bg-matematica-suave px-5 py-4 text-[30px] font-bold tabular-nums">α ≈ <span data-alfa></span></p>
+  </div>
+</div>
+
+<script>
+  import { gx, gy, num, type Janela } from '../../../lib/graficos';
+  import { arco, calculadora, graus, inclinacao, RAD } from '../../../lib/retas';
+  import { atributos } from '../funcoes/missao';
+  import { extremos } from './desenho';
+
+  document.querySelectorAll<HTMLElement>('[data-declive-inclinacao]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const MS = JSON.parse(raiz.dataset.ms!) as number[];
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    const ox = gx(J, 0);
+    const oy = gy(J, 0);
+    const u = gx(J, 1) - ox;
+    const rotulo = (el: Element, ang: number, r: number, texto: string) => {
+      atributos(el, { x: ox + r * Math.cos(ang * RAD), y: oy - r * Math.sin(ang * RAD) + 6 });
+      el.textContent = texto;
+    };
+
+    function desenhar() {
+      const m = MS[Number(controlo.value)];
+      const t = calculadora(m);
+      const a = inclinacao(m);
+      $('[data-m]').textContent = num(m);
+      atributos($('[data-reta]'), extremos(J, 0, 0, a));
+      atributos($('[data-arco-alfa]'), { d: a === 0 ? '' : arco(ox, oy, 0.8 * u, 0, a, true) });
+      atributos($('[data-arco-calc]'), { d: t < 0 ? arco(ox, oy, 1.3 * u, 0, t) : '' });
+      rotulo($('[data-rot-alfa]'), a / 2, 1.15 * u, a === 0 ? '' : graus(a));
+      rotulo($('[data-rot-calc]'), t / 2, 1.75 * u, t < 0 ? graus(t) : '');
+
+      $('[data-passo1]').textContent = `tan⁻¹(${num(m)}) ≈ ${graus(t)}`;
+      const negativo = t < 0;
+      $('[data-caixa2]').className = `flex items-baseline gap-3 rounded-2xl px-4 py-3 ${negativo ? 'bg-matematica-suave' : 'bg-fundo'}`;
+      $('[data-passo2-titulo]').textContent = negativo ? 'Negativo! Soma 180°' : 'Já está entre 0° e 180°';
+      $('[data-passo2]').textContent = negativo ? `${graus(t)} + 180° ≈ ${graus(a)}` : 'Não é preciso somar nada';
+      $('[data-alfa]').textContent = graus(a);
+    }
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

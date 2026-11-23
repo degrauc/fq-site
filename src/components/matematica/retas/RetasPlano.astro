@@ -1,0 +1,172 @@
+---
+// Retas no plano (revisão do 10.º ano): o aluno arrasta A e B (pontos da grelha).
+// O vetor diretor AB (amarelo) tem componentes u₁ (verde, para o lado) e u₂ (azul, para cima);
+// o declive é m = u₂/u₁. Ao lado, as equações vetorial e reduzida, sempre exatas.
+// Se u₁ = 0, a reta é vertical: x = constante, sem declive.
+// "Paralela por C": aparece C (também se arrasta) e a reta s, com o mesmo declive.
+import Eixos from '../funcoes/Eixos.astro';
+import { caixa, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -6, xmax: 6, ymin: -5, ymax: 5, largura: 480, altura: 400 };
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const INICIAL = { A: [-2, -1], B: [1, 1], C: [-3, 3] };
+---
+
+<div data-retas-plano data-j={JSON.stringify(J)} data-inicial={JSON.stringify(INICIAL)} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+  <svg data-svg viewBox={caixa(J)} class="w-full touch-none select-none" role="img" aria-label="Reta que passa em A e B, com o vetor diretor">
+    <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+    <g clip-path={`url(#${recorte})`}>
+      <line data-s class="stroke-tinta-suave" stroke-width="3" stroke-dasharray="9 6" display="none" />
+      <line data-r class="stroke-tinta" stroke-width="3" />
+    </g>
+    <line data-u1 class="stroke-quimica-tinta" stroke-width="3" stroke-dasharray="6 4" />
+    <line data-u2 class="stroke-fisica" stroke-width="3" stroke-dasharray="6 4" />
+    <text data-u1-rot class="fill-quimica-tinta text-[16px] font-bold" text-anchor="middle"></text>
+    <text data-u2-rot class="fill-fisica-tinta text-[16px] font-bold"></text>
+    <line data-u class="stroke-matematica-tinta" stroke-width="5" stroke-linecap="round" />
+    <path data-u-ponta class="fill-matematica-tinta" />
+    {['A', 'B', 'C'].map((p) => (
+      <g data-ponto={p} display={p === 'C' ? 'none' : 'inline'} class="cursor-grab">
+        <circle r="18" fill="transparent" />
+        <circle r="8" class={p === 'C' ? 'fill-cartao stroke-tinta-suave' : 'fill-tinta stroke-cartao'} stroke-width="2.5" />
+        <text x="-12" y="-12" text-anchor="end" class="fill-tinta text-[17px] font-bold">{p}</text>
+      </g>
+    ))}
+  </svg>
+
+  <div class="grid gap-3">
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+        <p class="text-[15px] font-semibold text-matematica-tinta">Vetor diretor</p>
+        <p data-vetor class="mt-1 text-[22px] font-bold whitespace-nowrap"></p>
+      </div>
+      <div data-caixa-m class="rounded-2xl bg-fundo px-5 py-4">
+        <p class="text-[15px] font-semibold text-tinta-suave">Declive m = <span class="text-fisica-tinta">u₂</span>/<span class="text-quimica-tinta">u₁</span></p>
+        <p data-m class="mt-1 text-[22px] font-bold"></p>
+      </div>
+    </div>
+    <div class="rounded-2xl bg-fundo px-5 py-4">
+      <p class="text-[15px] font-semibold text-tinta-suave">Equação vetorial</p>
+      <p data-vetorial class="mt-1 text-[20px] font-bold"></p>
+    </div>
+    <div class="rounded-2xl bg-fundo px-5 py-4">
+      <p data-reduzida-titulo class="text-[15px] font-semibold text-tinta-suave">Equação reduzida</p>
+      <p data-reduzida class="mt-1 text-[24px] font-bold"></p>
+    </div>
+    <button type="button" data-paralela aria-pressed="false" class="paralela rounded-2xl px-5 py-3.5 text-left text-[18px] font-semibold ring-1 ring-linha transition hover:ring-linha-forte">
+      <span data-paralela-texto>＋ Mostrar a paralela que passa em C</span>
+    </button>
+    <p data-paralela-eq class="rounded-2xl bg-fundo px-5 py-4 text-[20px] font-bold" hidden></p>
+  </div>
+</div>
+
+<style>
+  .paralela[aria-pressed='true'] {
+    background: var(--color-fundo);
+  }
+</style>
+
+<script>
+  import { gx, gy, num, type Janela } from '../../../lib/graficos';
+  import { multQ, par, q, retaPorPontos, somaQ, textoQ, textoReduzida } from '../../../lib/retas';
+  import { atributos } from '../funcoes/missao';
+  import { arrastar, ponta } from './desenho';
+
+  type P = [number, number];
+
+  document.querySelectorAll<HTMLElement>('[data-retas-plano]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const pts = JSON.parse(raiz.dataset.inicial!) as Record<'A' | 'B' | 'C', P>;
+    const svg = raiz.querySelector<SVGSVGElement>('[data-svg]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+    let paralela = false;
+
+    // Reta que passa em (x0, y0) com vetor (ux, uy), de ponta a ponta da janela.
+    function linha(el: Element, [x0, y0]: P, ux: number, uy: number) {
+      const k = 100 / Math.hypot(ux, uy);
+      atributos(el, { x1: gx(J, x0 - ux * k), y1: gy(J, y0 - uy * k), x2: gx(J, x0 + ux * k), y2: gy(J, y0 + uy * k) });
+    }
+
+    function desenhar() {
+      const { A, B, C } = pts;
+      const u1 = B[0] - A[0];
+      const u2 = B[1] - A[1];
+      for (const [id, [x, y]] of Object.entries(pts)) atributos($(`[data-ponto="${id}"]`), { transform: `translate(${gx(J, x).toFixed(1)} ${gy(J, y).toFixed(1)})` });
+      linha($('[data-r]'), A, u1, u2);
+
+      // Vetor AB e as suas componentes
+      const [ax, ay, bx, by] = [gx(J, A[0]), gy(J, A[1]), gx(J, B[0]), gy(J, B[1])];
+      atributos($('[data-u]'), { x1: ax, y1: ay, x2: bx, y2: by });
+      atributos($('[data-u-ponta]'), { d: ponta(ax, ay, bx, by, 16) });
+      atributos($('[data-u1]'), { x1: ax, y1: ay, x2: bx, y2: ay });
+      atributos($('[data-u2]'), { x1: bx, y1: ay, x2: bx, y2: by });
+      const r1 = $('[data-u1-rot]');
+      atributos(r1, { x: (ax + bx) / 2, y: ay + (u2 > 0 ? 22 : -10) });
+      r1.textContent = u1 === 0 ? '' : `u₁ = ${num(u1)}`;
+      const r2 = $('[data-u2-rot]');
+      atributos(r2, { x: bx + (u1 >= 0 ? 8 : -8), y: (ay + by) / 2 + 5, 'text-anchor': u1 >= 0 ? 'start' : 'end' });
+      r2.textContent = u2 === 0 ? '' : `u₂ = ${num(u2)}`;
+
+      $('[data-vetor]').textContent = `u = ${par(u1, u2)}`;
+      $('[data-vetorial]').textContent = `(x, y) = ${par(A[0], A[1])} + k${par(u1, u2)}, k ∈ ℝ`;
+      const r = retaPorPontos(A, B);
+      if (r.vertical) {
+        $('[data-m]').textContent = 'não existe (u₁ = 0)';
+        $('[data-reduzida-titulo]').textContent = 'Reta vertical';
+        $('[data-reduzida]').textContent = `x = ${num(A[0])}`;
+      } else {
+        const bruto = `${num(u2)}/${num(u1)}`;
+        $('[data-m]').textContent = bruto === textoQ(r.m) ? bruto : `${bruto} = ${textoQ(r.m)}`;
+        $('[data-reduzida-titulo]').textContent = r.m[0] === 0 ? 'Reta horizontal (m = 0)' : 'Equação reduzida';
+        $('[data-reduzida]').textContent = textoReduzida(r.m, r.b);
+      }
+      $('[data-caixa-m]').className = `rounded-2xl px-5 py-4 ${r.vertical ? 'bg-errado-suave' : 'bg-fundo'}`;
+
+      // Paralela por C: mesmo vetor diretor, logo mesmo declive.
+      const s = $('[data-s]');
+      s.setAttribute('display', paralela ? 'inline' : 'none');
+      $('[data-ponto="C"]').setAttribute('display', paralela ? 'inline' : 'none');
+      const eq = $('[data-paralela-eq]') as HTMLElement;
+      eq.hidden = !paralela;
+      if (!paralela) return;
+      linha(s, C, u1, u2);
+      if (r.vertical) {
+        eq.textContent = C[0] === A[0] ? 'C está em r: a paralela é a própria r.' : `Paralela por C: x = ${num(C[0])} (também vertical)`;
+      } else {
+        const b2 = somaQ(q(C[1]), multQ(r.m, q(-C[0])));
+        eq.textContent =
+          b2[0] === r.b[0] && b2[1] === r.b[1] ? 'C está em r: a paralela é a própria r.' : `Paralela por C: ${textoReduzida(r.m, b2)} (mesmo declive)`;
+      }
+    }
+
+    let agarrado: 'A' | 'B' | 'C' | null = null;
+    arrastar(
+      svg,
+      J,
+      (x, y) => {
+        const ids = (paralela ? ['A', 'B', 'C'] : ['A', 'B']) as ('A' | 'B' | 'C')[];
+        const perto = ids
+          .map((id) => ({ id, d: Math.hypot(pts[id][0] - x, pts[id][1] - y) }))
+          .sort((a, b) => a.d - b.d)[0];
+        agarrado = perto.d < 0.9 ? perto.id : null;
+        return agarrado !== null;
+      },
+      (x, y) => {
+        if (!agarrado) return;
+        const novo: P = [Math.max(J.xmin + 1, Math.min(J.xmax - 1, Math.round(x))), Math.max(J.ymin + 1, Math.min(J.ymax - 1, Math.round(y)))];
+        const outro = agarrado === 'A' ? pts.B : agarrado === 'B' ? pts.A : null;
+        if (outro && outro[0] === novo[0] && outro[1] === novo[1]) return; // A e B têm de ser diferentes
+        pts[agarrado] = novo;
+        desenhar();
+      },
+    );
+
+    $('[data-paralela]').addEventListener('click', () => {
+      paralela = !paralela;
+      $('[data-paralela]').setAttribute('aria-pressed', String(paralela));
+      $('[data-paralela-texto]').textContent = paralela ? '− Esconder a paralela' : '＋ Mostrar a paralela que passa em C';
+      desenhar();
+    });
+    desenhar();
+  });
+</script>

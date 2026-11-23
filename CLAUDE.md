@@ -115,6 +115,11 @@ src/components/matematica/funcoes/  "Funções trigonométricas" page pieces (Te
                             shared Eixos (axes; `recorte` clips curves), Missao + missao.ts
 src/lib/graficos.ts         SVG graph helpers: Janela, gx/gy, curva, piFrac, num, marcasPi, horasMinutos
 src/lib/funcoesTrig.ts      texts and models for that page (textoFamilia, efeitoA..D, ecg, mare, acimaDe)
+src/components/matematica/retas/  "Declive e inclinação de uma reta" page pieces (TeoriaDecliveInclinacao = the page;
+                            chapter 11.º Geometria analítica, competências m11-geo-*, PROVISIONAL): RetasPlano (drag A, B, C),
+                            InclinacaoReta, DecliveInclinacao (tan⁻¹ + 180°), Perpendiculares, AnguloRetas,
+                            TangenteCircunferencia (T snaps to grid points on the circle); desenho.ts = drag + line helpers
+src/lib/retas.ts            exact fractions and line texts (textoReduzida, coef), inclinacao(m), anguloRetas, arco
 src/components/teoria/PerguntaRapida.astro  "Prevê": a question before the explanation (shown after any answer)
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
