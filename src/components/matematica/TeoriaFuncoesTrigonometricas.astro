@@ -1,0 +1,319 @@
+---
+// Página de teoria "Funções trigonométricas" (Matemática A, 11.º ano; manual pp. 80–99).
+// Uma ideia por secção, explicada pelo desenho; o texto corrido está no .md ("Resumo em texto").
+// Fio condutor: tudo começa em y = sen x (a altura de P no círculo). As transformações
+// (a, b, c, d) mexem no gráfico; o cosseno é um seno deslocado; a tangente é a exceção
+// (assíntotas, período π, sem extremos). No fim, fenómenos reais modelados com estas funções.
+// Cores com significado, sempre as mesmas: sen = azul (fisica), cos = verde (quimica-tinta),
+// tg = amarelo-torrado (matematica-tinta).
+import SecaoTeoria from '../teoria/SecaoTeoria.astro';
+import PerguntaRapida from '../teoria/PerguntaRapida.astro';
+import PassosRevelar from './reducao/PassosRevelar.astro';
+import Eixos from './funcoes/Eixos.astro';
+import Periodicas from './funcoes/Periodicas.astro';
+import SenoGrafico from './funcoes/SenoGrafico.astro';
+import SenoCx from './funcoes/SenoCx.astro';
+import Transformacoes from './funcoes/Transformacoes.astro';
+import Familia from './funcoes/Familia.astro';
+import CossenoSeno from './funcoes/CossenoSeno.astro';
+import Mare from './funcoes/Mare.astro';
+import { caixa, curva, gx, gy, marcasNum, marcasPi, type Janela } from '../../lib/graficos';
+import { pintar } from './reducao/pintar';
+
+const SECOES = [
+  { id: 'periodicas', nome: 'Funções periódicas' },
+  { id: 'seno', nome: 'A função seno' },
+  { id: 'seno-cx', nome: 'y = sen(cx)' },
+  { id: 'transformacoes', nome: 'Transformações' },
+  { id: 'familia', nome: 'a + b sen(c(x − d))' },
+  { id: 'expressao', nome: 'Do gráfico à expressão' },
+  { id: 'cosseno', nome: 'A função cosseno' },
+  { id: 'tangente', nome: 'A função tangente' },
+  { id: 'modelar', nome: 'Fenómenos periódicos' },
+  { id: 'equacoes', nome: 'Equações em contexto' },
+];
+
+const EXPERIMENTA = 'mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave';
+
+// Secção 6: gráfico de y = 1 + 2 sen(2(x − π/4)), com o que se lê nele.
+const J6: Janela = { xmin: -Math.PI / 2, xmax: 2 * Math.PI, ymin: -2, ymax: 4, largura: 440, altura: 250 };
+const f6 = (x: number) => 1 + 2 * Math.sin(2 * (x - Math.PI / 4));
+const p6 = { x0: Math.PI / 4, x1: (5 * Math.PI) / 4 };
+
+// Secção 7: seno e cosseno lado a lado.
+const COMPARA = [
+  { nome: 'Domínio', sen: 'ℝ', cos: 'ℝ' },
+  { nome: 'Contradomínio', sen: '[−1, 1]', cos: '[−1, 1]' },
+  { nome: 'Período', sen: '2π', cos: '2π' },
+  { nome: 'Amplitude', sen: '1', cos: '1' },
+  { nome: 'Zeros', sen: 'kπ', cos: 'π/2 + kπ' },
+  { nome: 'Máximo 1 em', sen: 'π/2 + 2kπ', cos: '2kπ' },
+  { nome: 'Mínimo −1 em', sen: '3π/2 + 2kπ', cos: 'π + 2kπ' },
+];
+
+// Secção 8: propriedades da tangente.
+const TANGENTE = [
+  { nome: 'Domínio', valor: 'x ≠ π/2 + kπ' },
+  { nome: 'Contradomínio', valor: 'ℝ' },
+  { nome: 'Zeros', valor: 'x = kπ' },
+  { nome: 'Período', valor: 'π' },
+  { nome: 'Extremos', valor: 'nenhum' },
+];
+---
+
+<div class="grid gap-6">
+  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
+    {SECOES.map((s, i) => (
+      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
+        <span class="flex size-6 items-center justify-center rounded-[7px] bg-matematica text-[12px] font-bold text-matematica-sobre">{i + 1}</span>
+        {s.nome}
+      </a>
+    ))}
+  </nav>
+
+  <!-- 1. Funções periódicas -->
+  <SecaoTeoria id="periodicas" numero={1} titulo="Funções periódicas">
+    <Fragment slot="ideia">
+      O gráfico <b>repete-se</b>: f(x + P) = f(x). O menor P é o <b>período fundamental P₀</b>, e a <b>frequência</b> é f = 1/P₀.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Um eletrocardiograma: desliza a cópia amarela
+    </p>
+    <Periodicas />
+  </SecaoTeoria>
+
+  <!-- 2. A função seno -->
+  <SecaoTeoria id="seno" numero={2} titulo="A função seno">
+    <Fragment slot="ideia">
+      A <span class="font-semibold text-fisica-tinta">altura de P</span> no círculo, desenhada ao longo de x, dá a <b>sinusoide</b>.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Muda x. Toca numa propriedade para a ver no gráfico
+    </p>
+    <SenoGrafico />
+  </SecaoTeoria>
+
+  <!-- 3. y = sen(cx) -->
+  <SecaoTeoria id="seno-cx" numero={3} titulo="y = sen(cx)">
+    <Fragment slot="ideia">
+      c <b>aperta</b> (|c| &gt; 1) ou <b>estica</b> (|c| &lt; 1) o gráfico na horizontal. Período = <b>2π/|c|</b>.
+    </Fragment>
+    <PerguntaRapida
+      pergunta="Qual é o período de y = sen(2x)?"
+      opcoes={[
+        { texto: 'π', certo: true, feedback: 'Com c = 2 o seno anda duas vezes mais depressa: repete-se em metade do tempo. 2π/2 = π.' },
+        { texto: '2π', feedback: '2π é o período de sen x. Com c = 2 o gráfico aperta, e o período encolhe para metade.' },
+        { texto: '4π', feedback: 'Seria assim se o gráfico esticasse. Com c = 2 aperta: 2π/2 = π.' },
+      ]}
+    >
+      <SenoCx />
+    </PerguntaRapida>
+  </SecaoTeoria>
+
+  <!-- 4. Transformações -->
+  <SecaoTeoria id="transformacoes" numero={4} titulo="Transformações de gráficos">
+    <Fragment slot="ideia">
+      <b>Fora</b> do parêntesis mexe na vertical. <b>Dentro</b> mexe na horizontal, e ao contrário do que parece.
+    </Fragment>
+    <PerguntaRapida
+      pergunta="O gráfico de y = f(x − 2) é o de f deslocado…"
+      opcoes={[
+        { texto: '2 para a esquerda', feedback: 'É a armadilha clássica! O que estava em x = 0 aparece em x = 2: o gráfico vai para a direita.' },
+        { texto: '2 para a direita', certo: true, feedback: 'O que estava em x = 0 aparece agora em x = 2.' },
+        { texto: '2 para baixo', feedback: 'O −2 está dentro do parêntesis, por isso mexe na horizontal: 2 para a direita.' },
+      ]}
+    >
+      <div class="mb-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+        <div class="rounded-2xl bg-fisica-suave px-5 py-4">
+          <p class="text-[15px] font-semibold text-fisica-tinta">Fora: vertical, como se lê</p>
+          <p class="mt-1 text-[21px] font-bold">f(x) + 2 → sobe 2 · −f(x) → espelho em Ox</p>
+        </div>
+        <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+          <p class="text-[15px] font-semibold text-matematica-tinta">Dentro: horizontal, ao contrário</p>
+          <p class="mt-1 text-[21px] font-bold">f(x − 2) → direita 2 · f(2x) → aperta para ½</p>
+        </div>
+      </div>
+      <p class={EXPERIMENTA}>
+        <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Escolhe a transformação e segue o ponto A
+      </p>
+      <Transformacoes />
+    </PerguntaRapida>
+  </SecaoTeoria>
+
+  <!-- 5. A família -->
+  <SecaoTeoria id="familia" numero={5} titulo="A família y = a + b sen(c(x − d))">
+    <Fragment slot="ideia">
+      <b>a</b> sobe e desce, <b>b</b> estica na vertical, <b>c</b> aperta na horizontal, <b>d</b> anda para o lado.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Mexe nos quatro controlos e lê a cadeia por baixo
+    </p>
+    <Familia />
+  </SecaoTeoria>
+
+  <!-- 6. Do gráfico à expressão -->
+  <SecaoTeoria id="expressao" numero={6} titulo="Do gráfico à expressão">
+    <Fragment slot="ideia">Lê no gráfico o <b>máximo</b>, o <b>mínimo</b>, o <b>período</b> e onde a curva <b>começa a subir</b>.</Fragment>
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <svg viewBox={caixa(J6)} class="w-full" role="img" aria-label="Gráfico com máximo 3, mínimo −1 e período π">
+        <Eixos j={J6} xs={marcasPi(J6, 4, 2)} ys={marcasNum(J6.ymin, J6.ymax, 1)} />
+        <line x1="0" x2={J6.largura} y1={gy(J6, 3)} y2={gy(J6, 3)} class="stroke-certo" stroke-width="2" stroke-dasharray="7 5" />
+        <line x1="0" x2={J6.largura} y1={gy(J6, -1)} y2={gy(J6, -1)} class="stroke-errado" stroke-width="2" stroke-dasharray="7 5" />
+        <line x1="0" x2={J6.largura} y1={gy(J6, 1)} y2={gy(J6, 1)} class="stroke-matematica-tinta" stroke-width="2" stroke-dasharray="7 5" />
+        <path d={curva(J6, f6, 300, p6.x0, p6.x1)} fill="none" class="stroke-matematica" stroke-width="11" stroke-opacity="0.45" stroke-linecap="round" />
+        <path d={curva(J6, f6)} fill="none" class="stroke-fisica" stroke-width="3.5" />
+        <circle cx={gx(J6, p6.x0)} cy={gy(J6, 1)} r="7" class="fill-tinta stroke-cartao" stroke-width="2" />
+        <g class="text-[15px] font-bold">
+          <text x={J6.largura} y={gy(J6, 3) - 7} text-anchor="end" class="fill-certo">máx 3</text>
+          <text x={J6.largura} y={gy(J6, -1) + 19} text-anchor="end" class="fill-errado-texto">mín −1</text>
+          <text x={gx(J6, p6.x0) - 8} y={gy(J6, 1) - 12} text-anchor="end" class="fill-tinta">(π/4, 1)</text>
+          <text x={gx(J6, (p6.x0 + p6.x1) / 2)} y={gy(J6, -1.55)} text-anchor="middle" class="fill-matematica-tinta">período π</text>
+        </g>
+        <path d={`M${gx(J6, p6.x0)} ${gy(J6, -1.2)} v-7 M${gx(J6, p6.x0)} ${gy(J6, -1.2)} H${gx(J6, p6.x1)} v-7`} fill="none" class="stroke-matematica-tinta" stroke-width="2.5" />
+      </svg>
+      <PassosRevelar
+        passos={[
+          { titulo: 'a: linha do meio', html: 'a = (3 + (−1))/2 = 1' },
+          { titulo: '|b|: amplitude', html: '|b| = (3 − (−1))/2 = 2' },
+          { titulo: 'c: período', html: 'P = π, logo c = 2π/π = 2' },
+          { titulo: 'd: começa a subir', html: 'no meio, a subir, em x = π/4: d = π/4' },
+          { titulo: 'A expressão', html: 'y = 1 + 2 sen(2(x − π/4))' },
+        ]}
+      />
+    </div>
+    <div class="mt-8 rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+      <p class={EXPERIMENTA}>
+        <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">A tua vez</span> Descobre a expressão do gráfico cinzento
+      </p>
+      <Familia missao />
+    </div>
+  </SecaoTeoria>
+
+  <!-- 7. A função cosseno -->
+  <SecaoTeoria id="cosseno" numero={7} titulo="A função cosseno">
+    <Fragment slot="ideia">
+      O <span class="font-semibold text-quimica-tinta">cosseno</span> é o <span class="font-semibold text-fisica-tinta">seno</span> deslocado π/2 para a
+      esquerda: <b class="whitespace-nowrap">cos x = sen(x + π/2)</b>.
+    </Fragment>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Desliza o seno
+    </p>
+    <CossenoSeno />
+    <div class="mt-8 overflow-x-auto">
+      <table class="w-full min-w-[480px] border-separate border-spacing-y-1.5 text-[20px] tabular-nums max-md:text-[17px]">
+        <thead>
+          <tr class="text-left text-[17px]">
+            <th class="px-4 pb-1 font-semibold"></th>
+            <th class="px-4 pb-1 font-semibold text-fisica-tinta">y = sen x</th>
+            <th class="px-4 pb-1 font-semibold text-quimica-tinta">y = cos x</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARA.map((l) => (
+            <tr class={l.sen === l.cos ? 'bg-fundo' : 'bg-matematica-suave'}>
+              <th class="rounded-l-2xl px-4 py-3 text-left text-[17px] font-semibold whitespace-nowrap">{l.nome}</th>
+              <td class="px-4 py-3 font-semibold whitespace-nowrap">{l.sen}</td>
+              <td class="rounded-r-2xl px-4 py-3 font-semibold whitespace-nowrap">{l.cos}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 flex items-center gap-3 rounded-xl bg-fundo px-4 py-3 text-[18px]">
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-matematica text-[14px] font-bold text-matematica-sobre" aria-hidden="true">!</span>
+      <span set:html={pintar('y = a + b cos(c(x − d)) funciona como no seno. Experimenta o botão cos na <a href="#familia" class="text-ligacao hover:underline">secção 5</a>.')} />
+    </p>
+  </SecaoTeoria>
+
+  <!-- 8. A função tangente -->
+  <SecaoTeoria id="tangente" numero={8} titulo="A função tangente">
+    <Fragment slot="ideia">
+      Sobe sem parar entre <b>assíntotas</b>. Não tem máximo nem mínimo, e repete-se ao fim de <b>meia volta</b>.
+    </Fragment>
+    <PerguntaRapida
+      pergunta="Qual é o período de y = tg x?"
+      opcoes={[
+        { texto: '2π', feedback: '2π é o do seno e do cosseno. A tangente repete-se mais cedo: tg(x + π) = tg x.' },
+        { texto: 'π', certo: true, feedback: 'tg(x + π) = tg x: P e o seu simétrico em π + x dão a mesma tangente.' },
+        { texto: 'π/2', feedback: 'Em π/2 a tangente nem está definida. Repete-se ao fim de π: tg(x + π) = tg x.' },
+      ]}
+    >
+      <ul class="mb-6 grid grid-cols-5 gap-2.5 max-md:grid-cols-2">
+        {TANGENTE.map((p) => (
+          <li class="rounded-2xl bg-matematica-suave px-4 py-3">
+            <p class="text-[14px] font-semibold text-matematica-tinta">{p.nome}</p>
+            <p class="mt-0.5 text-[20px] font-bold whitespace-nowrap">{p.valor}</p>
+          </li>
+        ))}
+      </ul>
+      <p class={EXPERIMENTA}>
+        <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Escolhe c em y = tg(cx)
+      </p>
+      <SenoCx tangente />
+    </PerguntaRapida>
+  </SecaoTeoria>
+
+  <!-- 9. Fenómenos periódicos -->
+  <SecaoTeoria id="modelar" numero={9} titulo="Fenómenos periódicos">
+    <Fragment slot="ideia">Marés, rodas gigantes, horas de sol: tudo o que <b>se repete</b> modela-se com seno ou cosseno.</Fragment>
+    <ul class="mb-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+      <li class="flex items-center gap-3 rounded-2xl bg-fundo px-4 py-3 text-[18px]">
+        <span class="text-[24px]" aria-hidden="true">⏱</span>
+        <span><b>Horas → minutos:</b> a parte decimal × 60. 7,25 h = 7 h + 0,25 × 60 min = 7 h 15 min</span>
+      </li>
+      <li class="flex items-center gap-3 rounded-2xl bg-fundo px-4 py-3 text-[18px]">
+        <span class="text-[24px]" aria-hidden="true">📅</span>
+        <span><b>Dia do ano:</b> soma os dias dos meses anteriores. 3 de março = 31 + 28 + 3 = dia 62</span>
+      </li>
+    </ul>
+    <p class={EXPERIMENTA}>
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> A maré num porto: muda a hora e a altura de que o barco precisa
+    </p>
+    <Mare />
+  </SecaoTeoria>
+
+  <!-- 10. Equações em contexto -->
+  <SecaoTeoria id="equacoes" numero={10} titulo="Equações e inequações em contexto">
+    <Fragment slot="ideia">Escreve a equação, isola o cos (ou o sen), resolve e <b>fica só com as soluções do intervalo</b>.</Fragment>
+    <div class="grid gap-4">
+      <div class="rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+        <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]" set:html={pintar('A que horas a água está a 2,6 m ou mais? h(t) = 2 + 1,2 cos(πt/6), t ∈ [0, 24]')} />
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'A equação', html: '2 + 1,2 cos(πt/6) = 2,6' },
+              { titulo: 'Isola o cos', html: 'cos(πt/6) = 0,6/1,2 = 1/2' },
+              { titulo: 'cos = 1/2', html: 'πt/6 = π/3 + 2kπ  ∨  πt/6 = −π/3 + 2kπ' },
+              { titulo: 'Resolve em t', html: 't = 2 + 12k  ∨  t = −2 + 12k' },
+              { titulo: 'Só em [0, 24]', html: 't ∈ {2, 10, 14, 22}' },
+              { titulo: 'Lê no gráfico', html: 'h ≥ 2,6 das 0h às 2h, das 10h às 14h e das 22h às 24h' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+        <p class="text-[22px] leading-snug font-semibold max-md:text-[19px]" set:html={pintar('Horas de sol em Lisboa no dia n do ano: D(n) = 12,2 + 2,6 sen(2π(n − 80)/365). Quantas há a 21 de junho?')} />
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'Dia do ano', html: 'n = 31 + 28 + 31 + 30 + 31 + 21 = 172' },
+              { titulo: 'Substitui', html: 'D(172) = 12,2 + 2,6 sen(2π × 92/365)' },
+              { titulo: 'Calculadora em radianos', html: 'sen(2π × 92/365) ≈ 0,9999, logo D ≈ 14,80 h' },
+              { titulo: 'Horas e minutos', html: '0,80 × 60 = 48 min: 14 h 48 min de sol' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-tinta p-6 text-white max-md:p-5">
+        <p class="text-[19px] font-semibold">Na calculadora gráfica (como na secção 9)</p>
+        <ol class="mt-4 grid grid-cols-3 gap-2.5 text-[18px] max-md:grid-cols-1">
+          <li class="rounded-xl bg-white/10 px-4 py-3"><b>1.</b> y₁ = 2 + 1,2 cos(πx/6) e y₂ = 2,6</li>
+          <li class="rounded-xl bg-white/10 px-4 py-3"><b>2.</b> Janela: 0 ≤ x ≤ 24 e 0 ≤ y ≤ 4</li>
+          <li class="rounded-xl bg-white/10 px-4 py-3"><b>3.</b> Interseções: x = 2, 10, 14 e 22</li>
+        </ol>
+      </div>
+    </div>
+  </SecaoTeoria>
+</div>

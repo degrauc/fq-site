@@ -1,0 +1,97 @@
+---
+// Modelação: a maré num porto, h(t) = 2 + 1,2 cos(πt/6), t em horas depois da meia-noite.
+// Dois controlos: a hora (lê-se a altura e converte-se horas decimais em horas e minutos)
+// e a altura mínima de que um barco precisa (as interseções dizem quando pode passar:
+// é o que se faz na calculadora gráfica, com a reta y = limite).
+import Eixos from './Eixos.astro';
+import { caixa, curva, marcasNum, num, type Janela } from '../../../lib/graficos';
+import { mare } from '../../../lib/funcoesTrig';
+
+const J: Janela = { xmin: 0, xmax: 24, ymin: 0, ymax: 3.6, largura: 600, altura: 230 };
+const agua = `${curva(J, mare)} L${J.largura} ${J.altura} L0 ${J.altura} Z`;
+const xs = marcasNum(0, 24, 2, (v) => num(v));
+const ys = marcasNum(0, 3.5, 0.5, (v) => (Number.isInteger(v) ? num(v) : ''));
+---
+
+<div data-mare data-j={JSON.stringify(J)} class="grid gap-5">
+  <p class="text-[28px] font-bold tracking-[-0.015em] max-md:text-[22px]">
+    h(t) = 2 + 1,2 <span class="text-quimica-tinta">cos</span>(πt/6)
+  </p>
+
+  <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Altura da maré ao longo do dia">
+    <g data-faixas class="fill-certo" opacity="0.14"></g>
+    <path d={agua} class="fill-fisica-suave" />
+    <Eixos j={J} xs={xs} ys={ys} nomeX="t (h)" nomeY="h (m)" />
+    <path d={curva(J, mare)} fill="none" class="stroke-fisica" stroke-width="3.5" />
+    <line data-limite x1="0" x2={J.largura} class="stroke-errado" stroke-width="2.5" stroke-dasharray="8 6" />
+    <g data-cruzes></g>
+    <line data-cursor class="stroke-tinta" stroke-width="1.5" stroke-dasharray="4 4" />
+    <circle data-ponto r="7" class="fill-tinta stroke-cartao" stroke-width="2" />
+  </svg>
+
+  <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+    <label class="grid gap-2 rounded-2xl bg-fundo px-5 py-4">
+      <span class="text-[20px] font-bold tabular-nums">t = <output data-t></output></span>
+      <input type="range" min="0" max="96" step="1" value="29" data-hora aria-label="Hora, em quartos de hora" class="w-full accent-(--cor-tinta)" />
+      <span class="text-[20px] font-bold text-fisica-tinta tabular-nums">h ≈ <output data-h></output> m</span>
+    </label>
+    <label class="grid gap-2 rounded-2xl bg-errado-suave px-5 py-4">
+      <span class="text-[20px] font-bold text-errado-texto tabular-nums">O barco precisa de <output data-l></output> m</span>
+      <input type="range" min="8" max="31" step="1" value="26" data-lim aria-label="Altura mínima, em décimas de metro" class="w-full accent-(--color-errado)" />
+      <span data-intervalos class="text-[18px] font-semibold" aria-live="polite"></span>
+    </label>
+  </div>
+</div>
+
+<script>
+  import { gx, gy, horasMinutos, num, type Janela } from '../../../lib/graficos';
+  import { acimaDe, mare } from '../../../lib/funcoesTrig';
+  import { atributos } from './missao';
+
+  const hhmm = (t: number) => {
+    const total = Math.round(t * 60);
+    return `${Math.floor(total / 60)}h${String(total % 60).padStart(2, '0')}`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-mare]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const hora = raiz.querySelector<HTMLInputElement>('[data-hora]')!;
+    const lim = raiz.querySelector<HTMLInputElement>('[data-lim]')!;
+    const $ = (s: string) => raiz.querySelector(s)!;
+
+    function desenharHora() {
+      const t = Number(hora.value) / 4;
+      const h = mare(t);
+      $('[data-t]').textContent = `${num(t)} h = ${horasMinutos(t)}`;
+      $('[data-h]').textContent = num(h);
+      atributos($('[data-cursor]'), { x1: gx(J, t), x2: gx(J, t), y1: gy(J, 0), y2: gy(J, h) });
+      atributos($('[data-ponto]'), { cx: gx(J, t), cy: gy(J, h) });
+    }
+
+    function desenharLimite() {
+      const L = Number(lim.value) / 10;
+      $('[data-l]').textContent = num(L);
+      atributos($('[data-limite]'), { y1: gy(J, L), y2: gy(J, L) });
+      const intervalos = acimaDe(L);
+      $('[data-faixas]').innerHTML = intervalos
+        .map(([a, b]) => `<rect x="${gx(J, a).toFixed(1)}" width="${(gx(J, b) - gx(J, a)).toFixed(1)}" y="0" height="${J.altura}" />`)
+        .join('');
+      const cruzes = intervalos.flatMap(([a, b]) => [a, b]).filter((t) => t > 1e-6 && t < 24 - 1e-6);
+      $('[data-cruzes]').innerHTML = cruzes
+        .map((t) => {
+          const x = gx(J, t).toFixed(1);
+          const y = gy(J, L);
+          return `<circle cx="${x}" cy="${y.toFixed(1)}" r="6" class="fill-cartao stroke-errado" stroke-width="3" /><text x="${x}" y="${(y - 12).toFixed(1)}" text-anchor="middle" class="fill-errado-texto text-[14px] font-bold">${hhmm(t)}</text>`;
+        })
+        .join('');
+      $('[data-intervalos]').textContent = intervalos.length
+        ? `Pode passar: ${intervalos.map(([a, b]) => `${hhmm(a)}–${hhmm(b)}`).join(', ')}`
+        : 'Nunca há água que chegue.';
+    }
+
+    hora.addEventListener('input', desenharHora);
+    lim.addEventListener('input', desenharLimite);
+    desenharHora();
+    desenharLimite();
+  });
+</script>

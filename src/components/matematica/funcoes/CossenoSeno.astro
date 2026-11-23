@@ -1,0 +1,50 @@
+---
+// O cosseno é um seno deslocado: o aluno desliza y = sen(x + d) (azul) até ficar em cima
+// de y = cos x (verde). Acontece com d = π/2: cos x = sen(x + π/2).
+import Eixos from './Eixos.astro';
+import Missao from './Missao.astro';
+import { caixa, curva, marcasPi, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -2 * Math.PI, xmax: 2 * Math.PI, ymin: -1.45, ymax: 1.45, largura: 600, altura: 210 };
+const ys = [
+  { v: 1, rot: '1' },
+  { v: -1, rot: '−1' },
+];
+---
+
+<div data-cosseno-seno data-j={JSON.stringify(J)} class="grid gap-5">
+  <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Gráficos de y = cos x e de um seno deslocado">
+    <Eixos j={J} xs={marcasPi(J, 2)} ys={ys} />
+    <path d={curva(J, Math.cos)} fill="none" class="stroke-quimica" stroke-width="9" stroke-opacity="0.45" />
+    <path data-seno fill="none" class="stroke-fisica" stroke-width="3.5" />
+  </svg>
+
+  <label class="flex items-center gap-4 rounded-2xl bg-fundo px-5 py-4 max-md:flex-wrap">
+    <span class="min-w-64 text-[22px] font-bold whitespace-nowrap text-fisica-tinta">y = <output data-expr></output></span>
+    <input type="range" min="-8" max="8" step="1" value="0" data-controlo aria-label="Deslocamento do seno" class="min-w-48 flex-1 accent-(--cor-tinta)" />
+  </label>
+
+  <Missao texto="Missão: desliza o seno azul até ficar em cima do cosseno verde." />
+</div>
+
+<script>
+  import { curva, type Janela } from '../../../lib/graficos';
+  import { textoFuncao } from '../../../lib/funcoesTrig';
+  import { atributos, missaoFeita } from './missao';
+
+  document.querySelectorAll<HTMLElement>('[data-cosseno-seno]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+
+    function desenhar() {
+      const k = Number(controlo.value); // deslocamento = kπ/4, para a esquerda quando k > 0
+      const d = (k * Math.PI) / 4;
+      atributos(raiz.querySelector('[data-seno]'), { d: curva(J, (x) => Math.sin(x + d)) });
+      raiz.querySelector('[data-expr]')!.textContent = textoFuncao('sen', [1, 1], -k);
+      if (k === 2) missaoFeita(raiz, 'Em cima! cos x = sen(x + π/2)');
+      else if (k === -6) missaoFeita(raiz, 'Também! sen(x − 3π/2) = sen(x + π/2 − 2π) = cos x');
+    }
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

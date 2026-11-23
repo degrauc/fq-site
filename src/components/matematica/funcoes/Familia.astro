@@ -1,0 +1,242 @@
+---
+// A família y = a + b·sen(c(x − d)) (ou com cos): quatro controlos, o gráfico muda ao vivo.
+// Faixa amarela = contradomínio [a − |b|, a + |b|]; tracejado amarelo = linha do meio y = a.
+// Por baixo, a cadeia de transformações a partir de y = sen x, pela ordem em que se aplicam.
+// Com missao: aparece um gráfico-alvo (cinzento) e o aluno tem de o copiar. Qualquer expressão
+// que dê o mesmo gráfico conta (por exemplo com cos em vez de sen).
+import Eixos from './Eixos.astro';
+import Missao from './Missao.astro';
+import { caixa, marcasNum, marcasPi, type Janela } from '../../../lib/graficos';
+import type { Familia } from '../../../lib/funcoesTrig';
+
+interface Props {
+  missao?: boolean;
+}
+const { missao = false } = Astro.props;
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
+const J: Janela = { xmin: -2 * Math.PI, xmax: 2 * Math.PI, ymin: -5, ymax: 5, largura: 600, altura: 300 };
+
+const AS = [-3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
+const BS = [-3, -2.5, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5, 3];
+const CS = [
+  [1, 2],
+  [1, 1],
+  [2, 1],
+  [3, 1],
+];
+const ALVOS: Familia[] = [
+  { f: 'sen', a: 1, b: 2, c: [2, 1], dq: 0 },
+  { f: 'cos', a: -1, b: 3, c: [1, 2], dq: 0 },
+  { f: 'sen', a: 2, b: -1, c: [1, 1], dq: 1 },
+  { f: 'cos', a: 0, b: 1.5, c: [2, 1], dq: 2 },
+];
+const inicial: Familia = missao ? { f: 'sen', a: 0, b: 1, c: [1, 1], dq: 0 } : { f: 'sen', a: 1, b: 2, c: [2, 1], dq: 0 };
+const CONTROLOS = [
+  { id: 'a', nome: 'a', max: AS.length - 1, valor: AS.indexOf(inicial.a) },
+  { id: 'b', nome: 'b', max: BS.length - 1, valor: BS.indexOf(inicial.b) },
+  { id: 'c', nome: 'c', max: CS.length - 1, valor: CS.findIndex((c) => c[0] === inicial.c[0] && c[1] === inicial.c[1]) },
+  { id: 'd', nome: 'd', max: 8, valor: inicial.dq + 4 },
+];
+---
+
+<div
+  data-familia
+  data-j={JSON.stringify(J)}
+  data-missao-on={missao ? '' : undefined}
+  class="grid gap-5"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p data-expressao class="text-[30px] font-bold tracking-[-0.015em] max-md:text-[24px]"></p>
+    <div class="flex rounded-full bg-trilho p-1" role="group" aria-label="Função">
+      <button type="button" data-f="sen" aria-pressed={inicial.f === 'sen' ? 'true' : 'false'} class="fn rounded-full px-4 py-1.5 text-[17px] font-semibold">sen</button>
+      <button type="button" data-f="cos" aria-pressed={inicial.f === 'cos' ? 'true' : 'false'} class="fn rounded-full px-4 py-1.5 text-[17px] font-semibold">cos</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+    <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Gráfico da família de funções">
+      <rect data-faixa x="0" width={J.largura} class="fill-matematica-suave" clip-path={`url(#${recorte})`} />
+      <Eixos j={J} xs={marcasPi(J, 4, 2)} ys={marcasNum(J.ymin, J.ymax, 1)} recorte={recorte} />
+      <g clip-path={`url(#${recorte})`}>
+        <path data-base fill="none" stroke-width="2" stroke-dasharray="6 6" opacity="0.6" />
+        {missao && <path data-alvo fill="none" class="stroke-tinta-suave" stroke-width="12" stroke-opacity="0.3" stroke-linecap="round" />}
+        <line data-meio x1="0" x2={J.largura} class="stroke-matematica-tinta" stroke-width="2" stroke-dasharray="8 6" />
+        <path data-curva fill="none" stroke-width="3.5" />
+      </g>
+    </svg>
+
+    <div class="grid gap-2.5">
+      {CONTROLOS.map((c) => (
+        <label class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-fundo px-4 py-3">
+          <span class="text-[21px] font-bold tabular-nums whitespace-nowrap">{c.nome} = <output data-saida={c.id}></output></span>
+          <input type="range" min="0" max={c.max} step="1" value={c.valor} data-param={c.id} aria-label={`Parâmetro ${c.nome}`} class="w-full accent-(--cor-tinta)" />
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-3 gap-3 max-md:grid-cols-1">
+    <div class="rounded-2xl bg-fundo px-5 py-4">
+      <p class="text-[15px] font-semibold text-tinta-suave">Amplitude = |b|</p>
+      <p data-amplitude class="mt-1 text-[26px] font-bold"></p>
+    </div>
+    <div class="rounded-2xl bg-fundo px-5 py-4">
+      <p class="text-[15px] font-semibold text-tinta-suave">Período = 2π/|c|</p>
+      <p data-periodo class="mt-1 text-[26px] font-bold"></p>
+    </div>
+    <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+      <p class="text-[15px] font-semibold text-matematica-tinta">Contradomínio = [a − |b|, a + |b|]</p>
+      <p data-contradominio class="mt-1 text-[26px] font-bold"></p>
+    </div>
+  </div>
+
+  {missao ? (
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="min-w-0 flex-1"><Missao texto="Missão: mexe nos controlos até a tua curva ficar em cima da cinzenta." /></div>
+      <button type="button" data-outro class="rounded-full bg-tinta px-5 py-2.5 text-[17px] text-white transition hover:bg-tinta/85">Outro gráfico</button>
+    </div>
+  ) : (
+    <ol class="grid grid-cols-4 gap-2.5 max-md:grid-cols-1" aria-label="Transformações a partir de y = sen x, por ordem">
+      {['c', 'd', 'b', 'a'].map((p, i) => (
+        <li data-passo={p} class="passo rounded-2xl px-4 py-3 ring-1 ring-linha">
+          <span class="flex items-center gap-2 text-[17px] font-bold">
+            <span class="flex size-6 items-center justify-center rounded-full bg-tinta text-[13px] text-white">{i + 1}</span>
+            <span data-passo-titulo></span>
+          </span>
+          <span data-passo-texto class="mt-1 block text-[16px] leading-snug"></span>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <script type="application/json" data-config set:html={JSON.stringify({ AS, BS, CS, ALVOS })} />
+</div>
+
+<style>
+  .fn[aria-pressed='true'] {
+    background: var(--color-cartao);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .fn[data-f='sen'][aria-pressed='true'] {
+    color: var(--color-fisica-tinta);
+  }
+  .fn[data-f='cos'][aria-pressed='true'] {
+    color: var(--color-quimica-tinta);
+  }
+  .passo[data-ativo] {
+    background: var(--color-matematica-suave);
+    --tw-ring-color: transparent;
+  }
+  .passo:not([data-ativo]) {
+    color: var(--color-tinta-suave);
+  }
+</style>
+
+<script>
+  import { curva, gy, num, piFrac, type Janela } from '../../../lib/graficos';
+  import {
+    efeitoA,
+    efeitoB,
+    efeitoC,
+    efeitoD,
+    funcaoFamilia,
+    iguais,
+    textoArgumento,
+    textoFamilia,
+    textoFuncao,
+    textoPeriodo,
+    type Familia,
+    type Fracao,
+    type Funcao,
+  } from '../../../lib/funcoesTrig';
+  import { atributos, missaoFeita } from './missao';
+
+  const COR: Record<Funcao, [string, string]> = {
+    sen: ['stroke-fisica', 'stroke-fisica-clara'],
+    cos: ['stroke-quimica-tinta', 'stroke-quimica-clara'],
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-familia]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const { AS, BS, CS, ALVOS } = JSON.parse(raiz.querySelector('[data-config]')!.textContent!) as {
+      AS: number[];
+      BS: number[];
+      CS: Fracao[];
+      ALVOS: Familia[];
+    };
+    const comMissao = raiz.hasAttribute('data-missao-on');
+    const $ = (s: string) => raiz.querySelector(s)!;
+    const param = (id: string) => Number(raiz.querySelector<HTMLInputElement>(`[data-param="${id}"]`)!.value);
+    let f: Funcao = raiz.querySelector<HTMLElement>('[data-f][aria-pressed="true"]')!.dataset.f as Funcao;
+    let alvo = 0;
+    let acertou = false;
+
+    function ler(): Familia {
+      return { f, a: AS[param('a')], b: BS[param('b')], c: CS[param('c')], dq: param('d') - 4 };
+    }
+
+    function desenhar() {
+      const p = ler();
+      const g = funcaoFamilia(p);
+      const ab = Math.abs(p.b);
+
+      $('[data-expressao]').innerHTML = textoFamilia(p).replace(/\b(sen|cos)\b/, (m) => `<span class="${m === 'sen' ? 'text-fisica-tinta' : 'text-quimica-tinta'}">${m}</span>`);
+      $('[data-saida="a"]').textContent = num(p.a);
+      $('[data-saida="b"]').textContent = num(p.b);
+      $('[data-saida="c"]').textContent = p.c[1] === 2 ? '½' : String(p.c[0]);
+      $('[data-saida="d"]').textContent = piFrac(p.dq, 4);
+
+      atributos($('[data-curva]'), { d: curva(J, g, 800), class: COR[f][0] });
+      atributos($('[data-base]'), { d: curva(J, f === 'sen' ? Math.sin : Math.cos), class: COR[f][1] });
+      atributos($('[data-meio]'), { y1: gy(J, p.a), y2: gy(J, p.a) });
+      atributos($('[data-faixa]'), { y: gy(J, p.a + ab), height: gy(J, p.a - ab) - gy(J, p.a + ab) });
+
+      $('[data-amplitude]').textContent = num(ab);
+      $('[data-periodo]').textContent = textoPeriodo(p.c);
+      $('[data-contradominio]').textContent = `[${num(p.a - ab)}, ${num(p.a + ab)}]`;
+
+      if (!comMissao) {
+        const passos: Record<string, [string, string | null]> = {
+          c: [`c = ${p.c[1] === 2 ? '½' : p.c[0]} → ${textoFuncao(f, p.c)}`, efeitoC(p.c)],
+          d: [`d = ${piFrac(p.dq, 4)} → ${f}(${textoArgumento(p.c, p.dq)})`, efeitoD(p.dq)],
+          b: [`b = ${num(p.b)}`, efeitoB(p.b)],
+          a: [`a = ${num(p.a)}`, efeitoA(p.a)],
+        };
+        for (const [id, [titulo, efeito]] of Object.entries(passos)) {
+          const li = raiz.querySelector<HTMLElement>(`[data-passo="${id}"]`)!;
+          li.querySelector('[data-passo-titulo]')!.textContent = titulo;
+          li.querySelector('[data-passo-texto]')!.textContent = efeito ?? 'não muda nada';
+          li.toggleAttribute('data-ativo', efeito !== null);
+        }
+      } else if (!acertou && iguais(g, funcaoFamilia(ALVOS[alvo]))) {
+        acertou = true;
+        missaoFeita(raiz, `Igual! ${textoFamilia(p)}`);
+      }
+    }
+
+    function novoAlvo() {
+      acertou = false;
+      missaoFeita(raiz, 'Missão: mexe nos controlos até a tua curva ficar em cima da cinzenta.', false);
+      atributos($('[data-alvo]'), { d: curva(J, funcaoFamilia(ALVOS[alvo]), 800) });
+      desenhar();
+    }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-param]').forEach((c) => c.addEventListener('input', desenhar));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+      b.addEventListener('click', () => {
+        f = b.dataset.f as Funcao;
+        raiz.querySelectorAll('[data-f]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        desenhar();
+      }),
+    );
+    if (comMissao) {
+      $('[data-outro]').addEventListener('click', () => {
+        alvo = (alvo + 1) % ALVOS.length;
+        novoAlvo();
+      });
+      novoAlvo();
+    } else {
+      desenhar();
+    }
+  });
+</script>

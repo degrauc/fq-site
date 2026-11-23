@@ -108,6 +108,13 @@ src/components/matematica/reducao/  "Redução ao 1.º quadrante" page pieces: E
                             π/2 ± α, 3π/2 ± α, α + 2kπ → P', mirror/rotation, formulas), RegraReducao (rule + Testa-te),
                             ValoresExatos, ValorExatoPassos, TermosReduzir (flip cards), PassosRevelar, RetanguloInscrito;
                             TeoriaReducaoPrimeiroQuadrante = the page. Logic in src/lib/reducao.ts
+src/components/matematica/funcoes/  "Funções trigonométricas" page pieces (TeoriaFuncoesTrigonometricas = the page):
+                            Periodicas (ECG, find P₀), SenoGrafico (circle + graph, property toggles), SenoCx (also
+                            tangent with `tangente`), Transformacoes (generic f, 6 transformations), Familia
+                            (a + b·sen/cos(c(x − d)); `missao` = copy a target graph), CossenoSeno, Mare (modelling);
+                            shared Eixos (axes; `recorte` clips curves), Missao + missao.ts
+src/lib/graficos.ts         SVG graph helpers: Janela, gx/gy, curva, piFrac, num, marcasPi, horasMinutos
+src/lib/funcoesTrig.ts      texts and models for that page (textoFamilia, efeitoA..D, ecg, mare, acimaDe)
 src/components/teoria/PerguntaRapida.astro  "Prevê": a question before the explanation (shown after any answer)
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
