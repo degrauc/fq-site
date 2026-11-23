@@ -9,7 +9,7 @@ competencias:
 ordem: 2
 interativo: reducao-primeiro-quadrante
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito com IA a 23 nov. 2026, a partir dos tópicos do manual (pp. 68–75). Rever fórmulas, exemplos e o problema antes de publicar."
 ---
 

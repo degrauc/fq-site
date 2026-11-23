@@ -9,7 +9,7 @@ competencias:
 ordem: 3
 interativo: funcoes-trigonometricas
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito com IA a 23 nov. 2026, a partir dos tópicos do manual (pp. 80–99). Rever exemplos, os modelos da maré e das horas de sol (D(n) é um modelo simplificado para Lisboa) e a terminologia (coeficiente das dilatações/contrações) antes de publicar."
 ---
 

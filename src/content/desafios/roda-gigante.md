@@ -5,7 +5,7 @@ ano: 11
 dificuldade: 2
 minutos: 8
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Primeiro desafio de Matemática A, escrito com IA a 13 nov. 2026. Rever enunciados, valores e erros antes de publicar."
 
 enunciado: "A Inês está numa roda gigante com 20 m de raio, cujo centro está a 22 m do chão. Mede-se a posição da cabine pelo ângulo α que o raio da cabine faz com a horizontal, a partir do lado direito do centro e no sentido contrário ao dos ponteiros do relógio (como no círculo trigonométrico). No início, α = 0°: a cabine está à direita do centro, à altura do centro."

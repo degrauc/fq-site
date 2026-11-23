@@ -13,7 +13,7 @@ competencias:
 ordem: 1
 interativo: circulo-trigonometrico
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito com IA a 13 nov. 2026. Rever o texto e os valores antes de publicar."
 ---
 

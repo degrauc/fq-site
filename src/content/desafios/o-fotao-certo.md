@@ -5,7 +5,7 @@ ano: 10
 dificuldade: 3
 minutos: 10
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Nível exame / difícil."
 
 enunciado: "No átomo de hidrogénio, o eletrão só pode ter certos valores de energia: Eₙ = −2,18 × 10⁻¹⁸ / n² J. Um fotão pode excitar o eletrão, removê-lo do átomo, ou não fazer nada. Tudo depende da sua energia."
