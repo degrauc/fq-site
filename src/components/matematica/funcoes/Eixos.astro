@@ -14,12 +14,18 @@ interface Props {
   ys?: Marca[];
   nomeX?: string;
   nomeY?: string;
+  recorte?: string; // id de um clipPath do tamanho do gráfico: <g clip-path="url(#id)"> à volta das curvas
 }
-const { j, xs = [], ys = [], nomeX = 'x', nomeY = 'y' } = Astro.props;
+const { j, xs = [], ys = [], nomeX = 'x', nomeY = 'y', recorte } = Astro.props;
 const Y0 = gy(j, Math.min(Math.max(0, j.ymin), j.ymax));
 const X0 = gx(j, Math.min(Math.max(0, j.xmin), j.xmax));
 ---
 
+{recorte && (
+  <defs>
+    <clipPath id={recorte}><rect x="-2" y="-2" width={j.largura + 4} height={j.altura + 4} /></clipPath>
+  </defs>
+)}
 <g aria-hidden="true">
   <g class="stroke-linha" stroke-width="1">
     {xs.map((m) => <line x1={gx(j, m.v)} x2={gx(j, m.v)} y1="0" y2={j.altura} />)}

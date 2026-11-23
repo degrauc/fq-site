@@ -25,6 +25,7 @@ const ys = tangente
       { v: -1, rot: '−1' },
     ];
 const original = tangente ? Math.tan : Math.sin;
+const recorte = `recorte-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <div data-seno-cx data-j={JSON.stringify(J)} data-tangente={tangente ? '' : undefined} class="grid gap-5">
@@ -38,11 +39,13 @@ const original = tangente ? Math.tan : Math.sin;
   </div>
 
   <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label={`Gráfico de y = ${f}(cx)`}>
-    <Eixos j={J} xs={marcasPi(J, 2)} ys={ys} />
-    <g data-assintotas class="stroke-tinta-suave" stroke-width="1.5" stroke-dasharray="6 5"></g>
-    {!tangente && <path d={curva(J, original)} fill="none" class="stroke-fisica-clara" stroke-width="2.5" stroke-dasharray="7 6" />}
-    <path data-periodo fill="none" class="stroke-matematica" stroke-width="11" stroke-opacity="0.45" stroke-linecap="round" />
-    <path data-curva fill="none" class={tangente ? 'stroke-matematica-tinta' : 'stroke-fisica'} stroke-width="3.5" />
+    <Eixos j={J} xs={marcasPi(J, 2)} ys={ys} recorte={recorte} />
+    <g clip-path={`url(#${recorte})`}>
+      <g data-assintotas class="stroke-tinta-suave" stroke-width="1.5" stroke-dasharray="6 5"></g>
+      {!tangente && <path d={curva(J, original)} fill="none" class="stroke-fisica-clara" stroke-width="2.5" stroke-dasharray="7 6" />}
+      <path data-periodo fill="none" class="stroke-matematica" stroke-width="11" stroke-opacity="0.45" stroke-linecap="round" />
+      <path data-curva fill="none" class={tangente ? 'stroke-matematica-tinta' : 'stroke-fisica'} stroke-width="3.5" />
+    </g>
     <g data-chaveta class="stroke-matematica-tinta fill-matematica-tinta">
       <path data-chaveta-linha fill="none" stroke-width="2.5" />
       <text data-chaveta-texto text-anchor="middle" stroke="none" class="text-[15px] font-bold"></text>
