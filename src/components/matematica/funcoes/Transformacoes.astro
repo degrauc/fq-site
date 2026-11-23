@@ -1,0 +1,210 @@
+---
+// Transformações de gráficos, com uma função f qualquer (uma linha quebrada sem simetrias,
+// para que refletir em Ox e em Oy dê desenhos diferentes; com o seno davam o mesmo).
+// O aluno escolhe a transformação e o valor; o gráfico desliza do original (tracejado)
+// para o novo, e o ponto A mostra a regra (x, y) → (x', y').
+import Eixos from './Eixos.astro';
+import { caixa, gx, gy, marcasNum, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -7, xmax: 7, ymin: -4, ymax: 5, largura: 532, altura: 342 };
+const F: [number, number][] = [
+  [-3, 0],
+  [-1, 2],
+  [1, 1],
+  [2, 1],
+];
+const A: [number, number] = [-1, 2];
+const linha = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${gx(J, x).toFixed(1)} ${gy(J, y).toFixed(1)}`).join(' ');
+
+const TIPOS = [
+  { id: 'vertical', rotulo: 'f(x) + k' },
+  { id: 'horizontal', rotulo: 'f(x − k)' },
+  { id: 'ox', rotulo: '−f(x)' },
+  { id: 'oy', rotulo: 'f(−x)' },
+  { id: 'bvert', rotulo: 'b · f(x)' },
+  { id: 'choriz', rotulo: 'f(cx)' },
+];
+---
+
+<div data-transformacoes data-j={JSON.stringify(J)} data-f={JSON.stringify(F)} data-a={JSON.stringify(A)} class="grid gap-5">
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Transformação">
+    {TIPOS.map((t, i) => (
+      <button type="button" data-tipo={t.id} aria-pressed={i === 0 ? 'true' : 'false'} class="tipo rounded-full bg-cartao px-4 py-2 text-[18px] font-semibold ring-1 ring-linha transition hover:ring-linha-forte">
+        y = {t.rotulo}
+      </button>
+    ))}
+  </div>
+
+  <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-8 max-md:grid-cols-1 max-md:gap-5">
+    <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Gráfico de f e do gráfico transformado">
+      <Eixos j={J} xs={marcasNum(J.xmin, J.xmax, 1)} ys={marcasNum(J.ymin, J.ymax, 1)} />
+      <path d={linha(F)} fill="none" class="stroke-tinta-suave" stroke-width="2.5" stroke-dasharray="7 6" stroke-linejoin="round" />
+      <circle cx={gx(J, A[0])} cy={gy(J, A[1])} r="6" class="fill-cartao stroke-tinta-suave" stroke-width="2.5" />
+      <text x={gx(J, A[0]) - 10} y={gy(J, A[1]) - 10} text-anchor="end" class="fill-tinta-suave text-[16px] font-semibold">A</text>
+      <path data-novo fill="none" class="stroke-tinta" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+      <circle data-a2 r="7" class="fill-matematica stroke-tinta" stroke-width="2.5" />
+      <text data-a2-rot class="fill-tinta text-[16px] font-bold" text-anchor="middle">A'</text>
+    </svg>
+
+    <div class="grid gap-3">
+      <div data-valores class="flex flex-wrap gap-2" role="group" aria-label="Valor"></div>
+      <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+        <p data-expr class="text-[28px] font-bold"></p>
+        <p data-nome class="mt-1 text-[19px] font-semibold text-matematica-tinta"></p>
+      </div>
+      <div class="rounded-2xl bg-fundo px-5 py-4">
+        <p class="text-[15px] font-semibold text-tinta-suave">Cada ponto do gráfico</p>
+        <p data-regra class="mt-1 text-[22px] font-bold"></p>
+        <p data-ponto class="mt-2 text-[20px] font-semibold"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tipo[aria-pressed='true'],
+  :global([data-valores] button[aria-pressed='true']) {
+    background: var(--color-tinta);
+    color: white;
+    --tw-ring-color: var(--color-tinta);
+  }
+</style>
+
+<script>
+  import { gx, gy, num, type Janela } from '../../../lib/graficos';
+  import { atributos } from './missao';
+
+  type P = [number, number];
+  interface Tipo {
+    valores: number[] | null;
+    inicial?: number;
+    expr: (k: number) => string;
+    regra: (k: number) => string;
+    nome: (k: number) => string;
+    ponto: (x: number, y: number, k: number) => P;
+  }
+  const s = (k: number) => (k > 0 ? '+' : '−');
+  const m = (k: number) => Math.abs(k);
+  const meio = (k: number) => (k === 0.5 ? '½' : String(k));
+
+  const TIPOS: Record<string, Tipo> = {
+    vertical: {
+      valores: [-3, -2, -1, 1, 2],
+      inicial: 2,
+      expr: (k) => `y = f(x) ${s(k)} ${m(k)}`,
+      regra: (k) => `(x, y) → (x, y ${s(k)} ${m(k)})`,
+      nome: (k) => `Translação vertical: ${m(k)} para ${k > 0 ? 'cima' : 'baixo'}`,
+      ponto: (x, y, k) => [x, y + k],
+    },
+    horizontal: {
+      valores: [-3, -2, -1, 1, 2, 3],
+      inicial: 2,
+      expr: (k) => `y = f(x ${k > 0 ? '−' : '+'} ${m(k)})`,
+      regra: (k) => `(x, y) → (x ${s(k)} ${m(k)}, y)`,
+      nome: (k) => `Translação horizontal: ${m(k)} para a ${k > 0 ? 'direita' : 'esquerda'}`,
+      ponto: (x, y, k) => [x + k, y],
+    },
+    ox: {
+      valores: null,
+      expr: () => 'y = −f(x)',
+      regra: () => '(x, y) → (x, −y)',
+      nome: () => 'Reflexão no eixo Ox',
+      ponto: (x, y) => [x, -y],
+    },
+    oy: {
+      valores: null,
+      expr: () => 'y = f(−x)',
+      regra: () => '(x, y) → (−x, y)',
+      nome: () => 'Reflexão no eixo Oy',
+      ponto: (x, y) => [-x, y],
+    },
+    bvert: {
+      valores: [0.5, 2],
+      inicial: 2,
+      expr: (b) => `y = ${meio(b)} f(x)`,
+      regra: (b) => `(x, y) → (x, ${meio(b)}y)`,
+      nome: (b) => (b > 1 ? `Dilatação vertical de coeficiente ${b}` : 'Contração vertical de coeficiente ½'),
+      ponto: (x, y, b) => [x, b * y],
+    },
+    choriz: {
+      valores: [0.5, 2],
+      inicial: 2,
+      expr: (c) => `y = f(${meio(c)}x)`,
+      regra: (c) => (c > 1 ? '(x, y) → (x/2, y)' : '(x, y) → (2x, y)'),
+      nome: (c) => (c > 1 ? 'Contração horizontal de coeficiente ½' : 'Dilatação horizontal de coeficiente 2'),
+      ponto: (x, y, c) => [x / c, y],
+    },
+  };
+
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-transformacoes]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const F = JSON.parse(raiz.dataset.f!) as P[];
+    const A = JSON.parse(raiz.dataset.a!) as P;
+    const $ = (sel: string) => raiz.querySelector(sel)!;
+    const caixaValores = $('[data-valores]') as HTMLElement;
+    let tipo = 'vertical';
+    let atual: P[] = F; // pontos desenhados agora (para animar a partir daqui)
+    let atualA: P = A;
+    let animacao = 0;
+
+    function pintar(pts: P[], a: P) {
+      atributos($('[data-novo]'), { d: pts.map(([x, y], i) => `${i ? 'L' : 'M'}${gx(J, x).toFixed(1)} ${gy(J, y).toFixed(1)}`).join(' ') });
+      atributos($('[data-a2]'), { cx: gx(J, a[0]), cy: gy(J, a[1]) });
+      atributos($('[data-a2-rot]'), { x: gx(J, a[0]) + 16, y: gy(J, a[1]) - 12 });
+    }
+
+    function mostrar(k: number) {
+      const t = TIPOS[tipo];
+      const destino = F.map(([x, y]) => t.ponto(x, y, k));
+      const destinoA = t.ponto(A[0], A[1], k);
+      $('[data-expr]').textContent = t.expr(k);
+      $('[data-nome]').textContent = t.nome(k);
+      $('[data-regra]').textContent = t.regra(k);
+      $('[data-ponto]').textContent = `A(${num(A[0])}, ${num(A[1])}) → A'(${num(destinoA[0])}, ${num(destinoA[1])})`;
+
+      cancelAnimationFrame(animacao);
+      const de = atual;
+      const deA = atualA;
+      const inicio = performance.now();
+      const passo = (agora: number) => {
+        const u = calmo ? 1 : Math.min(1, (agora - inicio) / 550);
+        const e = 1 - (1 - u) ** 3;
+        const mistura = (p: P, q: P): P => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e];
+        atual = de.map((p, i) => mistura(p, destino[i]));
+        atualA = mistura(deA, destinoA);
+        pintar(atual, atualA);
+        if (u < 1) animacao = requestAnimationFrame(passo);
+      };
+      animacao = requestAnimationFrame(passo);
+    }
+
+    function escolherTipo(id: string) {
+      tipo = id;
+      const t = TIPOS[id];
+      raiz.querySelectorAll<HTMLButtonElement>('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === id)));
+      caixaValores.innerHTML = '';
+      caixaValores.hidden = !t.valores;
+      for (const v of t.valores ?? []) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rounded-xl bg-cartao px-3.5 py-2 text-[18px] font-semibold ring-1 ring-linha transition hover:ring-linha-forte';
+        b.textContent = t.expr(v).replace('y = ', '');
+        b.setAttribute('aria-pressed', String(v === t.inicial));
+        b.addEventListener('click', () => {
+          caixaValores.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          mostrar(v);
+        });
+        caixaValores.append(b);
+      }
+      // Recomeça do gráfico original, para se ver a transformação nova sozinha.
+      atual = F;
+      atualA = A;
+      mostrar(t.inicial ?? 0);
+    }
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-tipo]').forEach((b) => b.addEventListener('click', () => escolherTipo(b.dataset.tipo!)));
+    escolherTipo('vertical');
+  });
+</script>

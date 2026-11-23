@@ -1,0 +1,179 @@
+---
+// A função seno: o círculo (à esquerda) e o gráfico (à direita), à mesma escala vertical.
+// O aluno anda com x e vê a altura de P (sen x, azul) passar para o gráfico.
+// Botões de propriedades: cada um acende no gráfico o que diz (zeros, máximos, período...).
+import Eixos from './Eixos.astro';
+import { caixa, curva, gx, gy, marcasPi, type Janela } from '../../../lib/graficos';
+
+const J: Janela = { xmin: -Math.PI, xmax: 3 * Math.PI, ymin: -1.4, ymax: 1.4, largura: 560, altura: 224 };
+const R = 80; // raio do círculo = 1 unidade do gráfico, na vertical
+const ys = [
+  { v: 1, rot: '1' },
+  { v: -1, rot: '−1' },
+];
+const noIntervalo = (lista: number[]) => lista.filter((x) => x >= J.xmin - 1e-9 && x <= J.xmax + 1e-9);
+const ZEROS = noIntervalo([-1, 0, 1, 2, 3].map((k) => k * Math.PI));
+const MAXIMOS = noIntervalo([-1.5, 0.5, 2.5].map((k) => k * Math.PI));
+const MINIMOS = noIntervalo([-0.5, 1.5].map((k) => k * Math.PI));
+const X0 = gx(J, 0);
+
+const PROPRIEDADES = [
+  { id: 'contradominio', titulo: 'Contradomínio', valor: '[−1, 1]' },
+  { id: 'periodo', titulo: 'Período', valor: '2π' },
+  { id: 'amplitude', titulo: 'Amplitude', valor: '1' },
+  { id: 'zeros', titulo: 'Zeros', valor: 'x = kπ' },
+  { id: 'maximos', titulo: 'Máximo 1 em', valor: 'x = π/2 + 2kπ' },
+  { id: 'minimos', titulo: 'Mínimo −1 em', valor: 'x = 3π/2 + 2kπ' },
+];
+const INICIAL = 4; // x = 4 × π/12 = π/3
+---
+
+<div data-seno-grafico data-j={JSON.stringify(J)} class="grid gap-5">
+  <div class="grid grid-cols-[220fr_638fr] items-start">
+    <svg viewBox={`-110 ${-J.altura / 2 - 22} 220 ${J.altura + 52}`} class="w-full select-none" role="img" aria-label="Círculo trigonométrico com o ponto P">
+      <g class="stroke-linha-forte" stroke-width="1.2">
+        <line x1="-100" x2="100" y1="0" y2="0" />
+        <line x1="0" x2="0" y1="-100" y2="100" />
+      </g>
+      <circle r={R} fill="none" class="stroke-tinta-suave" stroke-width="1.5" />
+      <path data-c-arco fill="none" class="stroke-matematica-tinta" stroke-width="2" />
+      <line data-c-raio x1="0" y1="0" class="stroke-tinta" stroke-width="1.5" />
+      <line data-c-sen class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+      <line data-c-guia x2="110" class="stroke-fisica" stroke-width="1.5" stroke-dasharray="4 4" />
+      <circle data-c-p r="7" class="fill-tinta" />
+      <text data-c-rot class="fill-tinta text-[15px] font-semibold" text-anchor="middle">P</text>
+    </svg>
+
+    <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Gráfico da função seno">
+      <Eixos j={J} xs={marcasPi(J, 2)} ys={ys} />
+
+      <g data-camada="contradominio" display="none">
+        <rect x={X0 - 6} width="12" y={gy(J, 1)} height={gy(J, -1) - gy(J, 1)} rx="6" class="fill-fisica" opacity="0.35" />
+        <line x1="0" x2={J.largura} y1={gy(J, 1)} y2={gy(J, 1)} class="stroke-fisica" stroke-width="1.5" stroke-dasharray="6 5" />
+        <line x1="0" x2={J.largura} y1={gy(J, -1)} y2={gy(J, -1)} class="stroke-fisica" stroke-width="1.5" stroke-dasharray="6 5" />
+      </g>
+
+      <path d={curva(J, Math.sin)} fill="none" class="stroke-fisica-clara" stroke-width="2.5" />
+      <path data-g-traco fill="none" class="stroke-fisica" stroke-width="4" stroke-linecap="round" />
+
+      <g data-camada="periodo" display="none" class="stroke-matematica-tinta fill-matematica-tinta">
+        <path d={`M${gx(J, 0)} ${gy(J, -1.12)} v-8 M${gx(J, 0)} ${gy(J, -1.2)} H${gx(J, 2 * Math.PI)} M${gx(J, 2 * Math.PI)} ${gy(J, -1.12)} v-8`} stroke-width="2.5" fill="none" />
+        <text x={gx(J, Math.PI)} y={gy(J, -1.2) + 18} text-anchor="middle" stroke="none" class="text-[15px] font-bold">2π: repete</text>
+      </g>
+      <g data-camada="amplitude" display="none" class="stroke-matematica-tinta fill-matematica-tinta">
+        <line x1={gx(J, Math.PI / 2)} x2={gx(J, Math.PI / 2)} y1={gy(J, 0)} y2={gy(J, 0.97)} stroke-width="3" />
+        <path d={`M${gx(J, Math.PI / 2)} ${gy(J, 1)} l-6 10 h12 Z`} stroke="none" />
+        <text x={gx(J, Math.PI / 2) + 10} y={gy(J, 0.5) + 5} stroke="none" class="text-[15px] font-bold">1</text>
+      </g>
+      <g data-camada="zeros" display="none">
+        {ZEROS.map((x) => <circle cx={gx(J, x)} cy={gy(J, 0)} r="6.5" class="fill-cartao stroke-tinta" stroke-width="2.5" />)}
+      </g>
+      <g data-camada="maximos" display="none">
+        {MAXIMOS.map((x) => <circle cx={gx(J, x)} cy={gy(J, 1)} r="7" class="fill-certo stroke-cartao" stroke-width="2" />)}
+      </g>
+      <g data-camada="minimos" display="none">
+        {MINIMOS.map((x) => <circle cx={gx(J, x)} cy={gy(J, -1)} r="7" class="fill-errado stroke-cartao" stroke-width="2" />)}
+      </g>
+
+      <line data-g-guia x1="-44" class="stroke-fisica" stroke-width="1.5" stroke-dasharray="4 4" />
+      <line data-g-sen class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+      <circle data-g-p r="7" class="fill-tinta" />
+    </svg>
+  </div>
+
+  <label class="flex items-center gap-4 rounded-2xl bg-fundo px-5 py-4 max-md:flex-wrap">
+    <span class="min-w-56 text-[22px] font-bold whitespace-nowrap tabular-nums">
+      x = <output data-x></output>
+    </span>
+    <input type="range" min="-12" max="36" step="1" value={INICIAL} data-controlo aria-label="Valor de x" class="min-w-48 flex-1 accent-(--cor-tinta)" />
+    <span class="min-w-56 text-[22px] font-bold whitespace-nowrap text-fisica-tinta tabular-nums">sen x = <output data-sen></output></span>
+  </label>
+
+  <div class="grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
+    <div class="rounded-2xl bg-fundo px-4 py-3">
+      <p class="text-[14px] font-semibold text-tinta-suave">Domínio</p>
+      <p class="mt-0.5 text-[21px] font-bold">ℝ</p>
+    </div>
+    {PROPRIEDADES.map((p) => (
+      <button type="button" data-prop={p.id} aria-pressed="false" class="prop rounded-2xl bg-cartao px-4 py-3 text-left ring-1 ring-linha transition hover:ring-linha-forte">
+        <span class="flex items-center justify-between gap-2 text-[14px] font-semibold text-tinta-suave">
+          {p.titulo}
+          <span class="luz size-2.5 rounded-full ring-1 ring-linha-forte" aria-hidden="true"></span>
+        </span>
+        <span class="mt-0.5 block text-[21px] font-bold whitespace-nowrap">{p.valor}</span>
+      </button>
+    ))}
+    <div class="flex items-center rounded-2xl bg-fundo px-4 py-3 text-[17px] font-semibold">k ∈ ℤ: qualquer inteiro</div>
+  </div>
+
+  <script type="application/json" data-config set:html={JSON.stringify({ R })} />
+</div>
+
+<style>
+  .prop[aria-pressed='true'] {
+    background: var(--color-fisica-suave);
+    --tw-ring-color: var(--color-fisica);
+  }
+  .prop[aria-pressed='true'] .luz {
+    background: var(--color-fisica);
+    --tw-ring-color: var(--color-fisica);
+  }
+</style>
+
+<script>
+  import { curva, gx, gy, piFrac, type Janela } from '../../../lib/graficos';
+  import { mostrar, sen } from '../../../lib/trigonometria';
+  import { atributos } from './missao';
+
+  document.querySelectorAll<HTMLElement>('[data-seno-grafico]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const { R } = JSON.parse(raiz.querySelector('[data-config]')!.textContent!) as { R: number };
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const $ = (s: string) => raiz.querySelector(s);
+
+    function desenhar() {
+      const k = Number(controlo.value);
+      const x = (k * Math.PI) / 12;
+      const graus = k * 15;
+      const s = Math.sin(x);
+      $('[data-x]')!.textContent = piFrac(k, 12);
+      $('[data-sen]')!.textContent = mostrar(sen(graus), graus);
+
+      // Círculo
+      const px = R * Math.cos(x);
+      const py = -R * s;
+      atributos($('[data-c-p]'), { cx: px, cy: py });
+      atributos($('[data-c-rot]'), { x: px * 1.25, y: py * 1.25 + 5 });
+      atributos($('[data-c-raio]'), { x2: px, y2: py });
+      atributos($('[data-c-sen]'), { x1: px, x2: px, y1: 0, y2: py });
+      atributos($('[data-c-guia]'), { x1: px, y1: py, y2: py });
+      const a = x % (2 * Math.PI);
+      const r = 22;
+      const arco =
+        Math.abs(a) < 1e-9
+          ? Math.abs(x) > 1e-9
+            ? `M${r} 0 A${r} ${r} 0 1 0 ${-r} 0 A${r} ${r} 0 1 0 ${r} 0`
+            : ''
+          : `M${r} 0 A${r} ${r} 0 ${Math.abs(a) > Math.PI ? 1 : 0} ${a > 0 ? 0 : 1} ${(r * Math.cos(a)).toFixed(1)} ${(-r * Math.sin(a)).toFixed(1)}`;
+      atributos($('[data-c-arco]'), { d: arco });
+
+      // Gráfico
+      const X = gx(J, x);
+      const Y = gy(J, s);
+      atributos($('[data-g-p]'), { cx: X, cy: Y });
+      atributos($('[data-g-sen]'), { x1: X, x2: X, y1: gy(J, 0), y2: Y });
+      atributos($('[data-g-guia]'), { x2: X, y1: Y, y2: Y });
+      atributos($('[data-g-traco]'), { d: x === 0 ? '' : curva(J, Math.sin, 300, Math.min(0, x), Math.max(0, x)) });
+    }
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-prop]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const ligar = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(ligar));
+        $(`[data-camada="${b.dataset.prop}"]`)!.setAttribute('display', ligar ? 'inline' : 'none');
+      }),
+    );
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

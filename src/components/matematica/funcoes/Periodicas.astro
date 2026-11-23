@@ -1,0 +1,93 @@
+---
+// Funções periódicas: um eletrocardiograma (preto) e uma cópia amarela deslocada P segundos.
+// O aluno desliza P até a cópia coincidir: aí f(t + P) = f(t), e P é um período.
+// O menor (0,8 s) é o período fundamental P₀; daí a frequência f = 1/P₀ e os batimentos por minuto.
+import Eixos from './Eixos.astro';
+import Missao from './Missao.astro';
+import { caixa, curva, gx, gy, marcasNum, num, type Janela } from '../../../lib/graficos';
+import { ecg } from '../../../lib/funcoesTrig';
+
+const J: Janela = { xmin: 0, xmax: 3.2, ymin: -0.45, ymax: 1.25, largura: 600, altura: 190 };
+const xs = marcasNum(0.4, 3.2, 0.4, (v) => num(v, 1));
+const PICO = 0.3; // o pico alto (R) do 1.º batimento, onde começa a seta P
+const INICIAL = 0.3;
+---
+
+<div data-periodicas data-j={JSON.stringify(J)} class="grid gap-5">
+  <svg data-svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label="Eletrocardiograma e uma cópia deslocada">
+    <Eixos j={J} xs={xs} nomeX="t (s)" nomeY="" />
+    <path data-copia fill="none" class="stroke-matematica" stroke-width="8" stroke-opacity="0.6" stroke-linejoin="round" />
+    <path d={curva(J, ecg, 1600)} fill="none" class="stroke-tinta" stroke-width="2" stroke-linejoin="round" />
+    <g data-seta class="stroke-matematica-tinta fill-matematica-tinta">
+      <line data-seta-linha y1={gy(J, 1.17)} y2={gy(J, 1.17)} x1={gx(J, PICO)} stroke-width="2.5" />
+      <line x1={gx(J, PICO)} x2={gx(J, PICO)} y1={gy(J, 1.08)} y2={gy(J, 1.26)} stroke-width="2.5" />
+      <line data-seta-fim y1={gy(J, 1.08)} y2={gy(J, 1.26)} stroke-width="2.5" />
+      <text data-seta-texto y={gy(J, 1.17) - 8} text-anchor="middle" stroke="none" class="text-[15px] font-bold"></text>
+    </g>
+  </svg>
+
+  <label class="flex items-center gap-4 rounded-2xl bg-fundo px-5 py-4 max-md:flex-wrap">
+    <span class="text-[20px] font-bold whitespace-nowrap text-matematica-tinta">P = <output data-p class="tabular-nums"></output> s</span>
+    <input type="range" min="1" max="20" step="1" value={Math.round(INICIAL * 10)} data-controlo aria-label="Deslocamento P, em segundos" class="min-w-48 flex-1 accent-(--cor-tinta)" />
+  </label>
+
+  <p data-estado aria-live="polite" class="rounded-2xl bg-fundo px-5 py-3 text-[18px] font-semibold"></p>
+
+  <Missao texto="Missão: encontra o menor P em que a cópia amarela coincide com o gráfico." />
+
+  <div data-resultado hidden class="grid grid-cols-3 gap-3 max-md:grid-cols-1">
+    <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+      <p class="text-[15px] font-semibold text-matematica-tinta">Período fundamental</p>
+      <p class="mt-1 text-[26px] font-bold">P₀ = 0,8 s</p>
+    </div>
+    <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+      <p class="text-[15px] font-semibold text-matematica-tinta">Frequência</p>
+      <p class="mt-1 text-[26px] font-bold">f = 1/P₀ = 1,25 Hz</p>
+    </div>
+    <div class="rounded-2xl bg-matematica-suave px-5 py-4">
+      <p class="text-[15px] font-semibold text-matematica-tinta">Batimentos por minuto</p>
+      <p class="mt-1 text-[26px] font-bold">1,25 × 60 = 75</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { curva, gx, num, type Janela } from '../../../lib/graficos';
+  import { ecg, PERIODO_ECG } from '../../../lib/funcoesTrig';
+  import { atributos, missaoFeita } from './missao';
+
+  document.querySelectorAll<HTMLElement>('[data-periodicas]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const controlo = raiz.querySelector<HTMLInputElement>('[data-controlo]')!;
+    const estado = raiz.querySelector<HTMLElement>('[data-estado]')!;
+
+    function desenhar() {
+      const p = Number(controlo.value) / 10;
+      raiz.querySelector('[data-p]')!.textContent = num(p, 1);
+      atributos(raiz.querySelector('[data-copia]'), { d: curva(J, (t) => ecg(t - p), 1600) });
+      const fim = gx(J, 0.3 + p);
+      atributos(raiz.querySelector('[data-seta-linha]'), { x2: fim });
+      atributos(raiz.querySelector('[data-seta-fim]'), { x1: fim, x2: fim });
+      const texto = raiz.querySelector('[data-seta-texto]')!;
+      atributos(texto, { x: (gx(J, 0.3) + fim) / 2 });
+      texto.textContent = `P = ${num(p, 1)} s`;
+
+      const voltas = p / PERIODO_ECG;
+      const coincide = Math.abs(voltas - Math.round(voltas)) < 1e-9;
+      if (coincide && Math.round(voltas) === 1) {
+        estado.textContent = '✓ Coincidem! f(t + 0,8) = f(t) para todo o t.';
+        estado.className = 'rounded-2xl bg-certo-suave px-5 py-3 text-[18px] font-semibold text-certo';
+        missaoFeita(raiz, '0,8 s é o menor: é o período fundamental P₀.');
+        raiz.querySelector<HTMLElement>('[data-resultado]')!.hidden = false;
+      } else if (coincide) {
+        estado.textContent = `Também coincidem: ${num(p, 1)} s é um período. Mas há um menor.`;
+        estado.className = 'rounded-2xl bg-matematica-suave px-5 py-3 text-[18px] font-semibold';
+      } else {
+        estado.textContent = 'Não coincidem. Continua a deslizar.';
+        estado.className = 'rounded-2xl bg-fundo px-5 py-3 text-[18px] font-semibold';
+      }
+    }
+    controlo.addEventListener('input', desenhar);
+    desenhar();
+  });
+</script>

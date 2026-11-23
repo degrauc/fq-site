@@ -1,0 +1,43 @@
+---
+// Eixos e grelha de um gráfico (ver src/lib/graficos.ts para a "janela").
+// O eixo Ox fica em y = 0 (ou na borda de baixo, se 0 estiver fora); o eixo Oy em x = 0.
+// Vai dentro de um <svg viewBox={caixa(j)}>, antes das curvas.
+import { gx, gy, type Janela } from '../../../lib/graficos';
+
+interface Marca {
+  v: number;
+  rot: string;
+}
+interface Props {
+  j: Janela;
+  xs?: Marca[];
+  ys?: Marca[];
+  nomeX?: string;
+  nomeY?: string;
+}
+const { j, xs = [], ys = [], nomeX = 'x', nomeY = 'y' } = Astro.props;
+const Y0 = gy(j, Math.min(Math.max(0, j.ymin), j.ymax));
+const X0 = gx(j, Math.min(Math.max(0, j.xmin), j.xmax));
+---
+
+<g aria-hidden="true">
+  <g class="stroke-linha" stroke-width="1">
+    {xs.map((m) => <line x1={gx(j, m.v)} x2={gx(j, m.v)} y1="0" y2={j.altura} />)}
+    {ys.map((m) => <line x1="0" x2={j.largura} y1={gy(j, m.v)} y2={gy(j, m.v)} />)}
+  </g>
+  <g class="stroke-tinta-suave" stroke-width="1.4">
+    <line x1="0" x2={j.largura + 10} y1={Y0} y2={Y0} />
+    <line x1={X0} x2={X0} y1={j.altura} y2="-10" />
+  </g>
+  <g class="fill-tinta-suave">
+    <path d={`M${j.largura + 16} ${Y0} l-8 -4.5 v9 Z`} />
+    <path d={`M${X0} -16 l-4.5 8 h9 Z`} />
+  </g>
+  <g class="fill-tinta-suave text-[14px]">
+    {xs.filter((m) => m.rot).map((m) => <text x={gx(j, m.v)} y={Y0 + 19} text-anchor="middle">{m.rot}</text>)}
+    {ys.filter((m) => m.rot).map((m) => <text x={X0 - 7} y={gy(j, m.v) + 5} text-anchor="end">{m.rot}</text>)}
+    <text x={X0 - 7} y={Y0 + 19} text-anchor="end">0</text>
+    <text x={j.largura + 8} y={Y0 - 9} text-anchor="end" class="italic">{nomeX}</text>
+    <text x={X0 + 8} y="-6" class="italic">{nomeY}</text>
+  </g>
+</g>

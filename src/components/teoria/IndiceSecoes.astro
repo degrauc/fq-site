@@ -1,0 +1,26 @@
+---
+// Índice de uma página de teoria: uma grelha de cartões iguais (número + nome), um por secção.
+// Colunas = metade das secções (arredondada para cima, no máximo 4), para as linhas ficarem cheias:
+// 6 secções → 3 + 3, 7 → 4 + 3, 8 → 4 + 4. No telemóvel, 2 colunas.
+// A cor do número é a da disciplina (classe .cor-* num elemento acima, ver PaginaTeoria).
+interface Props {
+  secoes: { id: string; nome: string }[];
+}
+const { secoes } = Astro.props;
+const colunas = Math.min(4, Math.ceil(secoes.length / 2));
+// Classes escritas por extenso para o Tailwind as encontrar.
+const GRELHA: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
+---
+
+<nav class={`grid ${GRELHA[colunas]} gap-2.5 max-md:grid-cols-2`} aria-label="Nesta página">
+  {secoes.map((s, i) => (
+    <a
+      href={`#${s.id}`}
+      class="group flex items-center gap-3 rounded-2xl bg-cartao px-4 py-3.5 max-md:gap-2.5 max-md:px-3 text-[17px] leading-snug font-medium transition hover:bg-(--cor-suave) max-md:text-[15px]"
+    >
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-(--cor) text-[15px] font-bold text-(--cor-sobre)">{i + 1}</span>
+      <span class="min-w-0">{s.nome}</span>
+      <span class="ml-auto text-tinta-suave transition group-hover:translate-y-0.5 max-md:hidden" aria-hidden="true">↓</span>
+    </a>
+  ))}
+</nav>

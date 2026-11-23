@@ -6,6 +6,7 @@
 // Cores com significado, sempre as mesmas nesta página: pares não ligantes = verde-escuro
 // (quimica-tinta, como no desenho das moléculas); catiões / δ+ do lado azul, aniões do lado verde.
 import SecaoTeoria from '../SecaoTeoria.astro';
+import IndiceSecoes from '../IndiceSecoes.astro';
 import CurvaEnergia from './CurvaEnergia.astro';
 import TiposLigacao from './TiposLigacao.astro';
 import Molecula from '../../desafio/Molecula.astro';
@@ -55,15 +56,7 @@ const CC = [
 ---
 
 <div class="grid gap-6">
-  <!-- Índice -->
-  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
-    {SECOES.map((s, i) => (
-      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
-        <span class="flex size-6 items-center justify-center rounded-[7px] bg-(--cor) text-[12px] font-bold text-(--cor-sobre)">{i + 1}</span>
-        {s.nome}
-      </a>
-    ))}
-  </nav>
+  <IndiceSecoes secoes={SECOES} />
 
   <!-- 1. Porque se formam ligações -->
   <SecaoTeoria id="porque" numero={1} titulo="Porque se formam ligações">

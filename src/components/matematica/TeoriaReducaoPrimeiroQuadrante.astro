@@ -7,6 +7,7 @@
 // Cores com significado, sempre as mesmas: sen = azul (fisica), cos = verde (quimica-tinta),
 // tg = amarelo-torrado (matematica-tinta).
 import SecaoTeoria from '../teoria/SecaoTeoria.astro';
+import IndiceSecoes from '../teoria/IndiceSecoes.astro';
 import EspelhosCirculo from './reducao/EspelhosCirculo.astro';
 import RegraReducao from './reducao/RegraReducao.astro';
 import ValoresExatos from './reducao/ValoresExatos.astro';
@@ -19,12 +20,12 @@ import { TRANSFORMACOES, formulas, textoCoord, textoTg } from '../../lib/reducao
 import { pintar } from './reducao/pintar';
 
 const SECOES = [
-  { id: 'simetricos', nome: 'Pontos simétricos' },
-  { id: 'formulas', nome: 'As fórmulas' },
-  { id: 'regra', nome: 'A regra' },
+  { id: 'simetricos', nome: 'Simétricos' },
+  { id: 'formulas', nome: 'Fórmulas' },
+  { id: 'regra', nome: 'Regra' },
   { id: 'exatos', nome: 'Valores exatos' },
   { id: 'sem-calculadora', nome: 'Sem calculadora' },
-  { id: 'simplificar', nome: 'Simplificar e demonstrar' },
+  { id: 'simplificar', nome: 'Simplificar' },
   { id: 'problemas', nome: 'Problemas' },
   { id: 'areas', nome: 'Áreas' },
 ];
@@ -37,14 +38,7 @@ const TABELA = TRANSFORMACOES.map((t) => {
 ---
 
 <div class="grid gap-6">
-  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
-    {SECOES.map((s, i) => (
-      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
-        <span class="flex size-6 items-center justify-center rounded-[7px] bg-matematica text-[12px] font-bold text-matematica-sobre">{i + 1}</span>
-        {s.nome}
-      </a>
-    ))}
-  </nav>
+  <IndiceSecoes secoes={SECOES} />
 
   <!-- 1. Pontos simétricos -->
   <SecaoTeoria id="simetricos" numero={1} titulo="Pontos simétricos">

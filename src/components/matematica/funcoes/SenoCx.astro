@@ -1,0 +1,125 @@
+---
+// y = sen(cx): o aluno escolhe c e vê o gráfico encolher ou esticar na horizontal
+// (o seno original fica claro por trás). Um período fica marcado a amarelo: 2π/|c|.
+// Também serve para a tangente (tangente: true): período π/|c| e assíntotas a tracejado.
+import Eixos from './Eixos.astro';
+import { caixa, curva, marcasPi, type Janela } from '../../../lib/graficos';
+import type { Fracao } from '../../../lib/funcoesTrig';
+
+interface Props {
+  tangente?: boolean;
+}
+const { tangente = false } = Astro.props;
+const f = tangente ? 'tg' : 'sen';
+const J: Janela = tangente
+  ? { xmin: -2 * Math.PI, xmax: 2 * Math.PI, ymin: -4, ymax: 4, largura: 600, altura: 280 }
+  : { xmin: -2 * Math.PI, xmax: 2 * Math.PI, ymin: -1.45, ymax: 1.45, largura: 600, altura: 210 };
+const VALORES: Fracao[] = tangente
+  ? [[1, 2], [1, 1], [2, 1]]
+  : [[-2, 1], [-1, 1], [-1, 2], [1, 2], [1, 1], [2, 1], [3, 1]];
+const INICIAL = tangente ? 1 : 5;
+const ys = tangente
+  ? [-3, -2, -1, 1, 2, 3].map((v) => ({ v, rot: String(v).replace('-', '−') }))
+  : [
+      { v: 1, rot: '1' },
+      { v: -1, rot: '−1' },
+    ];
+const original = tangente ? Math.tan : Math.sin;
+---
+
+<div data-seno-cx data-j={JSON.stringify(J)} data-tangente={tangente ? '' : undefined} class="grid gap-5">
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Valor de c">
+    <span class="mr-2 text-[20px] font-bold">c =</span>
+    {VALORES.map((c, i) => (
+      <button type="button" data-c={JSON.stringify(c)} aria-pressed={i === INICIAL ? 'true' : 'false'} class="valor min-w-14 rounded-xl bg-cartao px-3.5 py-2 text-[19px] font-semibold tabular-nums ring-1 ring-linha transition hover:ring-linha-forte">
+        {c[1] === 1 ? String(c[0]).replace('-', '−') : `${c[0] < 0 ? '−' : ''}½`}
+      </button>
+    ))}
+  </div>
+
+  <svg viewBox={caixa(J)} class="w-full select-none" role="img" aria-label={`Gráfico de y = ${f}(cx)`}>
+    <Eixos j={J} xs={marcasPi(J, 2)} ys={ys} />
+    <g data-assintotas class="stroke-tinta-suave" stroke-width="1.5" stroke-dasharray="6 5"></g>
+    {!tangente && <path d={curva(J, original)} fill="none" class="stroke-fisica-clara" stroke-width="2.5" stroke-dasharray="7 6" />}
+    <path data-periodo fill="none" class="stroke-matematica" stroke-width="11" stroke-opacity="0.45" stroke-linecap="round" />
+    <path data-curva fill="none" class={tangente ? 'stroke-matematica-tinta' : 'stroke-fisica'} stroke-width="3.5" />
+    <g data-chaveta class="stroke-matematica-tinta fill-matematica-tinta">
+      <path data-chaveta-linha fill="none" stroke-width="2.5" />
+      <text data-chaveta-texto text-anchor="middle" stroke="none" class="text-[15px] font-bold"></text>
+    </g>
+  </svg>
+
+  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 max-md:grid-cols-1">
+    <div class={`rounded-2xl px-5 py-4 ${tangente ? 'bg-matematica-suave' : 'bg-fisica-suave'}`}>
+      <p class="text-[26px] font-bold" data-expressao></p>
+      <p class="mt-1 text-[21px] font-semibold">Período = {tangente ? 'π' : '2π'}/|c| = <span data-periodo-texto class="text-matematica-tinta"></span></p>
+    </div>
+    <p data-efeito class="flex items-center rounded-2xl bg-fundo px-5 py-4 text-[19px] font-semibold"></p>
+  </div>
+
+  <script type="application/json" data-config set:html={JSON.stringify({ f, valores: VALORES })} />
+</div>
+
+<style>
+  .valor[aria-pressed='true'] {
+    background: var(--color-tinta);
+    color: white;
+    --tw-ring-color: var(--color-tinta);
+  }
+</style>
+
+<script>
+  import { curva, gx, gy, type Janela } from '../../../lib/graficos';
+  import { efeitoC, textoFuncao, textoPeriodo, valor, type Fracao } from '../../../lib/funcoesTrig';
+  import { atributos } from './missao';
+
+  document.querySelectorAll<HTMLElement>('[data-seno-cx]').forEach((raiz) => {
+    const J = JSON.parse(raiz.dataset.j!) as Janela;
+    const tangente = raiz.hasAttribute('data-tangente');
+    const { f } = JSON.parse(raiz.querySelector('[data-config]')!.textContent!) as { f: string };
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-c]')];
+    const $ = (s: string) => raiz.querySelector(s);
+    const base = tangente ? Math.tan : Math.sin;
+
+    function desenhar(c: Fracao) {
+      const k = valor(c);
+      const g = (x: number) => base(k * x);
+      const p = (tangente ? Math.PI : 2 * Math.PI) / Math.abs(k);
+      atributos($('[data-curva]'), { d: curva(J, g, 800) });
+
+      // Um período, a partir do 0 (ou de −2π, se o período for maior do que a janela deixa ver).
+      const de = tangente ? -p / 2 : p > 2 * Math.PI + 1e-9 ? J.xmin : 0;
+      const ate = Math.min(de + p, J.xmax);
+      atributos($('[data-periodo]'), { d: curva(J, g, 400, de + 0.02, ate - 0.02) });
+      const yc = gy(J, J.ymin) - 4;
+      atributos($('[data-chaveta-linha]'), { d: `M${gx(J, de)} ${yc - 10} v10 H${gx(J, ate)} v-10` });
+      const texto = $('[data-chaveta-texto]')!;
+      atributos(texto, { x: (gx(J, de) + gx(J, ate)) / 2, y: yc + 18 });
+      texto.textContent = `período ${textoPeriodo(c, tangente)}`;
+
+      // Assíntotas da tangente: x = π/(2c) + kπ/c
+      const ass = $('[data-assintotas]')!;
+      ass.innerHTML = '';
+      if (tangente) {
+        for (let n = -10; n <= 10; n++) {
+          const x = (Math.PI / 2 + n * Math.PI) / k;
+          if (x <= J.xmin || x >= J.xmax) continue;
+          ass.insertAdjacentHTML('beforeend', `<line x1="${gx(J, x).toFixed(1)}" x2="${gx(J, x).toFixed(1)}" y1="0" y2="${J.altura}" />`);
+        }
+      }
+
+      $('[data-expressao]')!.textContent = `y = ${textoFuncao(f, c)}`;
+      $('[data-periodo-texto]')!.textContent = textoPeriodo(c, tangente);
+      const efeito = efeitoC(c);
+      $('[data-efeito]')!.textContent = efeito ? efeito.charAt(0).toUpperCase() + efeito.slice(1) : `É o próprio ${f} x: nada muda.`;
+    }
+
+    botoes.forEach((b) =>
+      b.addEventListener('click', () => {
+        botoes.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        desenhar(JSON.parse(b.dataset.c!) as Fracao);
+      }),
+    );
+    desenhar(JSON.parse(botoes.find((b) => b.getAttribute('aria-pressed') === 'true')!.dataset.c!) as Fracao);
+  });
+</script>
