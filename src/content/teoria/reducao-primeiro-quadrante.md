@@ -1,6 +1,6 @@
 ---
 titulo: "Redução ao 1.º quadrante"
-resumo: "Os ângulos associados a α dão pontos simétricos de P, e daí saem todas as fórmulas. Usa-as para calcular valores exatos, simplificar e resolver problemas."
+resumo: "Os ângulos associados a α dão pontos simétricos de P. Usa-os para calcular valores exatos, simplificar e resolver problemas."
 ano: 11
 competencias:
   - m11-trig-relacoes

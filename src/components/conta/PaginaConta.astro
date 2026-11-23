@@ -19,12 +19,12 @@ const { titulo, subtitulo, largura = 'estreita' } = Astro.props;
   <Cabecalho />
   <main class={`mx-auto px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10 ${largura === 'larga' ? 'max-w-2xl' : 'max-w-md'}`}>
     <h1 class="text-[40px] leading-tight font-bold tracking-[-0.03em] text-balance max-md:text-[32px]">{titulo}</h1>
-    {subtitulo && <p class="mt-2 text-[17px] leading-relaxed text-tinta-suave">{subtitulo}</p>}
+    {subtitulo && <p class="mt-2 text-[19px] leading-relaxed text-tinta">{subtitulo}</p>}
     <div class="mt-8">
       {CONTAS_ATIVAS ? (
         <slot />
       ) : (
-        <p class="rounded-[20px] bg-cartao p-6 text-[17px] leading-relaxed text-tinta-suave">
+        <p class="rounded-[20px] bg-cartao p-6 text-[19px] leading-relaxed text-tinta">
           As contas ainda não estão disponíveis. Podes continuar a usar o site sem conta: o teu progresso fica guardado neste browser.
         </p>
       )}
