@@ -2,7 +2,7 @@
 // Círculo trigonométrico interativo (teoria de Matemática A, 11.º ano).
 // O aluno arrasta o ponto P (ou usa o controlo deslizante) e vê, ao mesmo tempo:
 //   - o seno (segmento vertical), o cosseno (horizontal) e a tangente (na reta x = 1);
-//   - o ângulo em graus e em radianos, as voltas completas e o quadrante;
+//   - o ângulo em graus e em radianos;
 //   - o mesmo ângulo nos gráficos de y = sen x e y = cos x (ligação círculo ↔ função).
 // Opcional: o ângulo com o mesmo seno (π − α) e o com o mesmo cosseno (−α).
 // As contas estão em src/lib/trigonometria.ts.
@@ -100,7 +100,6 @@ const INICIAL = 150;
         <p class="mt-1 text-[34px] leading-tight font-semibold tracking-[-0.02em] tabular-nums max-md:text-[28px]">
           α = <span data-graus></span> = <span data-rad></span> rad
         </p>
-        <p class="mt-1 text-[15px] text-tinta-suave" data-voltas></p>
       </div>
 
       <dl class="grid gap-2.5 text-[17px]">
@@ -117,11 +116,6 @@ const INICIAL = 150;
           <dd class="font-semibold text-matematica-tinta tabular-nums" data-v-tg></dd>
         </div>
       </dl>
-
-      <p class="text-[15px] leading-relaxed text-tinta-suave">
-        <span data-quadrante class="font-semibold text-tinta"></span><span data-sinais></span>
-        <br /><span class="font-formula text-[13px]" data-fundamental></span>
-      </p>
     </div>
   </div>
 
@@ -161,9 +155,6 @@ const INICIAL = 150;
   <!-- Gráficos de seno e cosseno, com o mesmo α marcado -->
   <div class="mt-8 border-t border-linha pt-6">
     <p class="text-[15px] font-semibold">O mesmo ângulo nos gráficos de y = sen x e y = cos x</p>
-    <p class="mt-1 text-[13px] text-tinta-suave">
-      Quando P dá uma volta completa (2π), os valores repetem-se: o seno e o cosseno são funções periódicas.
-    </p>
     <svg viewBox="0 0 640 210" class="mt-4 w-full" role="img" aria-label="Gráficos das funções seno e cosseno entre −2π e 4π, com o ângulo α marcado">
       <g class="stroke-linha" stroke-width="1">
         {marcasMeio.map((x) => <line x1={x} y1={gy(1)} x2={x} y2={gy(-1)} />)}
@@ -195,7 +186,7 @@ const INICIAL = 150;
 </div>
 
 <script>
-  import { sen, cos, tg, reduzir, quadrante, voltas, radianos, mostrar, sinal, decimal } from '../../lib/trigonometria';
+  import { sen, cos, tg, radianos, mostrar } from '../../lib/trigonometria';
 
   const R = 100; // raio do círculo, em unidades do SVG
   const TG_MAX = 1.5; // a tangente desenha-se só até aqui (o desenho acaba no topo do SVG)
@@ -283,21 +274,9 @@ const INICIAL = 150;
       // Textos
       texto('[data-graus]', `${alfa < 0 ? '−' : ''}${Math.abs(alfa)}°`);
       texto('[data-rad]', radianos(alfa));
-      const v = voltas(alfa);
-      const resto = `${Math.abs(v.resto)}°`; // o sentido já vem dito a seguir
-      texto(
-        '[data-voltas]',
-        v.voltas > 0
-          ? `${v.voltas} ${v.voltas === 1 ? 'volta completa' : 'voltas completas'} + ${resto}, no sentido ${v.sentido}. P fica no mesmo sítio que com ${reduzir(alfa)}°.`
-          : alfa === 0 ? 'Ângulo nulo.' : `Sentido ${v.sentido} (${alfa > 0 ? 'contrário ao dos ponteiros do relógio' : 'o dos ponteiros do relógio'}).`,
-      );
       texto('[data-v-sen]', mostrar(s, alfa));
       texto('[data-v-cos]', mostrar(c, alfa));
       texto('[data-v-tg]', mostrar(t, alfa));
-      const q = quadrante(alfa);
-      texto('[data-quadrante]', `P está ${q.startsWith('sobre') ? q : `no ${q}`}`);
-      texto('[data-sinais]', `: sen ${sinal(s)}, cos ${sinal(c)}, tg ${sinal(t)}.`);
-      texto('[data-fundamental]', `sen²α + cos²α = (${decimal(s)})² + (${decimal(c)})² = 1`);
       svg.setAttribute('aria-label', `Círculo trigonométrico com α = ${alfa}°: seno ${mostrar(s, alfa)}, cosseno ${mostrar(c, alfa)}`);
 
       // Gráficos
