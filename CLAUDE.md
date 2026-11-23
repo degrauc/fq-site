@@ -106,7 +106,7 @@ src/components/matematica/  TeoriaCirculoTrigonometrico = the trig theory page; 
 src/lib/trigonometria.ts    trig helpers: exact values, radians as multiples of π, quadrant, turns
 src/components/matematica/reducao/  "Redução ao 1.º quadrante" page pieces: EspelhosCirculo (drag P, pick −α, π ± α,
                             π/2 ± α, 3π/2 ± α, α + 2kπ → P', mirror/rotation, formulas), RegraReducao (rule + Testa-te),
-                            ValoresExatos, ValorExatoPassos, TermosReduzir (flip cards), PassosRevelar, RetanguloInscrito;
+                            ValorExatoPassos, TermosReduzir (flip cards), PassosRevelar, RetanguloInscrito;
                             TeoriaReducaoPrimeiroQuadrante = the page. Logic in src/lib/reducao.ts
 src/components/matematica/funcoes/  "Funções trigonométricas" page pieces (TeoriaFuncoesTrigonometricas = the page):
                             Periodicas (ECG, find P₀), SenoGrafico (circle + graph, property toggles), SenoCx (also

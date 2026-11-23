@@ -10,7 +10,6 @@ import SecaoTeoria from '../teoria/SecaoTeoria.astro';
 import IndiceSecoes from '../teoria/IndiceSecoes.astro';
 import EspelhosCirculo from './reducao/EspelhosCirculo.astro';
 import RegraReducao from './reducao/RegraReducao.astro';
-import ValoresExatos from './reducao/ValoresExatos.astro';
 import ValorExatoPassos from './reducao/ValorExatoPassos.astro';
 import TermosReduzir from './reducao/TermosReduzir.astro';
 import PassosRevelar from './reducao/PassosRevelar.astro';
@@ -23,7 +22,6 @@ const SECOES = [
   { id: 'simetricos', nome: 'Simétricos' },
   { id: 'formulas', nome: 'Fórmulas' },
   { id: 'regra', nome: 'Regra' },
-  { id: 'exatos', nome: 'Valores exatos' },
   { id: 'sem-calculadora', nome: 'Sem calculadora' },
   { id: 'simplificar', nome: 'Simplificar' },
   { id: 'problemas', nome: 'Problemas' },
@@ -88,20 +86,15 @@ const TABELA = TRANSFORMACOES.map((t) => {
     <RegraReducao />
   </SecaoTeoria>
 
-  <!-- 4. Valores exatos e sinais -->
-  <SecaoTeoria id="exatos" numero={4} titulo="Valores exatos e sinais">
-    <Fragment slot="ideia">Três ângulos de cor: <b>π/6</b>, <b>π/4</b>, <b>π/3</b>. Todos os outros reduzem-se a estes.</Fragment>
-    <ValoresExatos />
-  </SecaoTeoria>
 
-  <!-- 5. Sem calculadora -->
-  <SecaoTeoria id="sem-calculadora" numero={5} titulo="Valor exato sem calculadora">
+  <!-- 4. Sem calculadora -->
+  <SecaoTeoria id="sem-calculadora" numero={4} titulo="Valor exato sem calculadora">
     <Fragment slot="ideia">Tira as voltas, vê o quadrante, reduz a π/6, π/4 ou π/3. <b>Pensa antes de cada passo.</b></Fragment>
     <ValorExatoPassos />
   </SecaoTeoria>
 
-  <!-- 6. Simplificar e demonstrar -->
-  <SecaoTeoria id="simplificar" numero={6} titulo="Simplificar e demonstrar">
+  <!-- 5. Simplificar e demonstrar -->
+  <SecaoTeoria id="simplificar" numero={5} titulo="Simplificar e demonstrar">
     <Fragment slot="ideia">Reduz <b>cada termo</b> primeiro. Depois as contas ficam simples.</Fragment>
     <div class="grid gap-4">
       <div class="rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
@@ -139,8 +132,8 @@ const TABELA = TRANSFORMACOES.map((t) => {
     </div>
   </SecaoTeoria>
 
-  <!-- 7. Problemas com dados -->
-  <SecaoTeoria id="problemas" numero={7} titulo="Problemas com dados">
+  <!-- 6. Problemas com dados -->
+  <SecaoTeoria id="problemas" numero={6} titulo="Problemas com dados">
     <Fragment slot="ideia">O dado vem "disfarçado". <b>Reduz primeiro</b> e descobres o que te deram.</Fragment>
     <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
       <div class="rounded-2xl bg-fundo p-5">
@@ -168,8 +161,8 @@ const TABELA = TRANSFORMACOES.map((t) => {
     </div>
   </SecaoTeoria>
 
-  <!-- 8. Áreas -->
-  <SecaoTeoria id="areas" numero={8} titulo="Áreas no círculo">
+  <!-- 7. Áreas -->
+  <SecaoTeoria id="areas" numero={7} titulo="Áreas no círculo">
     <Fragment slot="ideia">Os vértices são <b>pontos simétricos</b> de P, por isso os lados escrevem-se com sen α e cos α.</Fragment>
     <p class="mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
       <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Arrasta o ponto P
