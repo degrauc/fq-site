@@ -1,15 +1,15 @@
 ---
 // Índice de uma página de teoria: uma grelha de cartões iguais (número + nome), um por secção.
-// Colunas = metade das secções (arredondada para cima, no máximo 4), para as linhas ficarem cheias:
-// 6 secções → 3 + 3, 7 → 4 + 3, 8 → 4 + 4. No telemóvel, 2 colunas.
+// Colunas = metade das secções (arredondada para cima, no máximo 5), para as linhas ficarem cheias:
+// 6 secções → 3 + 3, 7 → 4 + 3, 8 → 4 + 4, 10 → 5 + 5. No telemóvel, 2 colunas.
 // A cor do número é a da disciplina (classe .cor-* num elemento acima, ver PaginaTeoria).
 interface Props {
   secoes: { id: string; nome: string }[];
 }
 const { secoes } = Astro.props;
-const colunas = Math.min(4, Math.ceil(secoes.length / 2));
+const colunas = Math.min(5, Math.ceil(secoes.length / 2));
 // Classes escritas por extenso para o Tailwind as encontrar.
-const GRELHA: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
+const GRELHA: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' };
 ---
 
 <nav class={`grid ${GRELHA[colunas]} gap-2.5 max-md:grid-cols-2`} aria-label="Nesta página">

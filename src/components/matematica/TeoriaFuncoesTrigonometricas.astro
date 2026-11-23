@@ -7,6 +7,7 @@
 // Cores com significado, sempre as mesmas: sen = azul (fisica), cos = verde (quimica-tinta),
 // tg = amarelo-torrado (matematica-tinta).
 import SecaoTeoria from '../teoria/SecaoTeoria.astro';
+import IndiceSecoes from '../teoria/IndiceSecoes.astro';
 import PerguntaRapida from '../teoria/PerguntaRapida.astro';
 import PassosRevelar from './reducao/PassosRevelar.astro';
 import Eixos from './funcoes/Eixos.astro';
@@ -21,16 +22,16 @@ import { caixa, curva, gx, gy, marcasNum, marcasPi, type Janela } from '../../li
 import { pintar } from './reducao/pintar';
 
 const SECOES = [
-  { id: 'periodicas', nome: 'Funções periódicas' },
-  { id: 'seno', nome: 'A função seno' },
-  { id: 'seno-cx', nome: 'y = sen(cx)' },
-  { id: 'transformacoes', nome: 'Transformações' },
-  { id: 'familia', nome: 'a + b sen(c(x − d))' },
-  { id: 'expressao', nome: 'Do gráfico à expressão' },
-  { id: 'cosseno', nome: 'A função cosseno' },
-  { id: 'tangente', nome: 'A função tangente' },
-  { id: 'modelar', nome: 'Fenómenos periódicos' },
-  { id: 'equacoes', nome: 'Equações em contexto' },
+  { id: 'periodicas', nome: 'Periódicas' },
+  { id: 'seno', nome: 'Seno' },
+  { id: 'seno-cx', nome: 'sen(cx)' },
+  { id: 'transformacoes', nome: 'Transformar' },
+  { id: 'familia', nome: 'a, b, c e d' },
+  { id: 'expressao', nome: 'Expressão' },
+  { id: 'cosseno', nome: 'Cosseno' },
+  { id: 'tangente', nome: 'Tangente' },
+  { id: 'modelar', nome: 'Modelação' },
+  { id: 'equacoes', nome: 'Equações' },
 ];
 
 const EXPERIMENTA = 'mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave';
@@ -62,14 +63,7 @@ const TANGENTE = [
 ---
 
 <div class="grid gap-6">
-  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
-    {SECOES.map((s, i) => (
-      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
-        <span class="flex size-6 items-center justify-center rounded-[7px] bg-matematica text-[12px] font-bold text-matematica-sobre">{i + 1}</span>
-        {s.nome}
-      </a>
-    ))}
-  </nav>
+  <IndiceSecoes secoes={SECOES} />
 
   <!-- 1. Funções periódicas -->
   <SecaoTeoria id="periodicas" numero={1} titulo="Funções periódicas">
