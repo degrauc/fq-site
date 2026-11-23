@@ -1,0 +1,54 @@
+---
+// Um problema resolvido em passos que aparecem um de cada vez ("Próximo passo"):
+// o aluno pensa no passo antes de o ver. Texto nosso, pintado por pintar().
+import { pintar } from './pintar';
+
+interface Passo {
+  titulo: string; // "Traduz o dado"
+  html: string; // a conta do passo
+}
+interface Props {
+  passos: Passo[];
+}
+const { passos } = Astro.props;
+---
+
+<div data-revelar-passos>
+  <ol class="grid gap-2.5">
+    {passos.map((p, i) => (
+      <li data-passo={i} hidden={i > 0} class={`grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-4 rounded-2xl px-4 py-3 ${i === passos.length - 1 ? 'bg-certo-suave' : 'bg-fundo'}`}>
+        <span class="flex items-center gap-2.5 text-[17px] font-semibold">
+          <span class="flex size-7 items-center justify-center rounded-full bg-tinta text-[14px] text-white">{i + 1}</span>
+          {p.titulo}
+        </span>
+        <span class={`font-semibold ${i === passos.length - 1 ? 'text-[24px] text-certo' : 'text-[20px]'}`} set:html={pintar(p.html)} />
+      </li>
+    ))}
+  </ol>
+  <button type="button" data-proximo class="mt-4 rounded-full bg-tinta px-5 py-2.5 text-[17px] text-white transition hover:bg-tinta/85">Próximo passo</button>
+</div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    li:not([hidden]) {
+      animation: aparecer 0.35s ease-out;
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-revelar-passos]').forEach((raiz) => {
+    const botao = raiz.querySelector<HTMLButtonElement>('[data-proximo]')!;
+    botao.addEventListener('click', () => {
+      const seguinte = raiz.querySelector<HTMLElement>('[data-passo][hidden]');
+      if (seguinte) seguinte.hidden = false;
+      botao.hidden = !raiz.querySelector('[data-passo][hidden]');
+    });
+  });
+</script>

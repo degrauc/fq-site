@@ -1,0 +1,129 @@
+---
+// Valores exatos de π/6, π/4, π/3 e sinais por quadrante.
+// Esquerda: o círculo com o ponto do ângulo escolhido e os seus segmentos (sen azul, cos verde),
+// com o valor escrito ao lado de cada segmento. Direita: a tabela; clicar numa coluna escolhe o ângulo.
+// Por baixo: os 4 quadrantes com o que é positivo em cada um.
+import { EXATOS } from '../../../lib/reducao';
+import { sen, cos } from '../../../lib/trigonometria';
+
+const ANGULOS = [
+  { g: 30, rad: 'π/6' },
+  { g: 45, rad: 'π/4' },
+  { g: 60, rad: 'π/3' },
+] as const;
+const R = 100;
+const INICIAL = 30;
+const LINHAS = [
+  { f: 'sen', classe: 'text-fisica-tinta' },
+  { f: 'cos', classe: 'text-quimica-tinta' },
+  { f: 'tg', classe: 'text-matematica-tinta' },
+] as const;
+// Quadrantes: o que é positivo em cada um (posição na grelha 2×2 = posição no círculo).
+const QUADRANTES = [
+  { n: 2, html: '<span class="text-fisica-tinta">sen</span> +' },
+  { n: 1, html: 'todas +' },
+  { n: 3, html: '<span class="text-matematica-tinta">tg</span> +' },
+  { n: 4, html: '<span class="text-quimica-tinta">cos</span> +' },
+];
+---
+
+<div data-exatos>
+  <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-10 max-md:grid-cols-1 max-md:gap-6">
+    <svg viewBox="-30 -125 165 150" class="w-full max-w-[360px] justify-self-center" role="img" aria-label="Ponto do ângulo escolhido no 1.º quadrante, com o seno e o cosseno">
+      <path d={`M ${R} 0 A ${R} ${R} 0 0 0 0 ${-R}`} fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+      <g class="stroke-linha-forte" stroke-width="1.2">
+        <line x1="-10" y1="0" x2="125" y2="0" />
+        <line x1="0" y1="10" x2="0" y2="-115" />
+      </g>
+      {ANGULOS.map((a) => {
+        const x = R * cos(a.g);
+        const y = -R * sen(a.g);
+        return (
+          <g data-ponto={a.g} data-ativo={a.g === INICIAL ? '' : undefined} class="transition-opacity">
+            <line x1="0" y1="0" x2={x} y2={y} class="stroke-tinta" stroke-width="1.5" />
+            <line x1="0" y1="0" x2={x} y2="0" class="stroke-quimica-tinta" stroke-width="5" stroke-linecap="round" />
+            <line x1={x} y1="0" x2={x} y2={y} class="stroke-fisica" stroke-width="5" stroke-linecap="round" />
+            <circle cx={x} cy={y} r="6" class="fill-tinta" />
+            <text x={x / 2} y="17" text-anchor="middle" class="fill-quimica-tinta text-[12px] font-bold">{EXATOS[a.g].cos}</text>
+            <text x={x + 7} y={y / 2 + 4} class="fill-fisica-tinta text-[12px] font-bold">{EXATOS[a.g].sen}</text>
+            <text x={40 * cos(a.g / 2) + 2} y={-40 * sen(a.g / 2) + 4} class="fill-matematica-tinta text-[11px] font-bold">{a.rad}</text>
+          </g>
+        );
+      })}
+    </svg>
+
+    <table class="w-full table-fixed text-center text-[22px] tabular-nums max-md:text-[18px]">
+      <thead>
+        <tr>
+          <th class="w-16"></th>
+          {ANGULOS.map((a) => (
+            <th class="p-1">
+              <button type="button" data-angulo={a.g} aria-pressed={a.g === INICIAL ? 'true' : 'false'} class="coluna w-full rounded-xl bg-fundo py-2 font-bold transition hover:bg-trilho">
+                {a.rad}
+              </button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {LINHAS.map((l) => (
+          <tr>
+            <th class={`py-3 text-left font-semibold ${l.classe}`}>{l.f}</th>
+            {ANGULOS.map((a) => (
+              <td data-celula={a.g} data-ativo={a.g === INICIAL ? '' : undefined} class={`py-3 font-semibold ${l.classe}`}>{EXATOS[a.g][l.f]}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Truque e sinais -->
+  <div class="mt-8 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+    <div class="rounded-2xl bg-fundo p-5">
+      <p class="text-[19px] font-semibold">Truque: conta 1, 2, 3</p>
+      <p class="mt-3 text-[24px] font-bold tracking-[-0.01em] tabular-nums">
+        <span class="text-fisica-tinta">sen</span>: √1/2 · √2/2 · √3/2
+      </p>
+      <p class="mt-1 text-[18px]">O <span class="font-semibold text-quimica-tinta">cos</span> é igual, ao contrário.</p>
+    </div>
+    <div class="rounded-2xl bg-fundo p-5">
+      <p class="text-[19px] font-semibold">O que é positivo</p>
+      <div class="mt-3 grid grid-cols-2 gap-1.5 text-center text-[19px] font-semibold">
+        {QUADRANTES.map((q) => (
+          <div class="rounded-xl bg-cartao px-3 py-2.5">
+            <span class="mr-1.5 text-tinta-suave">{q.n}.º</span><span set:html={q.html} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .coluna[aria-pressed='true'] {
+    background: var(--color-tinta);
+    color: white;
+  }
+  [data-exatos] [data-ponto]:not([data-ativo]) {
+    opacity: 0;
+  }
+  [data-exatos] td:not([data-ativo]) {
+    opacity: 0.35;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-exatos]').forEach((raiz) => {
+    function escolher(g: string) {
+      raiz.querySelectorAll<HTMLElement>('[data-angulo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.angulo === g)));
+      raiz.querySelectorAll<SVGElement | HTMLElement>('[data-ponto],[data-celula]').forEach((el) => {
+        const v = el.dataset.ponto ?? el.dataset.celula;
+        if (v === g) el.dataset.ativo = '';
+        else delete el.dataset.ativo;
+      });
+    }
+    raiz.querySelectorAll<HTMLElement>('[data-angulo]').forEach((b) => b.addEventListener('click', () => escolher(b.dataset.angulo!)));
+    escolher(raiz.querySelector<HTMLElement>('[aria-pressed="true"]')!.dataset.angulo!);
+  });
+</script>

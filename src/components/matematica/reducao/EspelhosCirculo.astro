@@ -1,0 +1,278 @@
+---
+// "Espelhos no círculo": a peça central da página Redução ao 1.º quadrante.
+// O aluno arrasta P (α no 1.º quadrante) e escolhe um ângulo associado (−α, π − α, π/2 + α, ...).
+// Aparece P', o espelho (reta tracejada) ou a rotação (seta), o mesmo α medido a partir de outro
+// eixo, e os segmentos de P' pintados com a cor da razão de α a que são iguais:
+// em π/2 ± α o segmento AZUL (sen α) fica deitado → é isso que "troca o seno com o cosseno".
+// As fórmulas aparecem à direita, com o valor numérico para conferir.
+// Contas em src/lib/reducao.ts e src/lib/trigonometria.ts.
+import { TRANSFORMACOES } from '../../../lib/reducao';
+
+const INICIAL = 30;
+const INICIAL_T = 'pi-menos';
+---
+
+<div data-espelhos class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+  <svg data-svg viewBox="-150 -150 300 300" class="w-full max-w-[460px] touch-none select-none justify-self-center" role="img" aria-label="Círculo trigonométrico com P e o ponto associado P'">
+    <!-- eixos -->
+    <g class="stroke-linha-forte" stroke-width="1.2">
+      <line x1="-135" y1="0" x2="135" y2="0" />
+      <line x1="0" y1="135" x2="0" y2="-135" />
+    </g>
+    <g class="fill-tinta-suave text-[11px]">
+      <text x="137" y="4">x</text>
+      <text x="-4" y="-139">y</text>
+      <text x="103" y="15">1</text>
+      <text x="-118" y="15">−1</text>
+      <text x="5" y="-103">1</text>
+      <text x="5" y="113">−1</text>
+    </g>
+    <circle r="100" fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+
+    <!-- espelho (reta tracejada) ou rotação (seta) -->
+    <line data-espelho class="stroke-matematica" stroke-width="2.5" stroke-dasharray="6 5" />
+    <path data-rodar fill="none" class="stroke-matematica" stroke-width="2.5" />
+    <path data-rodar-ponta class="fill-matematica" />
+
+    <!-- o mesmo α, em P e em P' -->
+    <path data-arco-p class="fill-matematica-suave stroke-matematica-tinta" stroke-width="1.5" />
+    <path data-arco-q class="fill-matematica-suave stroke-matematica-tinta" stroke-width="1.5" />
+    <text data-alfa-p class="fill-matematica-tinta text-[12px] font-bold" text-anchor="middle">α</text>
+    <text data-alfa-q class="fill-matematica-tinta text-[12px] font-bold" text-anchor="middle">α</text>
+
+    <!-- raios -->
+    <line data-raio-p x1="0" y1="0" class="stroke-tinta" stroke-width="1.5" />
+    <line data-raio-q x1="0" y1="0" class="stroke-tinta" stroke-width="1.5" stroke-dasharray="4 3" />
+
+    <!-- segmentos: deitado = abcissa, em pé = ordenada; cor = razão de α a que são iguais -->
+    <line data-p-x y1="0" y2="0" x1="0" stroke-width="5" stroke-linecap="round" class="stroke-quimica-tinta" />
+    <line data-p-y stroke-width="5" stroke-linecap="round" class="stroke-fisica" />
+    <line data-q-x y1="0" y2="0" x1="0" stroke-width="5" stroke-linecap="round" />
+    <line data-q-y stroke-width="5" stroke-linecap="round" />
+
+    <!-- P' (oco) -->
+    <circle data-q r="8" class="fill-cartao stroke-tinta" stroke-width="2.5" />
+    <text data-q-rotulo class="fill-tinta text-[14px] font-semibold" text-anchor="middle">P'</text>
+
+    <!-- P (arrasta-se) -->
+    <g data-p class="cursor-grab active:cursor-grabbing">
+      <circle r="22" fill="transparent" />
+      <circle data-pulso r="8" class="fill-none stroke-tinta" stroke-width="2" />
+      <circle r="8" class="fill-tinta" />
+    </g>
+    <text data-p-rotulo class="pointer-events-none fill-tinta text-[14px] font-semibold" text-anchor="middle">P</text>
+  </svg>
+
+  <div class="grid gap-6">
+    <div>
+      <p class="text-[34px] leading-tight font-semibold tracking-[-0.02em] tabular-nums max-md:text-[28px]">
+        α = <span data-alfa></span>
+      </p>
+    </div>
+
+    <div>
+      <p class="text-[17px] font-semibold">Escolhe o ângulo de P'</p>
+      <div class="mt-3 grid grid-cols-4 gap-2 max-md:grid-cols-2" role="group" aria-label="Ângulo associado">
+        {TRANSFORMACOES.map((t) => (
+          <button
+            type="button"
+            data-t={t.id}
+            aria-pressed={t.id === INICIAL_T ? 'true' : 'false'}
+            class="escolha rounded-2xl bg-fundo px-3 py-3 text-[18px] font-semibold whitespace-nowrap ring-1 ring-transparent transition hover:ring-linha-forte"
+          >
+            {t.rotulo}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="flex items-center gap-3 rounded-2xl bg-matematica-suave px-4 py-3 text-[19px] font-semibold text-matematica-tinta">
+      <span data-figura-icone class="text-[22px]" aria-hidden="true"></span>
+      <span data-figura></span>
+    </p>
+
+    <p class="text-[26px] leading-snug font-bold tracking-[-0.015em] max-md:text-[22px]" aria-live="polite">
+      P' = (<span data-px></span>, <span data-py></span>)
+    </p>
+
+    <dl class="grid gap-2 text-[20px] max-md:text-[18px]">
+      {['sen', 'cos', 'tg'].map((f) => (
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 rounded-2xl bg-fundo px-4 py-3">
+          <dt class="font-semibold"><span data-formula={f}></span></dt>
+          <dd class="text-tinta-suave tabular-nums" data-num={f}></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <script type="application/json" data-config set:html={JSON.stringify({ inicial: INICIAL, t: INICIAL_T })} />
+</div>
+
+<style>
+  .escolha[aria-pressed='true'] {
+    background: var(--color-tinta);
+    color: white;
+  }
+  [data-pulso] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-espelhos]:not([data-tocado]) [data-pulso] {
+      display: inline;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulso 1.6s ease-out infinite;
+    }
+  }
+  @keyframes pulso {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { TRANSFORMACOES, formulas, type Coord } from '../../../lib/reducao';
+  import { sen, cos, tg, radianos, decimal } from '../../../lib/trigonometria';
+
+  const R = 100;
+  // Classes escritas por extenso para o Tailwind as encontrar.
+  const TRACO = { sen: 'stroke-fisica', cos: 'stroke-quimica-tinta' } as const;
+  const TINTA = { sen: 'text-fisica-tinta', cos: 'text-quimica-tinta', tg: 'text-matematica-tinta' } as const;
+  const ICONE: Record<string, string> = { menos: '↕', 'pi-menos': '↔', 'pi-mais': '↻', 'meio-menos': '⤢', 'meio-mais': '↺', 'tres-menos': '⤡', 'tres-mais': '↺', voltas: '⟳' };
+
+  const fnHtml = (f: 'sen' | 'cos' | 'tg', resto = ' α') => `<span class="${TINTA[f]}">${f}${resto}</span>`;
+  const coordHtml = (c: Coord) => `${c.s < 0 ? '−' : ''}${fnHtml(c.f)}`;
+
+  document.querySelectorAll<HTMLElement>('[data-espelhos]').forEach((raiz) => {
+    const $ = <T extends Element = SVGElement>(s: string) => raiz.querySelector<T>(s)!;
+    const cfg = JSON.parse($('[data-config]').textContent!) as { inicial: number; t: string };
+    const svg = $<SVGSVGElement>('[data-svg]');
+    const set = (el: Element, a: Record<string, number | string>) => {
+      for (const [k, v] of Object.entries(a)) el.setAttribute(k, typeof v === 'number' ? v.toFixed(1) : v);
+    };
+    const html = (s: string, h: string) => ($<HTMLElement>(s).innerHTML = h);
+    const pt = (g: number, r = R) => ({ x: r * cos(g), y: -r * sen(g) });
+    // Setor circular (para o α) de "de" até "ate", com raio r.
+    const setor = (de: number, ate: number, r: number) => {
+      const a = pt(de, r);
+      const b = pt(ate, r);
+      const grande = Math.abs(ate - de) > 180 ? 1 : 0;
+      const varre = ate > de ? 0 : 1;
+      return `M 0 0 L ${a.x.toFixed(1)} ${a.y.toFixed(1)} A ${r} ${r} 0 ${grande} ${varre} ${b.x.toFixed(1)} ${b.y.toFixed(1)} Z`;
+    };
+
+    let alfa = cfg.inicial;
+    let t = TRANSFORMACOES.find((x) => x.id === cfg.t)!;
+
+    function desenhar() {
+      const g = t.angulo(alfa);
+      const p = pt(alfa);
+      const q = pt(g);
+
+      // P e os seus segmentos (cos verde deitado, sen azul em pé)
+      set($('[data-p]'), { transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` });
+      set($('[data-p-rotulo]'), { x: p.x + 16 * cos(alfa), y: p.y - 16 * sen(alfa) + 5 });
+      set($('[data-raio-p]'), { x2: p.x, y2: p.y });
+      set($('[data-p-x]'), { x2: p.x });
+      set($('[data-p-y]'), { x1: p.x, y1: 0, x2: p.x, y2: p.y });
+
+      // P' e os seus segmentos, pintados com a razão de α a que são iguais
+      set($('[data-q]'), { cx: q.x, cy: q.y });
+      set($('[data-q-rotulo]'), { x: q.x + 18 * cos(g), y: q.y - 18 * sen(g) + 5 });
+      set($('[data-raio-q]'), { x2: q.x, y2: q.y });
+      set($('[data-q-x]'), { x2: q.x, class: TRACO[t.x.f] });
+      set($('[data-q-y]'), { x1: q.x, y1: 0, x2: q.x, y2: q.y, class: TRACO[t.y.f] });
+
+      // α em P (a partir de Ox) e em P' (a partir do eixo "base" da transformação)
+      set($('[data-arco-p]'), { d: setor(0, alfa, 26) });
+      set($('[data-alfa-p]'), { x: 38 * cos(alfa / 2), y: -38 * sen(alfa / 2) + 4 });
+      const fimQ = t.id === 'voltas' ? alfa : g;
+      set($('[data-arco-q]'), { d: t.id === 'voltas' ? '' : setor(t.base % 360, fimQ, 34) });
+      const mq = (t.base + fimQ) / 2;
+      set($('[data-alfa-q]'), { x: 46 * cos(mq), y: -46 * sen(mq) + 4, 'fill-opacity': t.id === 'voltas' ? 0 : 1 });
+
+      // Espelho: reta tracejada pela origem. Rotação: seta curva de P até P'.
+      if (t.espelho !== undefined) {
+        const e = pt(t.espelho, 140);
+        set($('[data-espelho]'), { x1: -e.x, y1: -e.y, x2: e.x, y2: e.y, 'stroke-opacity': 1 });
+        set($('[data-rodar]'), { d: '' });
+        set($('[data-rodar-ponta]'), { d: '' });
+      } else {
+        set($('[data-espelho]'), { 'stroke-opacity': 0 });
+        const r = 122;
+        const fim = alfa + t.rodar! - 6;
+        const pts: string[] = [];
+        for (let a = alfa + 6; a <= fim; a += 3) {
+          const k = pt(a, r);
+          pts.push(`${k.x.toFixed(1)},${k.y.toFixed(1)}`);
+        }
+        set($('[data-rodar]'), { d: `M ${pts.join(' L ')}` });
+        const f = pt(fim, r);
+        const tx = -sen(fim);
+        const ty = -cos(fim);
+        const nx = cos(fim);
+        const ny = -sen(fim);
+        set($('[data-rodar-ponta]'), {
+          d: `M ${(f.x + 9 * tx).toFixed(1)} ${(f.y + 9 * ty).toFixed(1)} L ${(f.x - 5 * nx).toFixed(1)} ${(f.y - 5 * ny).toFixed(1)} L ${(f.x + 5 * nx).toFixed(1)} ${(f.y + 5 * ny).toFixed(1)} Z`,
+        });
+      }
+
+      // Textos
+      html('[data-alfa]', `${radianos(alfa)} <span class="text-tinta-suave">(${alfa}°)</span>`);
+      html('[data-figura]', t.figura);
+      html('[data-figura-icone]', ICONE[t.id]);
+      html('[data-px]', coordHtml(t.x));
+      html('[data-py]', coordHtml(t.y));
+      const fs = formulas(t);
+      html('[data-formula="sen"]', `${fnHtml('sen', '')}(${t.rotulo}) = ${coordHtml(fs.sen)}`);
+      html('[data-formula="cos"]', `${fnHtml('cos', '')}(${t.rotulo}) = ${coordHtml(fs.cos)}`);
+      html('[data-formula="tg"]', `${fnHtml('tg', '')}(${t.rotulo}) = ${fs.tg.s < 0 ? '−' : ''}${fs.tg.troca ? `1/${fnHtml('tg')}` : fnHtml('tg')}`);
+      html('[data-num="sen"]', `= ${decimal(sen(g))}`);
+      html('[data-num="cos"]', `= ${decimal(cos(g))}`);
+      const tv = tg(g);
+      html('[data-num="tg"]', tv === null ? '' : `= ${decimal(tv)}`);
+      svg.setAttribute('aria-label', `α = ${alfa}°. P' no ângulo ${t.rotulo}: ${t.figura}.`);
+    }
+
+    // Arrastar P: α preso ao 1.º quadrante, "cola" a 15°, 30°, 45°, 60°, 75°.
+    let aArrastar = false;
+    function seguir(ev: PointerEvent) {
+      const m = svg.getScreenCTM();
+      if (!m) return;
+      const k = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+      if (Math.hypot(k.x, k.y) < 5) return;
+      let g = (Math.atan2(-k.y, k.x) * 180) / Math.PI;
+      if (g < -90) g = 90; // do lado esquerdo de baixo, fica em cima
+      g = Math.max(5, Math.min(85, g));
+      const notavel = Math.round(g / 15) * 15;
+      if (Math.abs(g - notavel) <= 4) g = notavel;
+      alfa = Math.round(g);
+      desenhar();
+    }
+    svg.addEventListener('pointerdown', (ev) => {
+      raiz.dataset.tocado = '';
+      aArrastar = true;
+      svg.setPointerCapture(ev.pointerId);
+      seguir(ev);
+    });
+    svg.addEventListener('pointermove', (ev) => aArrastar && seguir(ev));
+    svg.addEventListener('pointerup', () => (aArrastar = false));
+    svg.addEventListener('pointercancel', () => (aArrastar = false));
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((b) =>
+      b.addEventListener('click', () => {
+        t = TRANSFORMACOES.find((x) => x.id === b.dataset.t)!;
+        raiz.querySelectorAll('[data-t]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        desenhar();
+      }),
+    );
+
+    desenhar();
+  });
+</script>

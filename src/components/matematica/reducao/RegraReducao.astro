@@ -1,0 +1,144 @@
+---
+// "A regra para não decorar": dois passos (que função? que sinal?) num desenho,
+// e ao lado um "Testa-te" com perguntas novas a cada clique (ex.: cos(3π/2 − α) = ?).
+// Depois de responder, o aluno vê os dois passos aplicados àquela pergunta.
+// Nada fica guardado no perfil.
+---
+
+<div data-regra class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-8">
+  <!-- A regra, em dois passos -->
+  <div class="grid gap-4">
+    <div class="rounded-2xl bg-fundo p-5">
+      <p class="flex items-center gap-3 text-[19px] font-semibold">
+        <span class="flex size-8 items-center justify-center rounded-full bg-tinta text-[16px] text-white">1</span>
+        Que função?
+      </p>
+      <div class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5">
+        <!-- eixo deitado = fica; eixo em pé = troca -->
+        <svg viewBox="-88 -74 176 148" class="w-[150px]" aria-hidden="true">
+          <circle r="50" fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+          <line x1="-62" y1="0" x2="62" y2="0" class="stroke-tinta" stroke-width="4" stroke-linecap="round" />
+          <line x1="0" y1="-62" x2="0" y2="62" class="stroke-matematica" stroke-width="4" stroke-linecap="round" />
+          <g class="text-[13px] font-bold">
+            <text x="-66" y="-6" text-anchor="end" class="fill-tinta">π</text>
+            <text x="66" y="-6" class="fill-tinta">2π</text>
+            <text x="8" y="-56" class="fill-matematica-tinta">π/2</text>
+            <text x="8" y="66" class="fill-matematica-tinta">3π/2</text>
+          </g>
+        </svg>
+        <div class="grid gap-3 text-[18px]">
+          <p><b>π, 2π</b> (eixo deitado)<br /><span class="font-semibold">fica a mesma</span></p>
+          <p><b class="text-matematica-tinta">π/2, 3π/2</b> (eixo em pé)<br /><span class="font-semibold">troca: <span class="text-fisica-tinta">sen</span> ↔ <span class="text-quimica-tinta">cos</span></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-fundo p-5">
+      <p class="flex items-center gap-3 text-[19px] font-semibold">
+        <span class="flex size-8 items-center justify-center rounded-full bg-tinta text-[16px] text-white">2</span>
+        Que sinal?
+      </p>
+      <p class="mt-3 text-[18px] leading-snug">
+        Imagina α <b>pequenino</b> (1.º quadrante). Vê <b>onde cai</b> o ângulo e usa o sinal da função <b>do início</b> nesse quadrante.
+      </p>
+    </div>
+  </div>
+
+  <!-- Testa-te -->
+  <div aria-live="polite">
+    <p class="flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Testa-te</span>
+      <span data-pontos class="tabular-nums"></span>
+    </p>
+    <p data-pergunta class="mt-3 text-[34px] leading-tight font-bold tracking-[-0.02em] max-md:text-[28px]"></p>
+    <div data-opcoes class="mt-5 grid grid-cols-2 gap-2.5"></div>
+    <div data-explicacao class="mt-5 grid gap-2" hidden></div>
+    <button type="button" data-outra class="mt-5 rounded-full bg-primaria px-5 py-2.5 text-[17px] text-white transition hover:bg-primaria/90" hidden>Outra pergunta</button>
+  </div>
+</div>
+
+<style>
+  [data-regra] :global(.opcao[data-estado='certo']) {
+    background: var(--color-certo-suave);
+    color: var(--color-certo);
+    --tw-ring-color: var(--color-certo);
+  }
+  [data-regra] :global(.opcao[data-estado='errado']) {
+    background: var(--color-errado-suave);
+    color: var(--color-errado-texto);
+    --tw-ring-color: var(--color-errado);
+  }
+  [data-regra] :global(.opcao[data-estado] span) {
+    color: inherit;
+  }
+</style>
+
+<script>
+  import { TRANSFORMACOES, opcoesPergunta, sinalNoQuadrante, type Funcao } from '../../../lib/reducao';
+  import { reduzir } from '../../../lib/trigonometria';
+  import { pintar } from './pintar';
+
+  const EIXO: Record<string, string> = { menos: '−α', 'pi-menos': 'π', 'pi-mais': 'π', 'meio-menos': 'π/2', 'meio-mais': 'π/2', 'tres-menos': '3π/2', 'tres-mais': '3π/2' };
+  const PERGUNTAS = TRANSFORMACOES.filter((t) => t.id !== 'voltas').flatMap((t) => (['sen', 'cos', 'tg'] as Funcao[]).map((fn) => ({ t, fn })));
+
+  document.querySelectorAll<HTMLElement>('[data-regra]').forEach((raiz) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    let certas = 0;
+    let feitas = 0;
+    let anterior = -1;
+
+    function nova() {
+      let i: number;
+      do i = Math.floor(Math.random() * PERGUNTAS.length);
+      while (i === anterior);
+      anterior = i;
+      const { t, fn } = PERGUNTAS[i];
+      const { certa, opcoes } = opcoesPergunta(t, fn);
+
+      $('[data-pergunta]').innerHTML = `${pintar(fn)}(${t.rotulo}) = ?`;
+      $('[data-explicacao]').hidden = true;
+      $('[data-outra]').hidden = true;
+      const caixa = $('[data-opcoes]');
+      caixa.innerHTML = '';
+      for (const o of opcoes) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opcao rounded-2xl bg-fundo px-4 py-3 text-[22px] font-semibold ring-1 ring-linha transition hover:ring-linha-forte disabled:cursor-default';
+        b.innerHTML = pintar(o);
+        b.addEventListener('click', () => responder(b, o === certa));
+        if (o === certa) b.dataset.certa = '';
+        caixa.append(b);
+      }
+
+      function responder(b: HTMLButtonElement, acertou: boolean) {
+        feitas++;
+        if (acertou) certas++;
+        caixa.querySelectorAll<HTMLButtonElement>('button').forEach((o) => {
+          o.disabled = true;
+          if (o.dataset.certa !== undefined) o.dataset.estado = 'certo';
+        });
+        if (!acertou) b.dataset.estado = 'errado';
+
+        // Os dois passos, aplicados a esta pergunta (α pequenino = 20°).
+        const troca = t.x.f === 'sen';
+        const outra = fn === 'sen' ? 'cos' : fn === 'cos' ? 'sen' : '1/tg';
+        const q = Math.floor(reduzir(t.angulo(20)) / 90) + 1;
+        const s = sinalNoQuadrante(fn, q);
+        const passo1 = t.id === 'menos' ? `−α → fica ${fn}` : `${EIXO[t.id]} → ${troca ? `troca: ${fn} passa a ${outra}` : `fica ${fn}`}`;
+        const passo2 = `${t.rotulo} cai no ${q}.º quadrante → ${fn} é ${s > 0 ? '+' : '−'}`;
+        const ex = $('[data-explicacao]');
+        ex.innerHTML = [
+          `<p class="flex items-center gap-3 rounded-xl bg-fundo px-4 py-2.5 text-[18px]"><b class="flex size-7 shrink-0 items-center justify-center rounded-full bg-tinta text-[14px] text-white">1</b><span>${pintar(passo1)}</span></p>`,
+          `<p class="flex items-center gap-3 rounded-xl bg-fundo px-4 py-2.5 text-[18px]"><b class="flex size-7 shrink-0 items-center justify-center rounded-full bg-tinta text-[14px] text-white">2</b><span>${pintar(passo2)}</span></p>`,
+          `<p class="rounded-xl px-4 py-2.5 text-[20px] font-semibold ${acertou ? 'bg-certo-suave text-certo' : 'bg-errado-suave text-errado-texto'}">${acertou ? '✓ ' : ''}${fn}(${t.rotulo}) = ${certa}</p>`,
+        ].join('');
+        ex.hidden = false;
+        $('[data-outra]').hidden = false;
+        $('[data-pontos]').textContent = `${certas} de ${feitas} certas`;
+      }
+    }
+
+    $('[data-outra]').addEventListener('click', nova);
+    nova();
+  });
+</script>

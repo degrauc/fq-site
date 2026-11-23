@@ -1,0 +1,161 @@
+---
+// "Valor exato sem calculadora": uma pergunta (ex.: cos(5π/6) = ?) e os passos, um de cada vez
+// (o aluno pensa antes de carregar em "Próximo passo"). O desenho acompanha os passos:
+// onde fica o ponto (quadrante pintado) → o ângulo de referência no 1.º quadrante (espelho).
+// "Outro ângulo" sorteia nova pergunta. Contas em src/lib/reducao.ts (reduzirPassos).
+---
+
+<div data-passos-exato class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+  <svg data-svg viewBox="-140 -140 280 280" class="w-full max-w-[400px] justify-self-center" role="img" aria-label="Círculo com o ângulo da pergunta">
+    <path data-quad class="fill-matematica-suave" />
+    <g class="stroke-linha-forte" stroke-width="1.2">
+      <line x1="-128" y1="0" x2="128" y2="0" />
+      <line x1="0" y1="128" x2="0" y2="-128" />
+    </g>
+    <circle r="100" fill="none" class="stroke-linha-forte" stroke-width="1.5" />
+    <path data-arco fill="none" class="stroke-tinta" stroke-width="1.5" />
+    <path data-ref class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="1.5" />
+    <path data-ref1 class="fill-matematica-clara/60 stroke-matematica-tinta" stroke-width="1.5" />
+    <line data-ligar class="stroke-matematica-tinta" stroke-width="1.5" stroke-dasharray="4 3" />
+    <line data-raio x1="0" y1="0" class="stroke-tinta" stroke-width="1.5" />
+    <line data-raio1 x1="0" y1="0" class="stroke-tinta" stroke-width="1.5" stroke-dasharray="4 3" />
+    <circle data-p1 r="7" class="fill-cartao stroke-tinta" stroke-width="2.5" />
+    <circle data-p r="8" class="fill-tinta" />
+    <text data-ref-rotulo class="fill-matematica-tinta text-[13px] font-bold" text-anchor="middle"></text>
+  </svg>
+
+  <div>
+    <p data-pergunta class="text-[38px] leading-tight font-bold tracking-[-0.02em] max-md:text-[30px]"></p>
+    <ol data-lista class="mt-6 grid gap-2.5"></ol>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button type="button" data-proximo class="rounded-full bg-tinta px-5 py-2.5 text-[17px] text-white transition hover:bg-tinta/85">Próximo passo</button>
+      <button type="button" data-outro class="rounded-full bg-primaria px-5 py-2.5 text-[17px] text-white transition hover:bg-primaria/90" hidden>Outro ângulo</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-passos-exato] :global(li) {
+      animation: aparecer 0.35s ease-out;
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>
+
+<script>
+  import { ANGULOS_PRATICA, reduzirPassos, type Funcao } from '../../../lib/reducao';
+  import { sen, cos, radianos } from '../../../lib/trigonometria';
+  import { pintar } from './pintar';
+
+  const R = 100;
+  const pt = (g: number, r = R) => ({ x: r * cos(g), y: -r * sen(g) });
+  const f1 = (n: number) => n.toFixed(1);
+  // Setor de "de" a "ate" (graus), raio r; varre no sentido certo.
+  const setor = (de: number, ate: number, r: number) => {
+    const a = pt(de, r);
+    const b = pt(ate, r);
+    return `M 0 0 L ${f1(a.x)} ${f1(a.y)} A ${r} ${r} 0 ${Math.abs(ate - de) > 180 ? 1 : 0} ${ate > de ? 0 : 1} ${f1(b.x)} ${f1(b.y)} Z`;
+  };
+  const arco = (de: number, ate: number, r: number) => {
+    const a = pt(de, r);
+    const b = pt(ate, r);
+    return `M ${f1(a.x)} ${f1(a.y)} A ${r} ${r} 0 ${Math.abs(ate - de) > 180 ? 1 : 0} ${ate > de ? 0 : 1} ${f1(b.x)} ${f1(b.y)}`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-passos-exato]').forEach((raiz) => {
+    const $ = <T extends Element = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const set = (s: string, a: Record<string, number | string>) => {
+      for (const [k, v] of Object.entries(a)) $(s).setAttribute(k, typeof v === 'number' ? f1(v) : v);
+    };
+    const mostrar = (s: string, sim: boolean) => (($(s) as unknown as SVGElement).style.display = sim ? '' : 'none');
+
+    let passos: ReturnType<typeof reduzirPassos>;
+    let fn: Funcao = 'cos';
+    let linhas: { titulo: string; html: string; grande?: boolean }[] = [];
+    let k = 0; // passos já à vista
+
+    function preparar(f: Funcao, angulo: number) {
+      fn = f;
+      passos = reduzirPassos(f, angulo);
+      const p = passos;
+      const x = radianos(p.ref);
+      linhas = [];
+      if (p.voltas) linhas.push({ titulo: 'Tira as voltas', html: p.voltas });
+      linhas.push({ titulo: 'Onde fica?', html: `${radianos(p.semVoltas)}${p.quadrante === 1 ? '' : ` = ${p.forma}`} → <b>${p.quadrante}.º quadrante</b>` });
+      linhas.push({
+        titulo: 'Reduz',
+        html: `${pintar(p.reduzida)} <span class="ml-1 rounded-full bg-cartao px-2.5 py-0.5 text-[16px] whitespace-nowrap">${pintar(fn)} é ${p.sinal > 0 ? '+' : '−'} no ${p.quadrante}.º</span>`,
+      });
+      linhas.push({ titulo: 'Valor', html: `${pintar(fn)}(${radianos(p.angulo)}) = ${p.valor}`, grande: true });
+      $('[data-pergunta]').innerHTML = `${pintar(fn)}(${radianos(p.angulo)}) = ?`;
+      $('[data-lista]').innerHTML = '';
+      k = 0;
+
+      // Desenho fixo da pergunta
+      const P = pt(p.semVoltas);
+      const P1 = pt(p.ref);
+      set('[data-p]', { cx: P.x, cy: P.y });
+      set('[data-raio]', { x2: P.x, y2: P.y });
+      set('[data-arco]', { d: arco(0, p.semVoltas, 18) });
+      const q0 = (p.quadrante - 1) * 90;
+      set('[data-quad]', { d: setor(q0, q0 + 90, 100) });
+      // Ângulo de referência: a partir do semieixo Ox mais próximo até P; e o mesmo no 1.º quadrante
+      const eixo = p.quadrante === 1 ? 0 : p.quadrante === 4 ? 360 : 180;
+      set('[data-ref]', { d: setor(eixo, p.semVoltas, 34) });
+      set('[data-ref1]', { d: setor(0, p.ref, 34) });
+      set('[data-p1]', { cx: P1.x, cy: P1.y });
+      set('[data-raio1]', { x2: P1.x, y2: P1.y });
+      set('[data-ligar]', { x1: P.x, y1: P.y, x2: P1.x, y2: P1.y });
+      const meio = (eixo + p.semVoltas) / 2;
+      set('[data-ref-rotulo]', { x: 50 * cos(meio), y: -50 * sen(meio) + 5 });
+      $('[data-ref-rotulo]').textContent = x;
+      atualizar();
+    }
+
+    // O desenho mostra o quadrante a partir do passo "Onde fica?" e o espelho a partir de "Reduz".
+    function atualizar() {
+      const ondeFica = linhas.findIndex((l) => l.titulo === 'Onde fica?');
+      const viuOnde = k > ondeFica;
+      const viuReduz = k > ondeFica + 1;
+      const q1 = passos.quadrante === 1;
+      mostrar('[data-quad]', viuOnde);
+      mostrar('[data-ref]', viuReduz && !q1);
+      mostrar('[data-ref-rotulo]', viuReduz);
+      for (const s of ['[data-ref1]', '[data-p1]', '[data-raio1]', '[data-ligar]']) mostrar(s, viuReduz && !q1);
+      $('[data-proximo]').hidden = k >= linhas.length;
+      $('[data-outro]').hidden = k < linhas.length;
+    }
+
+    function proximo() {
+      const l = linhas[k];
+      const li = document.createElement('li');
+      li.className = `grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 rounded-2xl px-4 py-3 ${l.grande ? 'bg-certo-suave' : 'bg-fundo'}`;
+      li.innerHTML = `<span class="text-[17px] font-semibold">${l.titulo}</span><span class="${l.grande ? 'text-[28px] font-bold' : 'text-[20px] font-semibold'}">${l.html}</span>`;
+      $('[data-lista]').append(li);
+      k++;
+      atualizar();
+    }
+
+    let anterior = '';
+    function outro() {
+      let f: Funcao, a: number;
+      do {
+        f = (['sen', 'cos', 'tg'] as Funcao[])[Math.floor(Math.random() * 3)];
+        a = ANGULOS_PRATICA[Math.floor(Math.random() * ANGULOS_PRATICA.length)];
+      } while (`${f}${a}` === anterior);
+      anterior = `${f}${a}`;
+      preparar(f, a);
+    }
+
+    $('[data-proximo]').addEventListener('click', proximo);
+    $('[data-outro]').addEventListener('click', outro);
+    anterior = 'cos150';
+    preparar('cos', 150);
+  });
+</script>

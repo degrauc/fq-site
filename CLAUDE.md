@@ -104,6 +104,11 @@ src/components/matematica/  TeoriaCirculoTrigonometrico = the trig theory page; 
                             Colours always mean the same: sen = fisica (blue), cos = quimica-tinta (green),
                             tg = matematica-tinta
 src/lib/trigonometria.ts    trig helpers: exact values, radians as multiples of π, quadrant, turns
+src/components/matematica/reducao/  "Redução ao 1.º quadrante" page pieces: EspelhosCirculo (drag P, pick −α, π ± α,
+                            π/2 ± α, 3π/2 ± α, α + 2kπ → P', mirror/rotation, formulas), RegraReducao (rule + Testa-te),
+                            ValoresExatos, ValorExatoPassos, TermosReduzir (flip cards), PassosRevelar, RetanguloInscrito;
+                            TeoriaReducaoPrimeiroQuadrante = the page. Logic in src/lib/reducao.ts
+src/components/teoria/PerguntaRapida.astro  "Prevê": a question before the explanation (shown after any answer)
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
 Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,

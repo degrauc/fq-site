@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import Cabecalho from '../Cabecalho.astro';
 import Rodape from '../Rodape.astro';
 import TeoriaCirculoTrigonometrico from '../matematica/TeoriaCirculoTrigonometrico.astro';
+import TeoriaReducaoPrimeiroQuadrante from '../matematica/TeoriaReducaoPrimeiroQuadrante.astro';
 import TeoriaLigacaoQuimica from './ligacao/TeoriaLigacaoQuimica.astro';
 import { capituloDe, disciplinaDaTeoria, urlsDisciplina, type Teoria } from '../../lib/teoria';
 import { nomeComponente } from '../../lib/competencias';
@@ -26,7 +27,11 @@ const disciplina = disciplinaDaTeoria(teoria);
 const urls = urlsDisciplina[disciplina];
 const etiqueta = disciplina === 'matematica' ? urls.nome : nomeComponente[capitulo.componente];
 // O campo "interativo" do .md escolhe a página visual.
-const PAGINAS = { 'circulo-trigonometrico': TeoriaCirculoTrigonometrico, 'ligacao-quimica': TeoriaLigacaoQuimica };
+const PAGINAS = {
+  'circulo-trigonometrico': TeoriaCirculoTrigonometrico,
+  'reducao-primeiro-quadrante': TeoriaReducaoPrimeiroQuadrante,
+  'ligacao-quimica': TeoriaLigacaoQuimica,
+};
 const Pagina = interativo ? PAGINAS[interativo] : undefined;
 const prosa = 'text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2:first-child]:mt-0 max-md:[&_h2]:text-2xl [&_h3]:mt-6 [&_h3]:text-[21px] [&_h3]:font-semibold [&_li]:mt-1.5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-4 [&_p]:max-w-[68ch] [&_strong]:font-semibold [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_table]:mt-4 [&_table]:w-full [&_table]:max-w-xl [&_table]:text-center [&_table]:tabular-nums [&_td]:border-t [&_td]:border-linha [&_td]:px-2 [&_td]:py-2 [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold [&_th:first-child]:text-left [&_td:first-child]:text-left';
 ---

@@ -1,0 +1,186 @@
+---
+// Página de teoria "Redução ao 1.º quadrante" (Matemática A, 11.º ano; manual pp. 68–75).
+// Uma ideia por secção, explicada pelo desenho; o texto corrido está no .md ("Resumo em texto").
+// Fio condutor: os ângulos associados a α dão pontos SIMÉTRICOS de P, por isso as coordenadas
+// são as mesmas a menos do sinal ou da ordem. Tudo o resto (fórmulas, regra, valores exatos,
+// simplificar, demonstrar, problemas, áreas) sai daí.
+// Cores com significado, sempre as mesmas: sen = azul (fisica), cos = verde (quimica-tinta),
+// tg = amarelo-torrado (matematica-tinta).
+import SecaoTeoria from '../teoria/SecaoTeoria.astro';
+import EspelhosCirculo from './reducao/EspelhosCirculo.astro';
+import RegraReducao from './reducao/RegraReducao.astro';
+import ValoresExatos from './reducao/ValoresExatos.astro';
+import ValorExatoPassos from './reducao/ValorExatoPassos.astro';
+import TermosReduzir from './reducao/TermosReduzir.astro';
+import PassosRevelar from './reducao/PassosRevelar.astro';
+import RetanguloInscrito from './reducao/RetanguloInscrito.astro';
+import MiniCirculo from './MiniCirculo.astro';
+import { TRANSFORMACOES, formulas, textoCoord, textoTg } from '../../lib/reducao';
+import { pintar } from './reducao/pintar';
+
+const SECOES = [
+  { id: 'simetricos', nome: 'Pontos simétricos' },
+  { id: 'formulas', nome: 'As fórmulas' },
+  { id: 'regra', nome: 'A regra' },
+  { id: 'exatos', nome: 'Valores exatos' },
+  { id: 'sem-calculadora', nome: 'Sem calculadora' },
+  { id: 'simplificar', nome: 'Simplificar e demonstrar' },
+  { id: 'problemas', nome: 'Problemas' },
+  { id: 'areas', nome: 'Áreas' },
+];
+
+// Tabela das fórmulas, gerada das mesmas TRANSFORMACOES do desenho (não há duas versões).
+const TABELA = TRANSFORMACOES.map((t) => {
+  const f = formulas(t);
+  return { t, sen: textoCoord(f.sen), cos: textoCoord(f.cos), tg: textoTg(f.tg), troca: t.x.f === 'sen' };
+});
+---
+
+<div class="grid gap-6">
+  <nav class="flex flex-wrap gap-2" aria-label="Nesta página">
+    {SECOES.map((s, i) => (
+      <a href={`#${s.id}`} class="flex items-center gap-2 rounded-full bg-cartao py-1.5 pr-4 pl-1.5 text-[15px] ring-1 ring-linha transition hover:ring-linha-forte">
+        <span class="flex size-6 items-center justify-center rounded-[7px] bg-matematica text-[12px] font-bold text-matematica-sobre">{i + 1}</span>
+        {s.nome}
+      </a>
+    ))}
+  </nav>
+
+  <!-- 1. Pontos simétricos -->
+  <SecaoTeoria id="simetricos" numero={1} titulo="Pontos simétricos">
+    <Fragment slot="ideia">
+      Os ângulos associados a α dão pontos <b>simétricos</b> de P. As coordenadas são as mesmas: só <b>mudam de sinal</b> ou
+      <b>trocam de lugar</b>.
+    </Fragment>
+    <p class="mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Arrasta P, escolhe P' e repara nas cores
+    </p>
+    <EspelhosCirculo />
+  </SecaoTeoria>
+
+  <!-- 2. As fórmulas -->
+  <SecaoTeoria id="formulas" numero={2} titulo="As fórmulas, todas juntas">
+    <Fragment slot="ideia">Com π e 2π a função <b>fica</b>. Com π/2 e 3π/2 <b class="text-matematica-tinta">troca</b> (linhas amarelas).</Fragment>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[560px] border-separate border-spacing-y-1.5 text-[20px] tabular-nums max-md:text-[17px]">
+        <thead>
+          <tr class="text-left text-[17px]">
+            <th class="px-4 pb-1 font-semibold">Ângulo</th>
+            <th class="px-4 pb-1 font-semibold text-fisica-tinta">sen</th>
+            <th class="px-4 pb-1 font-semibold text-quimica-tinta">cos</th>
+            <th class="px-4 pb-1 font-semibold text-matematica-tinta">tg</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TABELA.map((l) => (
+            <tr class={l.troca ? 'bg-matematica-suave' : 'bg-fundo'}>
+              <th class="rounded-l-2xl px-4 py-3 text-left font-bold whitespace-nowrap">{l.t.rotulo}</th>
+              <td class="px-4 py-3 font-semibold whitespace-nowrap" set:html={pintar(l.sen)} />
+              <td class="px-4 py-3 font-semibold whitespace-nowrap" set:html={pintar(l.cos)} />
+              <td class="rounded-r-2xl px-4 py-3 font-semibold whitespace-nowrap" set:html={pintar(l.tg)} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 flex items-center gap-3 rounded-xl bg-fundo px-4 py-3 text-[18px]">
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-matematica text-[14px] font-bold text-matematica-sobre" aria-hidden="true">!</span>
+      <span>Não decores a tabela: a secção 3 dá-te uma regra para a reconstruir.</span>
+    </p>
+  </SecaoTeoria>
+
+  <!-- 3. A regra -->
+  <SecaoTeoria id="regra" numero={3} titulo="A regra para não decorar">
+    <Fragment slot="ideia">Duas perguntas: <b>que função?</b> e <b>que sinal?</b></Fragment>
+    <RegraReducao />
+  </SecaoTeoria>
+
+  <!-- 4. Valores exatos e sinais -->
+  <SecaoTeoria id="exatos" numero={4} titulo="Valores exatos e sinais">
+    <Fragment slot="ideia">Três ângulos de cor: <b>π/6</b>, <b>π/4</b>, <b>π/3</b>. Todos os outros reduzem-se a estes.</Fragment>
+    <ValoresExatos />
+  </SecaoTeoria>
+
+  <!-- 5. Sem calculadora -->
+  <SecaoTeoria id="sem-calculadora" numero={5} titulo="Valor exato sem calculadora">
+    <Fragment slot="ideia">Tira as voltas, vê o quadrante, reduz a π/6, π/4 ou π/3. <b>Pensa antes de cada passo.</b></Fragment>
+    <ValorExatoPassos />
+  </SecaoTeoria>
+
+  <!-- 6. Simplificar e demonstrar -->
+  <SecaoTeoria id="simplificar" numero={6} titulo="Simplificar e demonstrar">
+    <Fragment slot="ideia">Reduz <b>cada termo</b> primeiro. Depois as contas ficam simples.</Fragment>
+    <div class="grid gap-4">
+      <div class="rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+        <p class="mb-4 text-[19px] font-semibold">Simplifica</p>
+        <TermosReduzir
+          partes={[
+            { antes: 'cos(π − x)', depois: '−cos x' },
+            '+',
+            { antes: 'sen(π/2 + x)', depois: 'cos x' },
+            '−',
+            { antes: 'sen(−x)', depois: '(−sen x)' },
+            '+',
+            { antes: 'cos(3π/2 + x)', depois: 'sen x' },
+          ]}
+          contas={['= −cos x + cos x + sen x + sen x', '= 2 sen x']}
+        />
+      </div>
+      <div class="rounded-2xl bg-fundo/60 p-6 ring-1 ring-linha max-md:p-5">
+        <p class="mb-4 text-[19px] font-semibold">Mostra que</p>
+        <TermosReduzir
+          partes={[
+            { antes: 'sen(π/2 − x)', depois: 'cos x' },
+            '·',
+            { antes: 'cos(−x)', depois: 'cos x' },
+            '+',
+            { antes: 'sen(π − x)', depois: 'sen x' },
+            '·',
+            { antes: 'cos(π/2 − x)', depois: 'sen x' },
+          ]}
+          fim="1"
+          contas={['= cos²x + sen²x', '= 1']}
+          final="c.q.d."
+        />
+      </div>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 7. Problemas com dados -->
+  <SecaoTeoria id="problemas" numero={7} titulo="Problemas com dados">
+    <Fragment slot="ideia">O dado vem "disfarçado". <b>Reduz primeiro</b> e descobres o que te deram.</Fragment>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <div class="rounded-2xl bg-fundo p-5">
+        <MiniCirculo
+          rotulo="α no 2.º quadrante: P em cima, à esquerda"
+          pontos={[{ graus: 126.87, rotulo: 'P' }]}
+          seno={126.87}
+          cosseno={126.87}
+          class="mx-auto max-w-[260px]"
+        />
+      </div>
+      <div>
+        <p class="text-[24px] leading-snug font-semibold tracking-[-0.015em] max-md:text-[20px]" set:html={pintar('Sabes que sen(π/2 + α) = −3/5 e que α ∈ ]π/2, π[. Calcula tg(π − α).')} />
+        <div class="mt-5">
+          <PassosRevelar
+            passos={[
+              { titulo: 'Traduz o dado', html: 'sen(π/2 + α) = cos α, logo cos α = −3/5' },
+              { titulo: 'Fórmula fundamental', html: 'sen²α = 1 − 9/25 = 16/25, logo sen α = ± 4/5' },
+              { titulo: 'O quadrante decide', html: '2.º quadrante: sen α > 0, logo sen α = 4/5' },
+              { titulo: 'Reduz o pedido', html: 'tg(π − α) = −tg α = −(4/5) ÷ (−3/5) = 4/3' },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </SecaoTeoria>
+
+  <!-- 8. Áreas -->
+  <SecaoTeoria id="areas" numero={8} titulo="Áreas no círculo">
+    <Fragment slot="ideia">Os vértices são <b>pontos simétricos</b> de P, por isso os lados escrevem-se com sen α e cos α.</Fragment>
+    <p class="mb-4 flex items-center gap-2 text-[15px] font-semibold text-tinta-suave">
+      <span class="rounded-full bg-tinta px-2.5 py-0.5 text-[12px] text-white">Experimenta</span> Arrasta o ponto P
+    </p>
+    <RetanguloInscrito />
+  </SecaoTeoria>
+</div>

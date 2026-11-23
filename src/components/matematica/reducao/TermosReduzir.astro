@@ -1,0 +1,83 @@
+---
+// Simplificar / demonstrar: a expressão aparece em "cartas", uma por termo.
+// O aluno pensa e carrega em cada carta: ela vira e mostra o termo reduzido.
+// Quando todas estão viradas, aparecem as últimas contas (e "c.q.d." numa demonstração).
+// Texto nosso, pintado por pintar() (sen azul, cos verde, tg amarelo).
+import { pintar } from './pintar';
+
+interface Termo {
+  antes: string; // "cos(π − x)"
+  depois: string; // "−cos x"
+}
+interface Props {
+  // Expressão: termos e operadores alternados, ex. [t1, '+', t2, '−', t3]
+  partes: (Termo | string)[];
+  fim?: string; // o que está do outro lado do "=" (numa identidade), ex. "1"
+  contas: string[]; // linhas finais, ex. ["= −cos x + cos x + sen x + sen x", "= 2 sen x"]
+  final?: string; // etiqueta da última linha, ex. "c.q.d."
+}
+const { partes, fim, contas, final } = Astro.props;
+---
+
+<div data-termos>
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-3 text-[24px] font-semibold max-md:text-[20px]">
+    {partes.map((p) =>
+      typeof p === 'string' ? (
+        <span class="px-0.5 text-tinta-suave">{p}</span>
+      ) : (
+        <button type="button" data-carta class="carta grid rounded-2xl bg-fundo px-4 py-2.5 ring-1 ring-linha transition hover:ring-linha-forte" aria-label={`${p.antes}: carrega para reduzir`}>
+          <span class="frente" set:html={pintar(p.antes)} />
+          <span class="verso" set:html={pintar(p.depois)} />
+        </button>
+      ),
+    )}
+    {fim && <span class="px-0.5 text-tinta-suave">=</span>}
+    {fim && <span set:html={pintar(fim)} />}
+  </div>
+  <p data-dica class="mt-4 text-[17px] text-tinta-suave">↑ Carrega em cada termo para o reduzir.</p>
+  <div data-contas class="mt-5 grid gap-2" hidden>
+    {contas.map((c, i) => (
+      <p class={`text-[24px] font-semibold max-md:text-[20px] ${i === contas.length - 1 ? 'w-fit rounded-2xl bg-certo-suave px-4 py-2 text-certo' : ''}`}>
+        <span set:html={pintar(c)} />
+        {i === contas.length - 1 && final && <span class="ml-3 text-[17px]">{final} ✓</span>}
+      </p>
+    ))}
+  </div>
+</div>
+
+<style>
+  .carta > span {
+    grid-area: 1 / 1;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .carta .verso {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .carta[data-virada] {
+    background: var(--color-cartao);
+    --tw-ring-color: var(--color-linha-forte);
+  }
+  .carta[data-virada] .frente {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .carta[data-virada] .verso {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-termos]').forEach((raiz) => {
+    const cartas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-carta]')];
+    cartas.forEach((c) =>
+      c.addEventListener('click', () => {
+        c.toggleAttribute('data-virada');
+        const todas = cartas.every((x) => x.hasAttribute('data-virada'));
+        raiz.querySelector<HTMLElement>('[data-contas]')!.hidden = !todas;
+        raiz.querySelector<HTMLElement>('[data-dica]')!.hidden = todas;
+      }),
+    );
+  });
+</script>
