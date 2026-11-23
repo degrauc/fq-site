@@ -37,7 +37,7 @@ const matematica = disciplinaDe(desafio) === 'matematica';
 <Base titulo={`${desafio.data.titulo} · deGRAU °C`} descricao={desafio.data.resumo}>
   <Cabecalho ativo={matematica ? 'matematica' : 'desafios'} />
   <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 pt-6 max-md:px-5">
-    <a href={matematica ? '/matematica' : '/desafios'} class="text-[15px] text-ligacao hover:underline">‹ {matematica ? 'Desafios de Matemática A' : 'Todos os desafios'}</a>
+    <a href={matematica ? '/matematica' : '/desafios'} class="text-[18px] font-medium text-ligacao hover:underline max-md:text-[16px]">‹ {matematica ? 'Desafios de Matemática A' : 'Todos os desafios'}</a>
     <GuardarDesafio desafio={desafio.id} />
   </div>
   <Desafio desafio={desafio} laboratorio={laboratorio} teoria={teoria}>

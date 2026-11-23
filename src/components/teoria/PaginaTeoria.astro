@@ -39,7 +39,7 @@ const prosa = 'text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:text-[28px] [&_h2]:le
 <Base titulo={`${titulo} · ${urls.nome} · deGRAU °C`} descricao={resumo}>
   <Cabecalho ativo={disciplina === 'matematica' ? 'matematica' : 'desafios'} />
   <div class="mx-auto max-w-5xl px-6 pt-6 max-md:px-5">
-    <a href={urls.teoria} class="text-[15px] text-ligacao hover:underline">‹ Teoria de {urls.nome}</a>
+    <a href={urls.teoria} class="text-[18px] font-medium text-ligacao hover:underline max-md:text-[16px]">‹ Teoria de {urls.nome}</a>
   </div>
   <article class={`cor-${capitulo.componente} mx-auto max-w-5xl px-6 pt-8 pb-24 max-md:px-5`}>
     {!revisto && (
@@ -49,7 +49,7 @@ const prosa = 'text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:text-[28px] [&_h2]:le
     )}
 
     <header>
-      <p class="flex flex-wrap items-center gap-2 text-[13px] text-tinta-suave">
+      <p class="flex flex-wrap items-center gap-2.5 text-[17px] font-medium text-tinta-suave max-md:text-[15px]">
         <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
         {etiqueta} · {ano}.º ano · {capitulo.subtema}
       </p>

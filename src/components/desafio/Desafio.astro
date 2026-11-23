@@ -43,7 +43,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
 
   <header class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
     <div>
-      <p class="flex flex-wrap items-center gap-2 text-[13px] text-tinta-suave">
+      <p class="flex flex-wrap items-center gap-2.5 text-[17px] font-medium text-tinta-suave max-md:text-[15px]">
         <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>
         {nomeDisciplina} · {ano}.º ano · cerca de {minutos} min
       </p>
@@ -123,7 +123,7 @@ const estrela = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.
         <!-- Num passo bloqueado só se vê este cabeçalho (o resto podia revelar respostas anteriores). -->
         <div class="max-w-[64ch]">
           <div class="flex flex-wrap gap-2">
-            <p class="text-[13px] text-tinta-suave">Passo {i + 1} de {n}</p>
+            <p class="text-[16px] font-medium text-tinta-suave">Passo {i + 1} de {n}</p>
             <!-- Aparece quando o aluno salta este passo e desaparece quando o resolve (ver jogo.ts). -->
             <p class="hidden text-[13px] font-semibold text-treinar-texto [[data-saltado]_&]:inline-flex">Saltado · podes voltar</p>
           </div>
