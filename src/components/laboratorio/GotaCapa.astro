@@ -1,0 +1,28 @@
+---
+// Desenho do topo da página da AL 1.1 (à direita do título, como as chamas na AL 1.2):
+// a bureta a pingar para o gobelé, com uma gota a cair (parada se o sistema pedir menos movimento).
+import BuretaDesenho from './BuretaDesenho.astro';
+import { AGUA, AGUA_TRACO } from './cores-materiais';
+---
+
+<svg viewBox="0 0 160 150" class="h-auto w-full" role="img" aria-label="Uma bureta presa a um suporte deixa cair gotas de água, uma a uma, para um gobelé." fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <BuretaDesenho nivel={44} />
+  <path class="gota" d="M80 118 C 82.5 121.5, 83.5 123.5, 83.5 125 a3.5 3.5 0 0 1 -7 0 C 76.5 123.5, 77.5 121.5, 80 118 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.4" />
+  <path d="M62 128 V139 a3 3 0 0 0 3 3 h30 a3 3 0 0 0 3 -3 V128" class="stroke-tinta" />
+  <path d="M63 136 h34 v3 a2 2 0 0 1 -2 2 h-30 a2 2 0 0 1 -2 -2 z" fill={AGUA} />
+</svg>
+
+<style>
+  .gota {
+    animation: cair 1.8s ease-in infinite;
+    transform-box: fill-box;
+  }
+  @keyframes cair {
+    0%, 35% { transform: translateY(0); opacity: 1; }
+    80% { transform: translateY(12px); opacity: 1; }
+    100% { transform: translateY(14px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gota { animation: none; }
+  }
+</style>

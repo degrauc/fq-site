@@ -10,6 +10,7 @@ import ChamaCiclo from '../../components/laboratorio/ChamaCiclo.astro';
 import TesteChama from '../../components/laboratorio/TesteChama.astro';
 import DensidadeRelativa from '../../components/laboratorio/DensidadeRelativa.astro';
 import GotaAgua from '../../components/laboratorio/GotaAgua.astro';
+import GotaCapa from '../../components/laboratorio/GotaCapa.astro';
 import { getAtividades, atividadesDe } from '../../lib/laboratorio';
 import { getDesafios } from '../../lib/desafios';
 import { getCompetencia, nomeComponente } from '../../lib/competencias';
@@ -36,6 +37,10 @@ const capitulo = getCompetencia(atividade.data.competencia);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PAGINAS: Record<string, any> = { 'teste-de-chama': TesteChama, 'densidade-relativa-metais': DensidadeRelativa, 'volume-gota-agua': GotaAgua };
 const Pagina = PAGINAS[atividade.id];
+// Desenho à direita do título (as chamas vêm do .md; as outras AL podem ter um aqui).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const CAPAS: Record<string, any> = { 'volume-gota-agua': GotaCapa };
+const Capa = CAPAS[atividade.id];
 ---
 
 <Base titulo={`${codigo} ${titulo} · deGRAU °C`} descricao={resumo}>
@@ -64,6 +69,7 @@ const Pagina = PAGINAS[atividade.id];
         </div>
       </div>
       {chamas && <div class="w-56 max-md:mx-auto max-md:w-44"><ChamaCiclo chamas={chamas} /></div>}
+      {Capa && <div class="w-56 max-md:mx-auto max-md:w-44"><Capa /></div>}
     </header>
 
     <div class="mt-10">
