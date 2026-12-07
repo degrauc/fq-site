@@ -104,19 +104,16 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
                 href={urlCapitulo(c)}
                 data-capitulo={c.id}
                 data-desafios={c.desafios.map((d) => d.id).join(' ')}
-                class="group flex items-center gap-5 px-6 py-4 transition hover:bg-fundo/60 max-md:gap-3 max-md:px-4"
+                class="group flex items-center gap-5 px-7 py-6 transition hover:bg-fundo/60 max-md:gap-3 max-md:px-5 max-md:py-5"
               >
-                <span class="min-w-0 flex-1">
-                  <span class="block text-[17px] leading-snug font-semibold">{c.nome}</span>
-                  <span class="block truncate text-[13px] text-tinta-suave">{c.tema}</span>
-                </span>
+                <span class="min-w-0 flex-1 text-[20px] leading-snug font-semibold tracking-[-0.01em] max-md:text-[18px]">{c.nome}</span>
                 <span class="flex shrink-0 items-center gap-1.5 max-md:hidden">
-                  {c.teorias.length > 0 && <span class="rounded-full bg-fundo px-2.5 py-1 text-xs text-tinta-suave">Teoria</span>}
-                  {c.atividades.length > 0 && <span class="rounded-full bg-fundo px-2.5 py-1 text-xs text-tinta-suave">Laboratório</span>}
+                  {c.teorias.length > 0 && <span class="rounded-full bg-fundo px-3 py-1 text-[13px] text-tinta-suave">Teoria</span>}
+                  {c.atividades.length > 0 && <span class="rounded-full bg-fundo px-3 py-1 text-[13px] text-tinta-suave">Laboratório</span>}
                 </span>
                 <span data-trilho hidden class="h-1 w-20 shrink-0 overflow-hidden rounded-full bg-trilho max-md:hidden!"><i data-barra class="block h-full w-0 rounded-full bg-tinta"></i></span>
-                <span data-texto-progresso class="w-24 shrink-0 text-right text-[13px] text-tinta-suave max-md:w-auto">{c.desafios.length > 0 ? exercicios(c.desafios.length) : ''}</span>
-                <span class="text-xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
+                <span data-texto-progresso class="w-28 shrink-0 text-right text-[15px] text-tinta-suave max-md:w-auto">{c.desafios.length > 0 ? exercicios(c.desafios.length) : ''}</span>
+                <span class="text-2xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
               </a>
             </li>
           ))}
