@@ -156,6 +156,25 @@ fica limpa (secção 1) e o detalhe aparece quando o aluno já escolheu o capít
 
 ---
 
+## 8. Fórmulas: divisões na vertical
+
+**Decisão (dez. 2026, pedido da autora):** as divisões escrevem-se **na vertical**, com o
+numerador por cima e o denominador por baixo de um traço (como no caderno e no manual), e **não
+na horizontal com "/"**. Por exemplo n = m ⁄ M aparece como m sobre M. Usar `fracao(num, den)` de
+`src/lib/fracao.ts` (devolve HTML para `set:html`). Exceção: as unidades (g mol⁻¹, g cm⁻³) usam
+expoentes negativos, como no manual.
+
+Os valores com potências de dez não se partem a meio entre duas linhas: envolver em
+`junto(...)` (mesmo ficheiro), por ex. «2,76 × 10⁻³ mol».
+
+**Porquê:** a autora prefere-a assim; é a forma que os alunos veem no manual e escrevem no
+exame, por isso reconhecem a fórmula logo à primeira (menos carga mental).
+
+Feito na AL 1.1 (dez. 2026). As outras páginas (por ex. a AL 1.3, d = m₁ / (m₂ − m₃)) ainda usam
+"/" e passam para a vertical quando se lhes mexer.
+
+---
+
 ## Fontes
 
 - Nielsen Norman Group, *Progressive Disclosure*: https://www.nngroup.com/articles/progressive-disclosure/

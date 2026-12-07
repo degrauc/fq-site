@@ -2,7 +2,9 @@
 // Corpo da página da AL "Volume e número de moléculas de uma gota de água" (/laboratorio/volume-gota-agua),
 // feita de desenhos, como as das outras AL. Escrito com IA, por rever
 // (revisto: false em src/content/laboratorio/volume-gota-agua.md).
-// Exemplo usado em toda a página: 3 ensaios de 50 gotas, m médio = 2,49 g → N = 1,66 × 10²¹ moléculas por gota.
+// Exemplo usado em toda a página: 3 ensaios de 100 gotas, m médio = 4,98 g → N = 1,66 × 10²¹ moléculas por gota.
+// As divisões escrevem-se na vertical (fracao), nunca com "/": ver docs/decisoes-design.md.
+import { fracao, junto } from '../../lib/fracao';
 import CenaGota, { type Cena } from './CenaGota.astro';
 import AlvosErros from './AlvosErros.astro';
 
@@ -11,12 +13,12 @@ const titulo2 = 'text-[28px] leading-tight font-semibold tracking-[-0.02em] max-
 const intro = 'mt-2 max-w-[70ch] text-[19px] leading-relaxed text-tinta';
 const formula = 'rounded-2xl bg-fundo px-5 py-4 text-center text-[20px] font-semibold tracking-[-0.01em] max-md:text-[17px]';
 
-// Da massa de 50 gotas ao número de moléculas de uma gota.
+// Da massa de 100 gotas ao número de moléculas de uma gota.
 const cadeia = [
-  { titulo: '50 gotas', valor: 'm = 2,49 g' },
-  { titulo: '1 gota', valor: 'm = 2,49 g / 50 = 0,0498 g' },
-  { titulo: 'Quantidade de matéria', valor: 'n = m / M = 2,76 × 10⁻³ mol' },
-  { titulo: 'Número de moléculas', valor: 'N = n × N<sub>A</sub> = 1,66 × 10²¹' },
+  { titulo: '100 gotas', valor: 'm = 4,98 g' },
+  { titulo: '1 gota', valor: `m = ${fracao('4,98 g', '100')} = ${junto('0,0498 g')}` },
+  { titulo: 'Quantidade de matéria', valor: `n = ${fracao('m', 'M')} = ${junto('2,76 × 10⁻³ mol')}` },
+  { titulo: 'Número de moléculas', valor: `N = n × N<sub>A</sub> = ${junto('1,66 × 10²¹')}` },
 ];
 
 const material: { cena: Cena; nome: string; nota: string }[] = [
@@ -31,16 +33,16 @@ const passos: { n: number; cena: Cena; titulo: string; texto: string }[] = [
   { n: 2, cena: 'encher', titulo: 'Encher a bureta', texto: 'Encher com água destilada, usando o funil. Retirar o funil e tirar as bolhas de ar da ponta.' },
   { n: 3, cena: 'ler-inicial', titulo: 'Ler o volume inicial, Vᵢ', texto: 'Com os olhos ao nível da base do menisco.' },
   { n: 4, cena: 'tarar', titulo: 'Tarar o gobelé', texto: 'Pôr o gobelé seco na balança e carregar em «tara»: o visor passa a 0,00 g.' },
-  { n: 5, cena: 'gotas', titulo: 'Deixar cair 50 gotas', texto: 'Abrir a torneira devagar, para as gotas caírem uma a uma, e contá-las.' },
+  { n: 5, cena: 'gotas', titulo: 'Deixar cair 100 gotas', texto: 'Abrir a torneira devagar, para as gotas caírem uma a uma, e contá-las.' },
   { n: 6, cena: 'ler-final', titulo: 'Ler o volume final, V<sub>f</sub>', texto: 'Outra vez com os olhos ao nível da base do menisco.' },
-  { n: 7, cena: 'pesar', titulo: 'Pesar a água, m', texto: 'Registar a massa das 50 gotas. Repetir tudo mais duas vezes.' },
+  { n: 7, cena: 'pesar', titulo: 'Pesar a água, m', texto: 'Registar a massa das 100 gotas. Repetir tudo mais duas vezes.' },
 ];
 
-// Três ensaios de 50 gotas (o mesmo exemplo em toda a página).
+// Três ensaios de 100 gotas (o mesmo exemplo em toda a página).
 const ensaios = [
-  { vi: '0,30', vf: '2,80', dv: '2,50', m: '2,49', desvio: '0,00' },
-  { vi: '2,80', vf: '5,35', dv: '2,55', m: '2,52', desvio: '0,03' },
-  { vi: '5,35', vf: '7,80', dv: '2,45', m: '2,46', desvio: '0,03' },
+  { vi: '0,30', vf: '5,30', dv: '5,00', m: '4,98', desvio: '0,00' },
+  { vi: '5,30', vf: '10,40', dv: '5,10', m: '5,04', desvio: '0,06' },
+  { vi: '10,40', vf: '15,30', dv: '4,90', m: '4,92', desvio: '0,06' },
 ];
 
 const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: string }[] = [
@@ -90,7 +92,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   <div class="mt-4 overflow-x-auto">
     <table class="w-full min-w-[420px] border-separate border-spacing-1 text-center text-[15px]">
       <thead>
-        <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'm (50 gotas) / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold" set:html={c} />)}</tr>
+        <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'm (100 gotas) / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold" set:html={c} />)}</tr>
       </thead>
       <tbody>
         {[1, 2, 3].map((n) => (
@@ -142,21 +144,21 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   </div>
 </section>
 
-<!-- 5. Uma gota ou 50? -->
+<!-- 5. Uma gota ou 100? -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Porque não pesar uma só gota?</h2>
-  <p class={intro}>A incerteza da balança é sempre ± 0,01 g. Comparada com a massa de uma gota é enorme; com 50 gotas quase não pesa.</p>
+  <p class={intro}>A incerteza da balança é sempre ± 0,01 g. Comparada com a massa de uma gota é enorme; com 100 gotas quase não pesa.</p>
   <div class="mt-6 grid grid-cols-2 gap-3 max-md:grid-cols-1">
     {[
-      { cena: 'uma-gota' as const, titulo: '1 gota', conta: '0,01 / 0,05 × 100', r: '20 %', cor: 'bg-errado-suave text-errado-texto' },
-      { cena: 'muitas-gotas' as const, titulo: '50 gotas', conta: '0,01 / 2,49 × 100', r: '0,4 %', cor: 'bg-certo-suave text-certo' },
+      { cena: 'uma-gota' as const, titulo: '1 gota', conta: `${fracao('0,01', '0,05')} × 100`, r: '20 %', cor: 'bg-errado-suave text-errado-texto' },
+      { cena: 'muitas-gotas' as const, titulo: '100 gotas', conta: `${fracao('0,01', '4,98')} × 100`, r: '0,2 %', cor: 'bg-certo-suave text-certo' },
     ].map((c) => (
       <div class="grid grid-cols-[9rem_1fr] items-center gap-4 rounded-2xl bg-fundo p-4 max-sm:grid-cols-1">
         <div class="mx-auto w-full max-w-[140px]"><CenaGota cena={c.cena} /></div>
         <div>
           <p class="font-semibold">{c.titulo}</p>
           <p class="mt-1 text-[14px] text-tinta-suave">Incerteza relativa</p>
-          <p class="font-formula text-[15px]">{c.conta}</p>
+          <p class="font-formula text-[15px]" set:html={c.conta} />
           <p class={`mt-2 w-fit rounded-full px-3 py-1 font-formula text-[20px] font-bold ${c.cor}`}>{c.r}</p>
         </div>
       </div>
@@ -181,14 +183,14 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
             <td class="rounded-xl bg-fundo px-3 py-2">{e.vf}</td>
             <td class="rounded-xl bg-fundo px-3 py-2">{e.dv}</td>
             <td class="rounded-xl bg-fundo px-3 py-2">{e.m}</td>
-            <td class:list={['rounded-xl px-3 py-2', e.desvio === '0,03' ? 'bg-(--cor-suave) font-semibold' : 'bg-fundo']}>{e.desvio}</td>
+            <td class:list={['rounded-xl px-3 py-2', e.desvio === '0,06' ? 'bg-(--cor-suave) font-semibold' : 'bg-fundo']}>{e.desvio}</td>
           </tr>
         ))}
         <tr class="font-semibold">
           <td class="rounded-xl bg-trilho px-3 py-2 font-texto">Média</td>
           <td class="rounded-xl bg-trilho px-3 py-2" colspan="2"></td>
-          <td class="rounded-xl bg-trilho px-3 py-2">2,50</td>
-          <td class="rounded-xl bg-trilho px-3 py-2">2,49</td>
+          <td class="rounded-xl bg-trilho px-3 py-2">5,00</td>
+          <td class="rounded-xl bg-trilho px-3 py-2">4,98</td>
           <td class="rounded-xl bg-trilho px-3 py-2"></td>
         </tr>
       </tbody>
@@ -199,35 +201,35 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
     <div class="rounded-2xl bg-fundo p-4">
       <p class="text-[14px] font-semibold text-tinta-suave">Valor mais provável</p>
       <p class="mt-1 text-[16px] leading-snug">a <b>média</b> dos ensaios</p>
-      <p class="mt-2 font-formula text-[15px]">m̄ = 2,49 g</p>
+      <p class="mt-2 font-formula text-[15px]">m̄ = 4,98 g</p>
     </div>
     <div class="rounded-2xl bg-fundo p-4">
       <p class="text-[14px] font-semibold text-tinta-suave">Incerteza absoluta</p>
       <p class="mt-1 text-[16px] leading-snug">o <b>maior desvio</b> em relação à média</p>
-      <p class="mt-2 font-formula text-[15px]">|2,52 − 2,49| = 0,03 g</p>
+      <p class="mt-2 font-formula text-[15px]">|5,04 − 4,98| = 0,06 g</p>
     </div>
     <div class="rounded-2xl bg-fundo p-4">
       <p class="text-[14px] font-semibold text-tinta-suave">Incerteza relativa</p>
       <p class="mt-1 text-[16px] leading-snug">a incerteza absoluta <b>a dividir pela média</b></p>
-      <p class="mt-2 font-formula text-[15px]">0,03 / 2,49 × 100 = 1,2 %</p>
+      <p class="mt-2 font-formula text-[15px]" set:html={`${fracao('0,06', '4,98')} × 100 = 1,2 %`} />
     </div>
   </div>
-  <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (50 gotas) = (2,49 ± 0,03) g</p>
+  <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (100 gotas) = (4,98 ± 0,06) g</p>
 
   <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
   <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
-    <p class={formula}>V = 2,50 mL / 50 = 0,0500 mL</p>
-    <p class={formula}>m = 2,49 g / 50 = 0,0498 g</p>
-    <p class={formula}>n = 0,0498 g / 18,02 g mol⁻¹ = 2,76 × 10⁻³ mol</p>
-    <p class={`${formula} bg-(--cor-suave)`}>N = 2,76 × 10⁻³ × 6,02 × 10²³ = 1,66 × 10²¹</p>
+    <p class={formula} set:html={`V = ${fracao('5,00 mL', '100')} = 0,0500 mL`} />
+    <p class={formula} set:html={`m = ${fracao('4,98 g', '100')} = 0,0498 g`} />
+    <p class={formula} set:html={`n = ${fracao('0,0498 g', '18,02 g mol⁻¹')} = ${junto('2,76 × 10⁻³ mol')}`} />
+    <p class={`${formula} bg-(--cor-suave)`}>N = 2,76 × 10⁻³ × 6,02 × 10²³ = {' '}<span class="whitespace-nowrap">1,66 × 10²¹</span></p>
   </div>
-  <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 50 gotas, um número contado, não os altera).</p>
+  <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 100 gotas, um número contado, não os altera).</p>
 </section>
 
 <!-- 7. Erros -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Erros: o resultado sobe ou desce?</h2>
-  <p class={intro}>N vem da massa (N = m / M × N<sub>A</sub>, por gota); o volume de uma gota vem das leituras na bureta.</p>
+  <p class={intro}>N vem da massa (<span set:html={`N = ${fracao('m', 'M')} × N<sub>A</sub>`} />, por gota); o volume de uma gota vem das leituras na bureta.</p>
   <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-1">
     {erros.map((e) => (
       <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
