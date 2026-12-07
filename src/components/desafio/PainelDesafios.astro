@@ -41,7 +41,6 @@ const menu = anos.map((ano) => ({
     nome: escolheComponente ? nomeComponente[componente] : `${ano}.º ano`,
   })),
 }));
-const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`);
 ---
 
   <main data-painel={disciplina} class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
@@ -107,12 +106,6 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
                 class="group flex items-center gap-5 px-7 py-6 transition hover:bg-fundo/60 max-md:gap-3 max-md:px-5 max-md:py-5"
               >
                 <span class="min-w-0 flex-1 text-[20px] leading-snug font-semibold tracking-[-0.01em] max-md:text-[18px]">{c.nome}</span>
-                <span class="flex shrink-0 items-center gap-1.5 max-md:hidden">
-                  {c.teorias.length > 0 && <span class="rounded-full bg-fundo px-3 py-1 text-[13px] text-tinta-suave">Teoria</span>}
-                  {c.atividades.length > 0 && <span class="rounded-full bg-fundo px-3 py-1 text-[13px] text-tinta-suave">Laboratório</span>}
-                </span>
-                <span data-trilho hidden class="h-1 w-20 shrink-0 overflow-hidden rounded-full bg-trilho max-md:hidden!"><i data-barra class="block h-full w-0 rounded-full bg-tinta"></i></span>
-                <span data-texto-progresso class="w-28 shrink-0 text-right text-[15px] text-tinta-suave max-md:w-auto">{c.desafios.length > 0 ? exercicios(c.desafios.length) : ''}</span>
                 <span class="text-2xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
               </a>
             </li>
@@ -158,17 +151,6 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
   const { concluidos } = lerProgresso();
   const linhas = [...document.querySelectorAll<HTMLElement>('[data-capitulo]')];
   const idsDe = (el: HTMLElement) => (el.dataset.desafios ? el.dataset.desafios.split(' ') : []);
-
-  // Progresso de cada capítulo: quantos dos seus exercícios já foram feitos.
-  linhas.forEach((linha) => {
-    const ids = idsDe(linha);
-    const feitos = ids.filter((id) => concluidos[id]).length;
-    if (feitos > 0) {
-      linha.querySelector('[data-texto-progresso]')!.textContent = `${feitos} de ${ids.length} feitos`;
-      linha.querySelector<HTMLElement>('[data-trilho]')!.hidden = false;
-      linha.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(feitos / ids.length) * 100}%`;
-    }
-  });
 
   // Escolha do bloco (ano + componente). Vem do endereço, senão do browser,
   // senão o primeiro bloco com capítulos.
