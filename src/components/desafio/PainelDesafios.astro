@@ -84,7 +84,7 @@ const menu = anos.map((ano) => ({
         <div class:list={['grid', escolheComponente ? 'gap-2 max-md:grid-cols-2' : 'max-md:grid-cols-3']}>
           {menu.map((grupo) => (
             <div>
-              {escolheComponente && <p class="px-3 pt-2.5 pb-1.5 text-[13px] font-semibold tracking-wide text-tinta-suave uppercase">{grupo.ano}.º ano</p>}
+              {escolheComponente && <p class="px-3 pt-3 pb-1.5 text-[17px] font-bold tracking-[-0.01em] text-tinta">{grupo.ano}.º ano</p>}
               <ul class="grid gap-1">
                 {grupo.itens.map((i) => (
                   <li>
@@ -142,7 +142,7 @@ const menu = anos.map((ano) => ({
         <h2 class="sr-only">Atividades laboratoriais</h2>
         {atividadesPorAno.map((g) => (
           <div>
-            <p class="px-1 pb-2 text-[13px] font-semibold tracking-wide text-tinta-suave uppercase">{g.ano}.º ano</p>
+            <p class="px-1 pb-2.5 text-[17px] font-bold tracking-[-0.01em] text-tinta">{g.ano}.º ano</p>
             <ul class="divide-y divide-linha overflow-hidden rounded-3xl bg-cartao ring-1 ring-linha">
               {g.lista.map((a) => (
                 <li>
