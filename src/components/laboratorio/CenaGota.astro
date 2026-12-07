@@ -51,8 +51,8 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
   )}
 
   {(cena === 'ler-inicial' || cena === 'ler-final') && (() => {
-    const e = cena === 'ler-inicial' ? escala(0, 55) : escala(2, 105);
-    const nivel = cena === 'ler-inicial' ? 55 : 105;
+    const e = cena === 'ler-inicial' ? escala(0, 55) : escala(5, 55);
+    const nivel = 55;
     return (
       <g>
         <path d={e.agua} fill={AGUA} />
@@ -124,7 +124,7 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
         <path d={g.agua} fill={AGUA} />
         <path d={g.vidro} class="stroke-tinta" />
         <text x="104" y="128" class="fill-tinta text-[12px] font-semibold" stroke="none">1, 2, 3…</text>
-        <text x="104" y="144" class="fill-tinta text-[14px] font-bold" stroke="none">50</text>
+        <text x="104" y="144" class="fill-tinta text-[14px] font-bold" stroke="none">100</text>
       </g>
     );
   })()}
@@ -137,7 +137,7 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
   )}
   {cena === 'muitas-gotas' && (
     <g>
-      <BalancaDesenho visor={visor ?? '2,49 g'} />
+      <BalancaDesenho visor={visor ?? '4,98 g'} />
       <path d={g2.agua} fill={AGUA} />
       <path d={g1.vidro} class="stroke-tinta" />
       {g1.marcas.map((d) => <path d={d} class="stroke-tinta" stroke-width="1.2" />)}
