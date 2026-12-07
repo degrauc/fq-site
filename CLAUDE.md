@@ -97,7 +97,7 @@ src/data/competencias-matematica.json  Math skill map (same shape as competencia
 src/lib/competencias.ts     merges both maps; each competência has a disciplina ('fq' | 'matematica'); nomeComponente
 src/lib/desafios.ts         getDesafios(disciplina?) and disciplinaDe(d) (from the first step's competência;
                             a challenge never mixes FQ and Math, the schema checks it)
-src/components/desafio/PainelDesafios.astro  subject page: pick year → (FQ) Física/Química → list of chapters;
+src/components/desafio/PainelDesafios.astro  subject page: side menu (year × Física/Química; Math: year) + chapter list;
                             shared by /desafios (FQ) and /matematica; Math challenges still live in src/content/desafios/
                             and open at /desafios/<id>
 src/lib/capitulos.ts        a chapter (subtema) = its theory + lab activities + challenges (linked by competência)

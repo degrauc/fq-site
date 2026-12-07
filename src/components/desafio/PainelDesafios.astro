@@ -1,7 +1,7 @@
 ---
 // Página de uma disciplina (usado em /desafios para FQ e em /matematica), organizada por capítulos.
-// Poucas coisas de cada vez: o aluno escolhe o ano, depois a matéria (Física ou Química;
-// em Matemática A só o ano), e só então aparece a lista de capítulos desse bloco.
+// À esquerda, um menu com os blocos (FQ: 10.º/11.º ano × Física/Química; Matemática A: o ano);
+// à direita, só os capítulos do bloco escolhido. No telemóvel, o menu fica por cima.
 // Cada capítulo abre a sua página (src/lib/capitulos.ts), que junta teoria, laboratório e exercícios.
 // Os capítulos ainda sem nada ficam recolhidos em "Em breve".
 // A escolha fica no endereço (?ano=11&componente=quimica) e no browser (localStorage),
@@ -60,26 +60,42 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
       </button>
     </div>
 
-    <!-- 1. Ano; 2. matéria (só FQ). -->
-    <div class="mt-10 flex flex-wrap items-center gap-3">
-      <div class="escolha" role="group" aria-label="Ano">
-        {anos.map((ano) => <button type="button" data-escolha-ano={ano}>{ano}.º ano</button>)}
-      </div>
-      {escolheComponente && (
-        <div data-componentes hidden class="escolha" role="group" aria-label="Matéria">
-          {componentes.map((c) => (
-            <button type="button" data-escolha-componente={c} class={`cor-${c} flex items-center gap-2`}>
-              <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeComponente[c]}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <div class="mt-10 grid grid-cols-[12rem_1fr] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+      <!-- Menu lateral: os blocos. -->
+      <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-6 max-md:static">
+        {escolheComponente ? (
+          <div class="grid gap-6 max-md:grid-cols-2 max-md:gap-3">
+            {anos.map((ano) => (
+              <div>
+                <p class="px-3 text-[13px] font-semibold text-tinta-suave">{ano}.º ano</p>
+                <ul class="mt-1.5 grid gap-0.5">
+                  {componentes.map((componente) => (
+                    <li>
+                      <button type="button" data-bloco data-ano={ano} data-componente={componente} class={`bloco cor-${componente}`}>
+                        <span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeComponente[componente]}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ul class="grid gap-0.5 max-md:flex max-md:flex-wrap">
+            {anos.map((ano) => (
+              <li>
+                <button type="button" data-bloco data-ano={ano} data-componente={componentes[0]} class={`bloco cor-${componentes[0]}`}>{ano}.º ano</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
 
-    <!-- 3. Capítulos do bloco escolhido: cada linha abre a página do capítulo. -->
-    <p data-vazio hidden class="mt-8 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">Ainda não há nada desta matéria. Estamos a escrevê-lo!</p>
+      <!-- Capítulos do bloco escolhido: cada linha abre a página do capítulo. -->
+      <div class="min-w-0">
+    <p data-vazio hidden class="rounded-3xl bg-cartao p-8 text-center text-tinta-suave">Ainda não há nada desta matéria. Estamos a escrevê-lo!</p>
     {grupos.map((g) => (
-      <section data-grupo data-ano={g.ano} data-componente={g.componente} hidden class={`cor-${g.componente} mt-8`}>
+      <section data-grupo data-ano={g.ano} data-componente={g.componente} hidden class={`cor-${g.componente}`}>
         <h2 class="sr-only">{g.ano}.º ano{escolheComponente && ` · ${nomeComponente[g.componente]}`}</h2>
         <ul class="divide-y divide-linha overflow-hidden rounded-3xl bg-cartao ring-1 ring-linha">
           {g.capitulos.map((c) => (
@@ -109,28 +125,27 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
     ))}
 
     {emBreve.length > 0 && (
-      <details data-breve-caixa hidden class="group/breve mt-6 text-sm text-tinta-suave">
+      <details data-breve-caixa hidden class="group/breve mt-5 text-sm text-tinta-suave">
         <summary class="w-fit cursor-pointer list-none text-ligacao hover:underline">
-          <span data-n-breve></span> capítulos em breve <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
+          <span data-n-breve></span> <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
         </summary>
         <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
           {emBreve.map((c) => <li data-breve data-ano={c.ano} data-componente={c.componente}>{c.nome}</li>)}
         </ul>
       </details>
     )}
+      </div>
+    </div>
   </main>
 
 <style>
   @reference "../../styles/global.css";
-  /* Escolha do ano e da matéria: seletor segmentado, como o separador Desafios | Teoria. */
-  .escolha {
-    @apply flex w-fit items-center gap-1 rounded-2xl bg-trilho p-1 text-[17px];
+  /* Menu lateral: o bloco escolhido fica branco, com uma sombra leve. */
+  .bloco {
+    @apply relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[16px] transition hover:bg-cartao/60;
   }
-  .escolha > button {
-    @apply rounded-xl px-5 py-2.5 transition hover:bg-cartao/60;
-  }
-  .escolha > button[aria-pressed='true'] {
-    @apply bg-cartao font-semibold shadow-[0_1px_4px_rgb(0_0_0/0.12)];
+  .bloco[aria-pressed='true'] {
+    @apply bg-cartao font-semibold shadow-[0_1px_4px_rgb(0_0_0/0.10)];
   }
 </style>
 
@@ -152,41 +167,35 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
     }
   });
 
-  // Escolha do bloco: ano e (em FQ) componente. Vem do endereço, senão do browser.
+  // Escolha do bloco (ano + componente). Vem do endereço, senão do browser,
+  // senão o primeiro bloco com capítulos.
   const CHAVE = `degrau-painel-${document.querySelector<HTMLElement>('[data-painel]')!.dataset.painel}`;
-  const unico =
-    document.querySelector('[data-componentes]') === null
-      ? (document.querySelector<HTMLElement>('[data-grupo]')?.dataset.componente ?? 'matematica')
-      : '';
+  const botoes = [...document.querySelectorAll<HTMLElement>('[data-bloco]')];
+  const unico = new Set(botoes.map((b) => b.dataset.componente)).size === 1;
   const url0 = new URL(location.href);
   let guardado: { ano?: string; componente?: string } = {};
   try {
     guardado = JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
   } catch {}
-  const estado = {
-    ano: url0.searchParams.get('ano') ?? guardado.ano ?? '',
-    componente: unico || (url0.searchParams.get('componente') ?? guardado.componente ?? ''),
-  };
+  const existe = (ano?: string | null, componente?: string | null) =>
+    botoes.some((b) => b.dataset.ano === ano && b.dataset.componente === componente);
+  const primeiro = document.querySelector<HTMLElement>('[data-grupo]') ?? botoes[0];
+  const estado = { ano: primeiro?.dataset.ano ?? '', componente: primeiro?.dataset.componente ?? '' };
+  const pedidoAno = url0.searchParams.get('ano');
+  const pedidoComp = unico ? botoes[0]?.dataset.componente : url0.searchParams.get('componente');
+  if (existe(pedidoAno, pedidoComp)) Object.assign(estado, { ano: pedidoAno, componente: pedidoComp });
+  else if (existe(guardado.ano, guardado.componente)) Object.assign(estado, guardado);
 
   const noBloco = (el: HTMLElement) => el.dataset.ano === estado.ano && el.dataset.componente === estado.componente;
 
   function aplicar() {
-    document.querySelectorAll<HTMLElement>('[data-escolha-ano]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.escolhaAno === estado.ano)),
-    );
-    document.querySelectorAll<HTMLElement>('[data-escolha-componente]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.escolhaComponente === estado.componente)),
-    );
-    const escolhaComponentes = document.querySelector<HTMLElement>('[data-componentes]');
-    if (escolhaComponentes) escolhaComponentes.hidden = estado.ano === '';
-
-    const escolhido = estado.ano !== '' && estado.componente !== '';
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(noBloco(b))));
     let grupos = 0;
     document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => {
-      g.hidden = !escolhido || !noBloco(g);
+      g.hidden = !noBloco(g);
       if (!g.hidden) grupos++;
     });
-    document.querySelector<HTMLElement>('[data-vazio]')!.hidden = !escolhido || grupos > 0;
+    document.querySelector<HTMLElement>('[data-vazio]')!.hidden = grupos > 0;
     let breve = 0;
     document.querySelectorAll<HTMLElement>('[data-breve]').forEach((li) => {
       li.hidden = !noBloco(li);
@@ -194,28 +203,22 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
     });
     const caixa = document.querySelector<HTMLElement>('[data-breve-caixa]');
     if (caixa) {
-      caixa.hidden = !escolhido || breve === 0;
-      caixa.querySelector('[data-n-breve]')!.textContent = String(breve);
+      caixa.hidden = breve === 0;
+      caixa.querySelector('[data-n-breve]')!.textContent = breve === 1 ? '1 capítulo em breve' : `${breve} capítulos em breve`;
     }
 
     const url = new URL(location.href);
-    for (const k of ['ano', 'componente'] as const) {
-      if (estado[k] && !(k === 'componente' && unico)) url.searchParams.set(k, estado[k]);
-      else url.searchParams.delete(k);
-    }
+    url.searchParams.set('ano', estado.ano);
+    if (unico) url.searchParams.delete('componente');
+    else url.searchParams.set('componente', estado.componente);
     history.replaceState(null, '', url);
-    if (escolhido) localStorage.setItem(CHAVE, JSON.stringify(estado));
+    localStorage.setItem(CHAVE, JSON.stringify(estado));
   }
 
-  document.querySelectorAll<HTMLElement>('[data-escolha-ano]').forEach((b) =>
+  botoes.forEach((b) =>
     b.addEventListener('click', () => {
-      estado.ano = b.dataset.escolhaAno!;
-      aplicar();
-    }),
-  );
-  document.querySelectorAll<HTMLElement>('[data-escolha-componente]').forEach((b) =>
-    b.addEventListener('click', () => {
-      estado.componente = b.dataset.escolhaComponente!;
+      estado.ano = b.dataset.ano!;
+      estado.componente = b.dataset.componente!;
       aplicar();
     }),
   );
