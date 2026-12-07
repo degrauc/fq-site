@@ -70,7 +70,7 @@ const menu = anos.map((ano) => ({
 
     <div class="mt-10 grid grid-cols-[14rem_1fr] items-start gap-8 max-md:grid-cols-1 max-md:gap-6">
       <!-- Menu lateral: os blocos. -->
-      <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-6 rounded-3xl bg-cartao p-2.5 ring-1 ring-linha max-md:static">
+      <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-24 rounded-3xl bg-cartao p-2.5 ring-1 ring-linha max-md:static">
         <div class:list={['grid', escolheComponente ? 'gap-2 max-md:grid-cols-2' : 'max-md:grid-cols-3']}>
           {menu.map((grupo) => (
             <div>
