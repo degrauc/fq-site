@@ -16,15 +16,6 @@ const intro = 'mt-2 text-[19px] leading-relaxed text-tinta';
 const conta = 'flex min-h-28 items-center justify-center rounded-2xl bg-fundo px-5 py-4 text-[20px] font-semibold max-md:text-[17px]';
 const formula = 'rounded-2xl bg-fundo px-5 py-4 text-center text-[20px] font-semibold tracking-[-0.01em] max-md:text-[17px]';
 
-// Da massa de 100 gotas ao número de moléculas de uma gota.
-// Cada caixa: a conta (se há) e, numa linha à parte, o resultado; os resultados ficam todos à mesma altura.
-const cadeia = [
-  { titulo: '100 gotas', conta: '', resultado: 'm = 4,98 g' },
-  { titulo: '1 gota', conta: linha('m =', fracao('4,98 g', '100')), resultado: '= 0,0498 g' },
-  { titulo: 'Quantidade de matéria', conta: linha('n =', fracao('m', 'M')), resultado: '= 2,76 × 10⁻³ mol' },
-  { titulo: 'Número de moléculas', conta: linha('N = n × N<sub>A</sub>'), resultado: '= 1,66 × 10²¹' },
-];
-
 const passos: { n: number; cena: Cena; titulo: string; texto: string }[] = [
   { n: 2, cena: 'encher', titulo: 'Encher a bureta', texto: 'Encher com água destilada, usando o funil. Retirar o funil e tirar as bolhas de ar da ponta.' },
   { n: 3, cena: 'ler-inicial', titulo: 'Ler o volume inicial, Vᵢ', texto: 'Com os olhos ao nível da base do menisco.' },
@@ -50,21 +41,11 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
 ];
 ---
 
-<!-- 1. A ideia -->
+<!-- 1. O objetivo (só texto; a caixa «Objetivo» do topo não aparece nesta AL) -->
 <section class={cartao}>
   <h2 class={titulo2}>Quantas moléculas tem uma gota?</h2>
-  <p class={intro}>Uma gota de água é tão leve que a balança quase não a consegue medir. Por isso mede-se a massa e o volume de <b class="text-tinta">muitas gotas</b> e divide-se pelo número de gotas. Da massa de uma gota chega-se ao <b class="text-tinta">número de moléculas</b>.</p>
-  <ol class="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
-    {cadeia.map((c, k) => (
-      <li class:list={['relative grid grid-rows-[auto_1fr_auto] gap-2 rounded-2xl p-4', k === cadeia.length - 1 ? 'bg-(--cor-suave)' : 'bg-fundo']}>
-        <p class="text-[14px] font-semibold text-tinta-suave">{c.titulo}</p>
-        <p class="flex min-h-14 items-center text-[18px] font-semibold" set:html={c.conta} />
-        <p class="text-[20px] font-bold whitespace-nowrap">{c.resultado}</p>
-        {k < cadeia.length - 1 && <span class="absolute top-1/2 -right-3 z-10 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-cartao text-tinta-suave max-lg:hidden" aria-hidden="true">›</span>}
-      </li>
-    ))}
-  </ol>
-  <p class="mt-3 text-[15px] text-tinta-suave">M(H₂O) = 18,02 g mol⁻¹ e N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</p>
+  <p class={intro}>Nesta atividade mede-se o <b class="text-tinta">volume</b> e a <b class="text-tinta">massa</b> de uma gota de água e, a partir da massa, calcula-se <b class="text-tinta">quantas moléculas</b> tem.</p>
+  <p class={`${intro} mt-3`}>Uma gota é tão leve que a balança quase não a consegue medir. Por isso medem-se <b class="text-tinta">100 gotas</b> de uma vez e divide-se pelo número de gotas.</p>
 </section>
 
 <!-- 2. Material -->
@@ -206,6 +187,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (100 gotas) = (4,98 ± 0,06) g</p>
 
   <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
+  <p class="mt-1 text-[15px] text-tinta-suave">M(H₂O) = 18,02 g mol⁻¹ e N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</p>
   <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
     <p class={conta} set:html={linha('V =', fracao('5,00 mL', '100'), '= 0,0500 mL')} />
     <p class={conta} set:html={linha('m =', fracao('4,98 g', '100'), '= 0,0498 g')} />

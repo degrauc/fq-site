@@ -41,6 +41,8 @@ const Pagina = PAGINAS[atividade.id];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CAPAS: Record<string, any> = { 'volume-gota-agua': GotaCapa };
 const Capa = CAPAS[atividade.id];
+// AL cuja primeira secção já explica o objetivo, em texto: sem a caixa «Objetivo» no topo.
+const OBJETIVO_NO_TEXTO = new Set(['volume-gota-agua']);
 ---
 
 <Base titulo={`${codigo} ${titulo} · deGRAU °C`} descricao={resumo}>
@@ -63,10 +65,12 @@ const Capa = CAPAS[atividade.id];
           <span class="text-tinta-suave">{codigo}</span> {titulo}
         </h1>
         <p class="mt-4 max-w-[80ch] text-[21px] leading-relaxed text-tinta max-md:text-[19px]">{resumo}</p>
-        <div class="mt-6 rounded-2xl bg-cartao px-5 py-4">
-          <p class="text-[13px] font-semibold text-tinta-suave">Objetivo</p>
-          <p class="mt-1 text-lg leading-snug font-semibold">{objetivo}</p>
-        </div>
+        {!OBJETIVO_NO_TEXTO.has(atividade.id) && (
+          <div class="mt-6 rounded-2xl bg-cartao px-5 py-4">
+            <p class="text-[13px] font-semibold text-tinta-suave">Objetivo</p>
+            <p class="mt-1 text-lg leading-snug font-semibold">{objetivo}</p>
+          </div>
+        )}
       </div>
       {chamas && <div class="w-56 max-md:mx-auto max-md:w-44"><ChamaCiclo chamas={chamas} /></div>}
       {Capa && <div class="w-56 max-md:mx-auto max-md:w-44"><Capa /></div>}
