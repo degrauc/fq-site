@@ -1,6 +1,5 @@
 ---
-// /desafios/teoria: lista das páginas de teoria de Física e Química A (ver components/teoria/ListaTeorias.astro).
-import ListaTeorias from '../../../components/teoria/ListaTeorias.astro';
+// /desafios/teoria: a teoria de FQ está agora dentro de cada capítulo (/desafios/capitulo/<id>),
+// por isso esta lista antiga leva para /desafios.
+return Astro.redirect('/desafios');
 ---
-
-<ListaTeorias disciplina="fq" />

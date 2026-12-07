@@ -11,6 +11,7 @@ import { getDesafios } from '../../lib/desafios';
 import { getAtividades, atividadesDe, urlAtividade } from '../../lib/laboratorio';
 import { getTeorias, teoriasDe, urlTeoria } from '../../lib/teoria';
 import { disciplinaDe } from '../../lib/desafios';
+import { capituloDoDesafio, urlCapitulo } from '../../lib/capitulos';
 
 export async function getStaticPaths() {
   const desafios = await getDesafios();
@@ -32,12 +33,17 @@ const { desafio, laboratorio, teoria } = Astro.props;
 const { Content } = await render(desafio);
 // Os desafios de Matemática A voltam para /matematica e marcam Matemática A no menu.
 const matematica = disciplinaDe(desafio) === 'matematica';
+// Voltar: para o capítulo do desafio (o do primeiro passo).
+const capitulo = capituloDoDesafio(desafio);
+const voltar = capitulo
+  ? { href: urlCapitulo({ id: capitulo.subtemaId, disciplina: capitulo.disciplina }), texto: capitulo.subtema }
+  : { href: matematica ? '/matematica' : '/desafios', texto: matematica ? 'Matemática A' : 'Física e Química A' };
 ---
 
 <Base titulo={`${desafio.data.titulo} · deGRAU °C`} descricao={desafio.data.resumo}>
   <Cabecalho ativo={matematica ? 'matematica' : 'desafios'} />
   <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 pt-6 max-md:px-5">
-    <a href={matematica ? '/matematica' : '/desafios'} class="text-[18px] font-medium text-ligacao hover:underline max-md:text-[16px]">‹ {matematica ? 'Desafios de Matemática A' : 'Todos os desafios'}</a>
+    <a href={voltar.href} class="text-[18px] font-medium text-ligacao hover:underline max-md:text-[16px]">‹ {voltar.texto}</a>
     <GuardarDesafio desafio={desafio.id} />
   </div>
   <Desafio desafio={desafio} laboratorio={laboratorio} teoria={teoria}>

@@ -12,6 +12,7 @@ import DensidadeRelativa from '../../components/laboratorio/DensidadeRelativa.as
 import { getAtividades, atividadesDe } from '../../lib/laboratorio';
 import { getDesafios } from '../../lib/desafios';
 import { getCompetencia, nomeComponente } from '../../lib/competencias';
+import { urlCapitulo } from '../../lib/capitulos';
 
 export async function getStaticPaths() {
   const atividades = await getAtividades();
@@ -28,6 +29,8 @@ const { Content } = await render(atividade);
 // Cor e nome da disciplina (só no quadrado junto ao nome): ver .cor-* em global.css.
 const disciplina = getCompetencia(atividade.data.competencia)?.componente ?? 'quimica';
 const nomeDisciplina = nomeComponente[disciplina];
+// Voltar: para o capítulo desta AL (onde estão a teoria e os exercícios).
+const capitulo = getCompetencia(atividade.data.competencia);
 // ALs com página feita de desenhos (componente próprio); as outras mostram o texto do .md.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PAGINAS: Record<string, any> = { 'teste-de-chama': TesteChama, 'densidade-relativa-metais': DensidadeRelativa };
@@ -37,7 +40,7 @@ const Pagina = PAGINAS[atividade.id];
 <Base titulo={`${codigo} ${titulo} · deGRAU °C`} descricao={resumo}>
   <Cabecalho ativo="desafios" />
   <article class={`cor-${disciplina} mx-auto max-w-5xl px-6 pt-10 pb-24 max-md:px-5`}>
-    <a href="/laboratorio" class="mb-6 inline-block text-[15px] text-ligacao hover:underline">‹ Laboratório</a>
+    {capitulo && <a href={urlCapitulo({ id: capitulo.subtemaId, disciplina: capitulo.disciplina })} class="mb-6 inline-block text-[18px] font-medium text-ligacao hover:underline max-md:text-[16px]">‹ {capitulo.subtema}</a>}
     {!revisto && (
       <p class="mb-8 rounded-2xl border border-treinar/40 bg-treinar/10 px-4 py-3 text-sm text-treinar-texto">
         <b>Rascunho por rever.</b> Esta página ainda não foi revista por um professor e só aparece em modo de desenvolvimento.

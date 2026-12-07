@@ -79,14 +79,15 @@ src/content/teoria/         theory pages (.md, one per subject); "interativo" pi
                             (map in components/teoria/PaginaTeoria.astro); the .md text = collapsed "Resumo em texto"
 src/lib/teoria.ts           getTeorias(disciplina?), urlTeoria, teoriasDe (linked to challenges by competência);
                             a page's disciplina = that of its first competência
-src/components/teoria/      shared: PaginaTeoria, ListaTeorias, Separadores (Desafios | Teoria), SecaoTeoria
+src/components/teoria/      shared: PaginaTeoria, ListaTeorias, Separadores (Desafios | Teoria, Math only), SecaoTeoria
                             (number, title, one key idea, a drawing; little reading). Colour = the chapter's
                             componente (.cor-fisica / .cor-quimica / .cor-matematica)
 src/components/teoria/ligacao/  "Ligação química" (10.º Química, 7 sections): CurvaEnergia (drag H–H distance),
                             TiposLigacao (with "Testa-te"), ForcasIntermoleculares (3 force types + "which forces?"
                             explorer), ForcasPropriedades (intra vs inter, boiling-point graphs, miscibility),
                             TeoriaLigacaoQuimica = the page
-src/pages/desafios/teoria/  FQ theory: /desafios/teoria (list), /desafios/teoria/<id>
+src/pages/desafios/teoria/  FQ theory pages /desafios/teoria/<id>; the old list /desafios/teoria (and /laboratorio)
+                            redirects to /desafios: in FQ theory and AL are reached through the chapter
 ```
 
 ### Matemática A (started 2026-11-13: 10.º–12.º, first chapter Trigonometria 11.º)
@@ -96,8 +97,13 @@ src/data/competencias-matematica.json  Math skill map (same shape as competencia
 src/lib/competencias.ts     merges both maps; each competência has a disciplina ('fq' | 'matematica'); nomeComponente
 src/lib/desafios.ts         getDesafios(disciplina?) and disciplinaDe(d) (from the first step's competência;
                             a challenge never mixes FQ and Math, the schema checks it)
-src/components/desafio/PainelDesafios.astro  challenge list (blocks, chapters, exercises), shared by /desafios (FQ)
-                            and /matematica; Math challenges still live in src/content/desafios/ and open at /desafios/<id>
+src/components/desafio/PainelDesafios.astro  subject page: pick year → (FQ) Física/Química → list of chapters;
+                            shared by /desafios (FQ) and /matematica; Math challenges still live in src/content/desafios/
+                            and open at /desafios/<id>
+src/lib/capitulos.ts        a chapter (subtema) = its theory + lab activities + challenges (linked by competência)
+src/components/desafio/PaginaCapitulo.astro  chapter page: Teoria, Laboratório, Exercícios; routes
+                            /desafios/capitulo/<id> and /matematica/capitulo/<id>. "‹ back" on theory, AL and
+                            challenge pages goes to the chapter
 src/pages/matematica/       /matematica (challenges), /matematica/teoria (list), /matematica/teoria/<id>
 src/components/matematica/  TeoriaCirculoTrigonometrico = the trig theory page; pieces:
                             CirculoTrigonometrico, RodaAngulos, QuadrantesSinais (with "Testa-te"), MiniCirculo.

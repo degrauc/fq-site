@@ -1,0 +1,14 @@
+---
+// /desafios/capitulo/<id>: página de um capítulo (teoria, laboratório e exercícios juntos).
+// Só os capítulos com algum conteúdo têm página. Ver components/desafio/PaginaCapitulo.astro.
+import PaginaCapitulo from '../../../components/desafio/PaginaCapitulo.astro';
+import { getCapitulos, temConteudo } from '../../../lib/capitulos';
+
+export async function getStaticPaths() {
+  const capitulos = (await getCapitulos('fq')).filter(temConteudo);
+  return capitulos.map((capitulo) => ({ params: { id: capitulo.id }, props: { capitulo } }));
+}
+const { capitulo } = Astro.props;
+---
+
+<PaginaCapitulo capitulo={capitulo} />
