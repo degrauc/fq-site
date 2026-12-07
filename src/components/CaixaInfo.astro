@@ -1,0 +1,31 @@
+---
+// Caixa de informação extra que abre no centro do ecrã (<dialog>), para o que não é essencial à página
+// mas ajuda num passo (por ex. "Como ler bem a escala?" na AL 1.1). Mesmo estilo do diálogo de /pastas.
+// Abre-se com qualquer botão com data-abrir-info="<id>"; fecha com o ×, com Esc ou com um clique fora.
+interface Props {
+  id: string;
+  titulo: string;
+}
+const { id, titulo } = Astro.props;
+---
+
+<dialog id={id} data-caixa-info aria-labelledby={`${id}-titulo`} class="m-auto max-h-[calc(100vh-2.5rem)] w-[min(48rem,calc(100vw-2.5rem))] overflow-y-auto rounded-[24px] bg-cartao p-0 text-tinta shadow-[0_30px_60px_-20px_rgb(0_0_0/0.35)] backdrop:bg-tinta/30 backdrop:backdrop-blur-sm">
+  <div class="p-7 max-md:p-5">
+    <div class="flex items-start justify-between gap-4">
+      <h2 id={`${id}-titulo`} class="text-[26px] leading-tight font-semibold tracking-[-0.02em] max-md:text-[22px]">{titulo}</h2>
+      <button type="button" data-fechar-info aria-label="Fechar" class="grid size-9 shrink-0 place-items-center rounded-full bg-fundo text-tinta-suave transition hover:bg-trilho hover:text-tinta">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="mt-4"><slot /></div>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>('dialog[data-caixa-info]').forEach((caixa) => {
+    document.querySelectorAll<HTMLElement>(`[data-abrir-info="${caixa.id}"]`).forEach((b) => b.addEventListener('click', () => caixa.showModal()));
+    caixa.querySelector('[data-fechar-info]')!.addEventListener('click', () => caixa.close());
+    // Clique no fundo (fora da caixa) fecha.
+    caixa.addEventListener('click', (e) => { if (e.target === caixa) caixa.close(); });
+  });
+</script>

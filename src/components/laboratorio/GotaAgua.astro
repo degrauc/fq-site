@@ -7,6 +7,7 @@
 import { fracao, junto, linha } from '../../lib/fracao';
 import CenaGota, { type Cena } from './CenaGota.astro';
 import AlvosErros from './AlvosErros.astro';
+import CaixaInfo from '../CaixaInfo.astro';
 import MontagemGota from './MontagemGota.astro';
 
 const cartao = 'rounded-[28px] bg-cartao p-8 max-md:p-5';
@@ -16,9 +17,10 @@ const intro = 'mt-2 text-[19px] leading-relaxed text-tinta';
 const conta = 'flex min-h-28 items-center justify-center rounded-2xl bg-fundo px-5 py-4 text-[20px] font-semibold max-md:text-[17px]';
 const formula = 'rounded-2xl bg-fundo px-5 py-4 text-center text-[20px] font-semibold tracking-[-0.01em] max-md:text-[17px]';
 
-const passos: { n: number; cena: Cena; titulo: string; texto: string }[] = [
+// "info": ligação que abre uma CaixaInfo (explicação extra, fora da página).
+const passos: { n: number; cena: Cena; titulo: string; texto: string; info?: { id: string; texto: string } }[] = [
   { n: 2, cena: 'encher', titulo: 'Encher a bureta', texto: 'Encher com água destilada, usando o funil. Retirar o funil e tirar as bolhas de ar da ponta.' },
-  { n: 3, cena: 'ler-inicial', titulo: 'Ler o volume inicial, Vᵢ', texto: 'Com os olhos ao nível da base do menisco.' },
+  { n: 3, cena: 'ler-inicial', titulo: 'Ler o volume inicial, Vᵢ', texto: 'Com os olhos ao nível da base do menisco.', info: { id: 'ler-escala', texto: 'Como ler bem a escala?' } },
   { n: 4, cena: 'tarar', titulo: 'Tarar o gobelé', texto: 'Pôr o gobelé seco na balança e tarar: o visor passa a 0,00 g.' },
   { n: 5, cena: 'gotas', titulo: 'Deixar cair 100 gotas', texto: 'Abrir a torneira devagar, para as gotas caírem uma a uma, e contá-las.' },
   { n: 6, cena: 'ler-final', titulo: 'Ler o volume final, V<sub>f</sub>', texto: 'Outra vez com os olhos ao nível da base do menisco.' },
@@ -82,39 +84,18 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
         </div>
         <div class="rounded-xl bg-cartao p-2"><div class="mx-auto max-w-[180px]"><CenaGota cena={p.cena} /></div></div>
         <p class="text-[15px] leading-snug text-tinta-suave">{p.texto}</p>
+        {p.info && (
+          <button type="button" data-abrir-info={p.info.id} class="inline-flex w-fit items-center gap-1.5 text-left text-[15px] font-semibold text-ligacao hover:underline">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+            {p.info.texto}
+          </button>
+        )}
       </li>
     ))}
   </ol>
 </section>
 
-<!-- 4. Ler uma escala -->
-<section class={`${cartao} mt-6`}>
-  <h2 class={titulo2}>Ler bem uma escala</h2>
-  <p class={intro}>Na bureta, o zero está <b class="text-tinta">em cima</b>: os valores aumentam para baixo. Lê-se pela <b class="text-tinta">base do menisco</b>, com os olhos ao mesmo nível. Com os olhos acima ou abaixo, comete-se um <b class="text-tinta">erro de paralaxe</b>.</p>
-  <div class="mt-6 grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
-    <figure class="mx-auto w-full max-w-[240px] rounded-2xl bg-fundo p-3">
-      <CenaGota cena="paralaxe" descricao="Escala da bureta ampliada, com o menisco da água. Três olhos: só o que está ao nível da base do menisco lê bem." />
-    </figure>
-    <div class="grid gap-3">
-      <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-        <div class="rounded-2xl bg-fundo p-4">
-          <p class="text-[14px] font-semibold text-tinta-suave">Escala analógica (bureta)</p>
-          <p class="mt-1 text-[16px] leading-snug">Incerteza de leitura = <b>metade da menor divisão</b></p>
-          <p class="mt-2 text-[17px] font-semibold tabular-nums">divisão 0,1 mL → ± 0,05 mL</p>
-        </div>
-        <div class="rounded-2xl bg-fundo p-4">
-          <p class="text-[14px] font-semibold text-tinta-suave">Escala digital (balança)</p>
-          <p class="mt-1 text-[16px] leading-snug">Incerteza de leitura = <b>a menor divisão</b></p>
-          <p class="mt-2 text-[17px] font-semibold tabular-nums">divisão 0,01 g → ± 0,01 g</p>
-        </div>
-      </div>
-      <p class={`${formula} bg-(--cor-suave)`}>V<sub>i</sub> = (0,30 ± 0,05) mL</p>
-      <p class="rounded-2xl bg-fundo px-4 py-3 text-[16px] leading-snug">O último algarismo é o <b>incerto</b> e fica na casa da incerteza: escreve-se <b>0,30 mL</b> (dois algarismos significativos), não 0,3 mL. O zero no fim também foi lido.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 5. Uma gota ou 100? -->
+<!-- 4. Uma gota ou 100? -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Porque não pesar uma só gota?</h2>
   <p class={intro}>A incerteza da balança é sempre ± 0,01 g. Comparada com a massa de uma gota é enorme; com 100 gotas quase não pesa.</p>
@@ -136,7 +117,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   </div>
 </section>
 
-<!-- 6. Cálculos -->
+<!-- 5. Cálculos -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Dos ensaios ao resultado</h2>
   <p class={intro}>Os volumes e as massas são <b class="text-tinta">medições diretas</b> (lidas no instrumento). A massa de uma gota e o número de moléculas são <b class="text-tinta">medições indiretas</b> (calculadas).</p>
@@ -197,7 +178,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 100 gotas, um número contado, não os altera).</p>
 </section>
 
-<!-- 7. Erros -->
+<!-- 6. Erros -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Erros: o resultado sobe ou desce?</h2>
   <p class={intro}>N vem da massa (<span set:html={`N = ${fracao('m', 'M')} × N<sub>A</sub>`} />, por gota); o volume de uma gota vem das leituras na bureta.</p>
@@ -222,3 +203,29 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
     <li class="rounded-2xl bg-fundo px-4 py-3"><b>Aleatório</b>, por exemplo: gotas de tamanhos diferentes de ensaio para ensaio; uma gota mal contada.</li>
   </ul>
 </section>
+
+<!-- Fora da página, numa caixa que abre no passo 3: ler bem uma escala (não é essencial à experiência) -->
+<CaixaInfo id="ler-escala" titulo="Como ler bem a escala?">
+    <p class="text-[18px] leading-relaxed text-tinta">Na bureta, o zero está <b class="text-tinta">em cima</b>: os valores aumentam para baixo. Lê-se pela <b class="text-tinta">base do menisco</b>, com os olhos ao mesmo nível. Com os olhos acima ou abaixo, comete-se um <b class="text-tinta">erro de paralaxe</b>.</p>
+    <div class="mt-6 grid grid-cols-[auto_1fr] items-start gap-6 max-md:grid-cols-1">
+      <figure class="mx-auto w-full max-w-[220px] rounded-2xl bg-fundo p-3">
+        <CenaGota cena="paralaxe" descricao="Escala da bureta ampliada, com o menisco da água. Três olhos: só o que está ao nível da base do menisco lê bem." />
+      </figure>
+      <div class="grid gap-3">
+        <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+          <div class="rounded-2xl bg-fundo p-4">
+            <p class="text-[14px] font-semibold text-tinta-suave">Escala analógica (bureta)</p>
+            <p class="mt-1 text-[16px] leading-snug">Incerteza de leitura = <b>metade da menor divisão</b></p>
+            <p class="mt-2 text-[17px] font-semibold tabular-nums"><span class="whitespace-nowrap">divisão 0,1 mL</span> → <span class="whitespace-nowrap">± 0,05 mL</span></p>
+          </div>
+          <div class="rounded-2xl bg-fundo p-4">
+            <p class="text-[14px] font-semibold text-tinta-suave">Escala digital (balança)</p>
+            <p class="mt-1 text-[16px] leading-snug">Incerteza de leitura = <b>a menor divisão</b></p>
+            <p class="mt-2 text-[17px] font-semibold tabular-nums"><span class="whitespace-nowrap">divisão 0,01 g</span> → <span class="whitespace-nowrap">± 0,01 g</span></p>
+          </div>
+        </div>
+        <p class={`${formula} bg-(--cor-suave)`}>V<sub>i</sub> = (0,30 ± 0,05) mL</p>
+        <p class="rounded-2xl bg-fundo px-4 py-3 text-[16px] leading-snug">O último algarismo é o <b>incerto</b> e fica na casa da incerteza: escreve-se <b>0,30 mL</b> (dois algarismos significativos), não 0,3 mL. O zero no fim também foi lido.</p>
+      </div>
+    </div>
+</CaixaInfo>

@@ -135,6 +135,8 @@ src/components/matematica/retas/  "Declive e inclinação de uma reta" page piec
                             TangenteCircunferencia (T snaps to grid points on the circle); desenho.ts = drag + line helpers
 src/lib/retas.ts            exact fractions and line texts (textoReduzida, coef), inclinacao(m), anguloRetas, arco
 src/components/teoria/PerguntaRapida.astro  "Prevê": a question before the explanation (shown after any answer)
+src/components/CaixaInfo.astro  extra info in a centred <dialog> (not essential to the page), opened by any
+                            button with data-abrir-info="<id>" (e.g. AL 1.1 step 3 "Como ler bem a escala?")
 ```
 Challenges with `revisto: false` only appear in `npm run dev`, never in the published build.
 Colour tokens for feedback (`certo`, `errado`) and per-subject colours (`.cor-fisica`,
