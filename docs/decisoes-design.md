@@ -185,6 +185,18 @@ Feito na AL 1.1 (dez. 2026). As outras páginas (por ex. a AL 1.3, d = m₁ / (m
 
 ---
 
+## 9. Texto dentro das caixas: ocupa a largura toda
+
+**Decisão (dez. 2026, pedido da autora):** o texto de introdução das caixas (por ex. nas páginas das
+AL) **não tem largura máxima**: estende-se até à margem direita da caixa, como os desenhos e as
+contas por baixo dele. Antes tinha `max-w-[70ch]` e parava a meio, deixando a direita vazia.
+
+**Porquê:** com o texto todo à esquerda e um espaço vazio à direita, a caixa parecia desequilibrada
+(o mesmo motivo do desenho à direita do título da AL 1.1). A regra habitual de ~70 caracteres por
+linha pesa menos aqui, porque os textos são curtos (2 a 3 linhas).
+
+---
+
 ## Fontes
 
 - Nielsen Norman Group, *Progressive Disclosure*: https://www.nngroup.com/articles/progressive-disclosure/
