@@ -1,6 +1,6 @@
 ---
 // Material da AL 1.1, pousado numa bancada, + botão "Clica para montar".
-// A montagem é uma sequência (Web Animations API, em <script>): cada peça é levantada, levada e pousada,
+// A montagem é uma sequência (no script no fim do ficheiro): cada peça é levantada, levada e pousada,
 // sempre dentro do palco, com uma legenda por passo:
 //   1. bureta na garra (a garra aperta) · 2. funil no topo · 3. encher (esguicho inclinado e apertado,
 //   jato, menisco a subir) · 4. tirar o funil · 5. gobelé por baixo · 6. abrir a torneira · 7. contar gotas.
@@ -21,7 +21,9 @@ const ROTULOS = [
 ];
 // Traços da escala da bureta (21, de 7,5 em 7,5; os maiores a cada 5).
 const marcas = Array.from({ length: 21 }, (_, k) => ({ y: -190 + k * 7.5, longa: k % 5 === 0 }));
-const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
+// Posições com o atributo transform do SVG (unidades do desenho), e não com CSS: o Safari com zoom
+// aplica mal os transform de CSS dentro de um SVG (as peças ficavam fora do sítio).
+const t = (x: number, y: number) => `translate(${x} ${y})`;
 ---
 
 <div data-montagem class="mt-6">
@@ -46,18 +48,18 @@ const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
       <path d="M150 130 H215" class="stroke-tinta" stroke-width="3" />
 
       <!-- Gobelé -->
-      <g data-peca="gobele" style={t(385, BANCADA)}>
+      <g data-peca="gobele" transform={t(385, BANCADA)}>
         <g clip-path="url(#montagem-gobele)">
-          <rect data-agua-gobele x="-20" y="-30" width="40" height="30" fill={AGUA} style="transform: translateY(27px)" />
+          <rect data-agua-gobele x="-20" y="-30" width="40" height="30" fill={AGUA} transform="translate(0 27)" />
         </g>
         <path d="M-24 -30 h3 V-3 a3 3 0 0 0 3 3 h36 a3 3 0 0 0 3 -3 V-30 h3" class="stroke-tinta" />
         {[-10, -18, -26].map((y) => <path d={`M-21 ${y} h8`} class="stroke-tinta" stroke-width="1.3" />)}
       </g>
 
       <!-- Bureta -->
-      <g data-peca="bureta" style={t(310, BANCADA)}>
+      <g data-peca="bureta" transform={t(310, BANCADA)}>
         <g clip-path="url(#montagem-tubo)">
-          <g data-agua-bureta style="transform: translateY(200px)">
+          <g data-agua-bureta transform="translate(0 200)">
             <path d="M-7 -186 Q 0 -180 7 -186 V2 H-7 Z" fill={AGUA} />
             <path d="M-7 -186 Q 0 -180 7 -186" stroke={AGUA_TRACO} stroke-width="1.4" />
           </g>
@@ -68,27 +70,27 @@ const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
         <rect x="-5" y="-22" width="10" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
         <!-- Torneira: fechada = manípulo atravessado; aberta = manípulo ao longo do tubo -->
         <path data-torneira-fechada d="M-13 -18 H13" class="stroke-tinta" stroke-width="3.5" />
-        <path data-torneira-aberta d="M0 -27 V-9" class="stroke-tinta" stroke-width="3.5" style="opacity: 0" />
+        <path data-torneira-aberta d="M0 -27 V-9" class="stroke-tinta" stroke-width="3.5" opacity="0" />
       </g>
 
       <!-- Garra: dois mordentes que apertam a bureta (por cima dela) -->
-      <rect data-mordente="esq" x="215" y="123" width="6" height="14" rx="1.5" class="fill-trilho stroke-tinta" style="transform: translateX(-5px)" />
-      <g data-mordente="dir" style="transform: translateX(5px)">
+      <rect data-mordente="esq" x="215" y="123" width="6" height="14" rx="1.5" class="fill-trilho stroke-tinta" transform="translate(-5 0)" />
+      <g data-mordente="dir" transform="translate(5 0)">
         <rect x="239" y="123" width="6" height="14" rx="1.5" class="fill-trilho stroke-tinta" />
         <path d="M245 130 h8" class="stroke-tinta" stroke-width="3" />
       </g>
 
       <!-- Funil -->
-      <g data-peca="funil" style={t(455, BANCADA)}>
+      <g data-peca="funil" transform={t(455, BANCADA)}>
         <path d="M-26 -44 H26 L4 -18 V0 H-4 V-18 Z" class="fill-cartao stroke-tinta" />
-        <path data-agua-funil d="M-21 -41 H21 L3 -22 H-3 Z" fill={AGUA} style="opacity: 0" />
+        <path data-agua-funil d="M-21 -41 H21 L3 -22 H-3 Z" fill={AGUA} opacity="0" />
       </g>
 
       <!-- Jato de água (do bico do esguicho para dentro do funil) -->
-      <path data-jato d="M262 36 C 256 40, 246 46, 238 62" stroke={AGUA_TRACO} stroke-width="3.5" stroke-dasharray="7 5" style="opacity: 0" />
+      <path data-jato d="M262 36 C 256 40, 246 46, 238 62" stroke={AGUA_TRACO} stroke-width="3.5" stroke-dasharray="7 5" opacity="0" />
 
       <!-- Esguicho com água destilada -->
-      <g data-peca="esguicho" style={t(530, BANCADA)}>
+      <g data-peca="esguicho" transform={t(530, BANCADA)}>
         <g data-aperto>
           <path d="M-15 -56 H15 V-5 a5 5 0 0 1 -5 5 H-10 a5 5 0 0 1 -5 -5 Z" fill={AGUA} class="stroke-tinta" />
           <rect x="-6" y="-64" width="12" height="8" rx="1" class="fill-cartao stroke-tinta" />
@@ -106,8 +108,8 @@ const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
       </g>
 
       <!-- Gota, onda na água e contador -->
-      <path data-gota d="M0 0 C 2.5 3.5, 3.5 5.5, 3.5 7 a3.5 3.5 0 0 1 -7 0 C -3.5 5.5, -2.5 3.5, 0 0 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.3" style="opacity: 0" />
-      <ellipse data-onda rx="9" ry="2.2" stroke={AGUA_TRACO} stroke-width="1.4" style="opacity: 0" />
+      <path data-gota d="M0 0 C 2.5 3.5, 3.5 5.5, 3.5 7 a3.5 3.5 0 0 1 -7 0 C -3.5 5.5, -2.5 3.5, 0 0 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.3" opacity="0" />
+      <ellipse data-onda rx="9" ry="2.2" stroke={AGUA_TRACO} stroke-width="1.4" opacity="0" />
       <text data-contador x="262" y={BANCADA - 10} class="fill-tinta text-[15px] font-bold" stroke="none"></text>
 
       <!-- Nomes das peças (só no computador; no telemóvel ficam por baixo, em texto) -->
@@ -125,108 +127,132 @@ const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
 </div>
 
 <style>
-  [data-montagem] svg * { transform-box: view-box; transform-origin: 0 0; }
   [data-jato] { animation: correr 0.35s linear infinite; }
   @keyframes correr { to { stroke-dashoffset: -12; } }
 </style>
 
 <script>
+  // Motor da animação: cada passo muda atributos do SVG (transform, opacity) a cada fotograma.
+  // Sem CSS transforms (ver nota no topo): funciona igual com qualquer zoom e em qualquer navegador.
   type Ponto = [number, number, number?];
   const BANCADA = 320;
-  // Posições na bancada e na montagem (x, y do ponto onde a peça assenta; rotação em graus).
+  // Posições na bancada (x, y do ponto onde a peça assenta; rotação em graus).
   const SOLTO: Record<string, Ponto> = { bureta: [310, BANCADA], gobele: [385, BANCADA], funil: [455, BANCADA], esguicho: [530, BANCADA] };
   const PONTA: [number, number] = [230, 278]; // ponta da bureta montada
   const GOTAS = 12; // gotas mostradas (no laboratório contam-se 100)
+  const curvas = {
+    suave: (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
+    entrar: (t: number) => t * t,
+    sair: (t: number) => 1 - (1 - t) ** 2,
+    linear: (t: number) => t,
+  };
 
   document.querySelectorAll<HTMLElement>('[data-montagem]').forEach((raiz) => {
     const $ = <T extends Element = SVGElement>(s: string) => raiz.querySelector<T>(s)!;
-    const peca = (nome: string) => $(`[data-peca="${nome}"]`);
     const legenda = $<HTMLElement>('[data-legenda]');
     const botao = $<HTMLButtonElement>('[data-montar]');
     const textoBotao = $<HTMLElement>('[data-montar-texto]');
     const svg = $('svg');
     const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Estado inicial de tudo o que se mexe, para recomeçar.
+    const inicial = [...svg.querySelectorAll('[transform], [opacity]')].map((el) => ({
+      el, transform: el.getAttribute('transform'), opacity: el.getAttribute('opacity'),
+    }));
     let corrida = 0;
 
-    const T = ([x, y, r = 0]: Ponto) => `translate(${x}px, ${y}px) rotate(${r}deg)`;
-    const animar = (el: Element, quadros: Keyframe[], ms: number, easing = 'ease-in-out') =>
-      el.animate(quadros, { duration: poucoMovimento ? 1 : ms, easing, fill: 'forwards' }).finished;
-    // Leva a peça por uma sequência de pontos (levantar, levar, pousar), um troço de cada vez.
-    async function mover(nome: string, pontos: Ponto[], tempos: number[], id: number) {
-      for (let i = 1; i < pontos.length; i++) {
-        if (id !== corrida) return;
-        await animar(peca(nome), [{ transform: T(pontos[i - 1]) }, { transform: T(pontos[i]) }], tempos[i - 1]);
-      }
+    const tr = (x: number, y: number, r = 0, sx = 1) => `translate(${x} ${y}) rotate(${r}) scale(${sx} 1)`;
+    // Chama f(p) a cada fotograma, com p de 0 a 1; devolve false se a montagem recomeçou entretanto.
+    function tempo(ms: number, f: (p: number) => void, curva = curvas.suave, id = corrida): Promise<boolean> {
+      if (poucoMovimento || ms <= 0) { f(1); return Promise.resolve(id === corrida); }
+      return new Promise((fim) => {
+        const t0 = performance.now();
+        const passo = (agora: number) => {
+          if (id !== corrida) return fim(false);
+          const p = Math.min(1, (agora - t0) / ms);
+          f(curva(p));
+          if (p < 1) requestAnimationFrame(passo); else fim(true);
+        };
+        requestAnimationFrame(passo);
+      });
     }
-    const pausa = (ms: number) => new Promise((r) => setTimeout(r, poucoMovimento ? 0 : ms));
-    const mostrar = (s: string, v: boolean, ms = 250) => animar($(s), [{ opacity: v ? 1 : 0 }], ms);
+    const entre = (a: number, b: number, p: number) => a + (b - a) * p;
+    const opacidade = (s: string, de: number, para: number, ms = 250) =>
+      tempo(ms, (p) => $(s).setAttribute('opacity', `${entre(de, para, p)}`), curvas.linear);
+    // Leva a peça por uma sequência de pontos (levantar, levar, pousar), um troço de cada vez.
+    async function mover(nome: string, pontos: Ponto[], tempos: number[]) {
+      const el = $(`[data-peca="${nome}"]`);
+      for (let i = 1; i < pontos.length; i++) {
+        const [x0, y0, r0 = 0] = pontos[i - 1];
+        const [x1, y1, r1 = 0] = pontos[i];
+        if (!(await tempo(tempos[i - 1], (p) => el.setAttribute('transform', tr(entre(x0, x1, p), entre(y0, y1, p), entre(r0, r1, p)))))) return false;
+      }
+      return true;
+    }
+    const pausa = (ms: number) => tempo(ms, () => {}, curvas.linear);
 
     async function montar() {
       const id = ++corrida;
-      svg.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      inicial.forEach(({ el, transform, opacity }) => {
+        if (transform !== null) el.setAttribute('transform', transform);
+        if (opacity !== null) el.setAttribute('opacity', opacity);
+      });
       $('[data-contador]').textContent = '';
       const passo = (s: string) => { if (id === corrida) legenda.textContent = s; };
-      const vivo = () => id === corrida;
       textoBotao.textContent = 'Montar outra vez';
-      mostrar('[data-rotulos]', false, 300);
+      $('[data-rotulos]').setAttribute('opacity', '0');
 
       passo('1. Prender a bureta na garra do suporte');
-      await mover('bureta', [SOLTO.bureta, [310, 278], [230, 278]], [500, 900], id);
-      if (!vivo()) return;
-      await Promise.all([
-        animar($('[data-mordente="esq"]'), [{ transform: 'translateX(-5px)' }, { transform: 'none' }], 350),
-        animar($('[data-mordente="dir"]'), [{ transform: 'translateX(5px)' }, { transform: 'none' }], 350),
-      ]);
+      if (!(await mover('bureta', [SOLTO.bureta, [310, 278], [230, 278]], [500, 900]))) return;
+      if (!(await tempo(350, (p) => {
+        $('[data-mordente="esq"]').setAttribute('transform', `translate(${entre(-5, 0, p)} 0)`);
+        $('[data-mordente="dir"]').setAttribute('transform', `translate(${entre(5, 0, p)} 0)`);
+      }))) return;
 
       passo('2. Pôr o funil no topo da bureta');
-      await mover('funil', [SOLTO.funil, [455, 78], [230, 78], [230, 92]], [600, 900, 300], id);
+      if (!(await mover('funil', [SOLTO.funil, [455, 78], [230, 78], [230, 92]], [600, 900, 300]))) return;
 
       passo('3. Encher com água destilada');
-      await mover('esguicho', [SOLTO.esguicho, [530, 170, 0], [343, 38, -80]], [500, 900], id);
-      if (!vivo()) return;
-      await Promise.all([mostrar('[data-jato]', true, 200), mostrar('[data-agua-funil]', true, 300)]);
-      await Promise.all([
-        animar($('[data-aperto]'), [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.86)' }, { transform: 'scaleX(1)' }], 2400),
-        animar($('[data-agua-bureta]'), [{ transform: 'translateY(200px)' }, { transform: 'translateY(0px)' }], 2400, 'linear'),
-      ]);
-      if (!vivo()) return;
-      await Promise.all([mostrar('[data-jato]', false, 200), mostrar('[data-agua-funil]', false, 500)]);
-      await mover('esguicho', [[343, 38, -80], [530, 170, 0], SOLTO.esguicho], [900, 500], id);
+      if (!(await mover('esguicho', [SOLTO.esguicho, [530, 170, 0], [343, 38, -80]], [500, 900]))) return;
+      await Promise.all([opacidade('[data-jato]', 0, 1, 200), opacidade('[data-agua-funil]', 0, 1, 300)]);
+      // Apertar o esguicho três vezes enquanto a água sobe na bureta.
+      if (!(await tempo(2400, (p) => {
+        $('[data-aperto]').setAttribute('transform', `scale(${1 - 0.14 * Math.sin(Math.PI * 3 * p) ** 2} 1)`);
+        $('[data-agua-bureta]').setAttribute('transform', `translate(0 ${entre(200, 0, p)})`);
+      }, curvas.linear))) return;
+      await Promise.all([opacidade('[data-jato]', 1, 0, 200), opacidade('[data-agua-funil]', 1, 0, 500)]);
+      if (!(await mover('esguicho', [[343, 38, -80], [530, 170, 0], SOLTO.esguicho], [900, 500]))) return;
 
       passo('4. Retirar o funil');
-      await mover('funil', [[230, 92], [230, 70], [455, 70], SOLTO.funil], [300, 900, 600], id);
+      if (!(await mover('funil', [[230, 92], [230, 70], [455, 70], SOLTO.funil], [300, 900, 600]))) return;
 
       passo('5. Pôr o gobelé por baixo da ponta');
-      await mover('gobele', [SOLTO.gobele, [385, 314], [230, 314], [230, BANCADA]], [200, 900, 200], id);
+      if (!(await mover('gobele', [SOLTO.gobele, [385, 314], [230, 314], [230, BANCADA]], [200, 900, 200]))) return;
 
       passo('6. Abrir a torneira, devagar');
-      await Promise.all([mostrar('[data-torneira-fechada]', false, 300), mostrar('[data-torneira-aberta]', true, 300)]);
-      await pausa(300);
+      await Promise.all([opacidade('[data-torneira-fechada]', 1, 0, 300), opacidade('[data-torneira-aberta]', 0, 1, 300)]);
+      if (!(await pausa(300))) return;
 
       if (poucoMovimento) { passo('Montagem feita. Agora contam-se 100 gotas.'); return; }
       passo('7. Contar as gotas, uma a uma');
       const gota = $('[data-gota]');
       const onda = $('[data-onda]');
       const contador = $('[data-contador]');
-      for (let n = 1; n <= GOTAS && vivo(); n++) {
+      const [px, py] = PONTA;
+      for (let n = 1; n <= GOTAS; n++) {
         const superficie = BANCADA - 3 - n * 0.9; // a água sobe no gobelé a cada gota
-        await animar(gota, [
-          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px) scale(0.2)` },
-          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px) scale(1)` },
-        ], 380, 'ease-out');
-        if (!vivo()) return;
-        await animar(gota, [
-          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px)` },
-          { opacity: 1, transform: `translate(${PONTA[0]}px, ${superficie - 7}px)`, offset: 0.92 },
-          { opacity: 0, transform: `translate(${PONTA[0]}px, ${superficie - 4}px)` },
-        ], 300, 'ease-in');
+        gota.setAttribute('opacity', '1');
+        // A gota forma-se na ponta…
+        if (!(await tempo(380, (p) => gota.setAttribute('transform', `translate(${px} ${py}) scale(${entre(0.2, 1, p)})`), curvas.sair))) return;
+        // … e cai até à água.
+        if (!(await tempo(280, (p) => gota.setAttribute('transform', `translate(${px} ${entre(py, superficie - 7, p)})`), curvas.entrar))) return;
+        gota.setAttribute('opacity', '0');
         contador.textContent = n === 1 ? '1 gota' : `${n} gotas`;
-        animar(onda, [
-          { opacity: 1, transform: `translate(${PONTA[0]}px, ${superficie}px) scale(0.3)` },
-          { opacity: 0, transform: `translate(${PONTA[0]}px, ${superficie}px) scale(1.6)` },
-        ], 450, 'ease-out');
-        animar($('[data-agua-gobele]'), [{ transform: `translateY(${27 - n * 0.9}px)` }], 200);
-        animar($('[data-agua-bureta]'), [{ transform: `translateY(${n * 0.5}px)` }], 200);
+        $('[data-agua-gobele]').setAttribute('transform', `translate(0 ${27 - n * 0.9})`);
+        $('[data-agua-bureta]').setAttribute('transform', `translate(0 ${n * 0.5})`);
+        tempo(450, (p) => {
+          onda.setAttribute('transform', `translate(${px} ${superficie}) scale(${entre(0.3, 1.6, p)} ${entre(0.3, 1.6, p)})`);
+          onda.setAttribute('opacity', `${1 - p}`);
+        }, curvas.sair);
       }
       passo('… e assim até 100 gotas.');
     }
