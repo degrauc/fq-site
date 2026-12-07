@@ -8,6 +8,7 @@
 // para o aluno voltar diretamente à sua matéria.
 import { getCapitulos, temConteudo, urlCapitulo } from '../../lib/capitulos';
 import { nomeComponente, type Disciplina } from '../../lib/competencias';
+import { getAtividades, urlAtividade } from '../../lib/laboratorio';
 
 interface Props {
   disciplina: Disciplina;
@@ -17,6 +18,15 @@ interface Props {
 const { disciplina, titulo, subtitulo } = Astro.props;
 
 const todos = await getCapitulos(disciplina);
+// Atividades laboratoriais (só FQ): um item próprio no menu lateral, para se chegar lá depressa.
+// Aparecem todas, por ano; cada uma abre a sua página (/laboratorio/<id>).
+const atividades = disciplina === 'fq' ? await getAtividades() : [];
+const atividadesPorAno = [10, 11]
+  .map((ano) => ({ ano, lista: atividades.filter((a) => a.data.ano === ano) }))
+  .filter((g) => g.lista.length > 0);
+// Estado especial do menu (ano = componente = "lab"); cores neutras, não é uma matéria.
+const LAB = 'lab';
+const corLab = '--cor: var(--color-tinta); --cor-suave: var(--color-trilho); --cor-tinta: var(--color-tinta)';
 const comConteudo = todos.filter(temConteudo);
 const emBreve = todos.filter((c) => !temConteudo(c));
 
@@ -87,6 +97,19 @@ const menu = anos.map((ano) => ({
               </ul>
             </div>
           ))}
+          {atividades.length > 0 && (
+            <div class="border-t border-linha pt-2 max-md:col-span-full">
+              <button type="button" data-bloco data-ano={LAB} data-componente={LAB} class="bloco group" style={corLab}>
+                <span class="icone" aria-hidden="true">
+                  <svg class="size-[18px] text-tinta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 3h6M10 3v6.5L4.8 18.2A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.8L14 9.5V3" />
+                    <path d="M7.5 15h9" />
+                  </svg>
+                </span>
+                <span class="min-w-0 flex-1 text-[16px] leading-snug">Atividades laboratoriais</span>
+              </button>
+            </div>
+          )}
         </div>
       </nav>
 
@@ -113,6 +136,29 @@ const menu = anos.map((ano) => ({
         </ul>
       </section>
     ))}
+
+    {atividades.length > 0 && (
+      <section data-grupo data-ano={LAB} data-componente={LAB} hidden class="grid gap-6">
+        <h2 class="sr-only">Atividades laboratoriais</h2>
+        {atividadesPorAno.map((g) => (
+          <div>
+            <p class="px-1 pb-2 text-[13px] font-semibold tracking-wide text-tinta-suave uppercase">{g.ano}.º ano</p>
+            <ul class="divide-y divide-linha overflow-hidden rounded-3xl bg-cartao ring-1 ring-linha">
+              {g.lista.map((a) => (
+                <li>
+                  <a href={urlAtividade(a)} class="group flex items-center gap-5 px-7 py-6 transition hover:bg-fundo/60 max-md:gap-3 max-md:px-5 max-md:py-5">
+                    <span class="min-w-0 flex-1 text-[20px] leading-snug font-semibold tracking-[-0.01em] max-md:text-[18px]">
+                      <span class="font-normal text-tinta-suave">{a.data.codigo}</span> {a.data.titulo}
+                    </span>
+                    <span class="text-2xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    )}
 
     {emBreve.length > 0 && (
       <details data-breve-caixa hidden class="group/breve mt-5 text-sm text-tinta-suave">
@@ -157,7 +203,7 @@ const menu = anos.map((ano) => ({
   // senão o primeiro bloco com capítulos.
   const CHAVE = `degrau-painel-${document.querySelector<HTMLElement>('[data-painel]')!.dataset.painel}`;
   const botoes = [...document.querySelectorAll<HTMLElement>('[data-bloco]')];
-  const unico = new Set(botoes.map((b) => b.dataset.componente)).size === 1;
+  const unico = new Set(botoes.map((b) => b.dataset.componente).filter((c) => c !== 'lab')).size === 1;
   const url0 = new URL(location.href);
   let guardado: { ano?: string; componente?: string } = {};
   try {

@@ -88,6 +88,12 @@ No telemóvel, o menu passa para cima, com os dois anos lado a lado.
   primeira visita, o primeiro com capítulos. Assim nunca aparece um espaço vazio.
 - A escolha fica também no endereço (`?ano=10&componente=quimica`), para se poder partilhar.
 - O menu fica preso ao fazer scroll, logo abaixo da barra do topo (`top-24`).
+- **Atividades laboratoriais** (só FQ, dez. 2026): um item próprio no fundo do menu, separado por
+  uma linha, com um ícone de balão de laboratório e cores neutras (não é uma matéria). Mostra todas
+  as AL, arrumadas por ano ("AL 1.2 Teste de chama"), cada uma abre a sua página. **Porquê:** as AL
+  saem no exame e os alunos procuram-nas diretamente; dentro dos capítulos ficavam a 3 cliques.
+  Continuam também dentro do capítulo a que pertencem (não é uma secção separada com separador,
+  como antes: é só um atalho no menu).
 
 ---
 
