@@ -121,7 +121,9 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
   </div>
 
   <button type="button" data-montar class="mt-5 inline-flex items-center gap-2.5 rounded-full bg-primaria px-6 py-3 text-[17px] text-white transition hover:bg-primaria/90">
-    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+    <!-- Ícone: chave inglesa (montar) ou seta circular (repor) -->
+    <svg data-icone-montar class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+    <svg data-icone-repor class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
     <span data-montar-texto>Clica para montar</span>
   </button>
 </div>
@@ -190,15 +192,32 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
     }
     const pausa = (ms: number) => tempo(ms, () => {}, curvas.linear);
 
-    async function montar() {
-      const id = ++corrida;
+    // O botão alterna: "Clica para montar" (material na bancada) ↔ "Repor" (durante e depois da montagem).
+    let montado = false;
+    function botaoPara(montar: boolean) {
+      montado = !montar;
+      textoBotao.textContent = montar ? 'Clica para montar' : 'Repor';
+      $('[data-icone-montar]').classList.toggle('hidden', !montar);
+      $('[data-icone-repor]').classList.toggle('hidden', montar);
+    }
+    // Põe tudo como no início: peças na bancada, com os nomes.
+    function repor() {
+      corrida++; // para a montagem que estiver a decorrer
       inicial.forEach(({ el, transform, opacity }) => {
         if (transform !== null) el.setAttribute('transform', transform);
         if (opacity !== null) el.setAttribute('opacity', opacity);
       });
       $('[data-contador]').textContent = '';
+      legenda.textContent = '';
+      $('[data-rotulos]').setAttribute('opacity', '1');
+      botaoPara(true);
+    }
+
+    async function montar() {
+      repor();
+      const id = ++corrida;
       const passo = (s: string) => { if (id === corrida) legenda.textContent = s; };
-      textoBotao.textContent = 'Montar outra vez';
+      botaoPara(false);
       $('[data-rotulos]').setAttribute('opacity', '0');
 
       passo('1. Prender a bureta na garra do suporte');
@@ -257,6 +276,6 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
       passo('… e assim até 100 gotas.');
     }
 
-    botao.addEventListener('click', montar);
+    botao.addEventListener('click', () => (montado ? repor() : montar()));
   });
 </script>
