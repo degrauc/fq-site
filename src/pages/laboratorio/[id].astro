@@ -9,6 +9,7 @@ import Rodape from '../../components/Rodape.astro';
 import ChamaCiclo from '../../components/laboratorio/ChamaCiclo.astro';
 import TesteChama from '../../components/laboratorio/TesteChama.astro';
 import DensidadeRelativa from '../../components/laboratorio/DensidadeRelativa.astro';
+import GotaAgua from '../../components/laboratorio/GotaAgua.astro';
 import { getAtividades, atividadesDe } from '../../lib/laboratorio';
 import { getDesafios } from '../../lib/desafios';
 import { getCompetencia, nomeComponente } from '../../lib/competencias';
@@ -33,7 +34,7 @@ const nomeDisciplina = nomeComponente[disciplina];
 const capitulo = getCompetencia(atividade.data.competencia);
 // ALs com página feita de desenhos (componente próprio); as outras mostram o texto do .md.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const PAGINAS: Record<string, any> = { 'teste-de-chama': TesteChama, 'densidade-relativa-metais': DensidadeRelativa };
+const PAGINAS: Record<string, any> = { 'teste-de-chama': TesteChama, 'densidade-relativa-metais': DensidadeRelativa, 'volume-gota-agua': GotaAgua };
 const Pagina = PAGINAS[atividade.id];
 ---
 

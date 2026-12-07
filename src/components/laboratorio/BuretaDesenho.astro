@@ -1,0 +1,43 @@
+---
+// Bureta presa a um suporte universal, para usar DENTRO de um <svg> (devolve um <g>), numa cena de 160 × 150.
+// A ponta da bureta acaba em (80, 116): um gobelé por baixo deve ter a boca abaixo de y = 120.
+// "nivel" = y da base do menisco (entre 24 e 90); "funil" põe um funil no topo; "gota" desenha uma gota a cair.
+import { AGUA, AGUA_TRACO } from './cores-materiais';
+
+interface Props {
+  nivel?: number;
+  funil?: boolean;
+  gota?: boolean;
+}
+const { nivel = 34, funil = false, gota = false } = Astro.props;
+// Traços da escala: um a cada 6 px; os maiores a cada 5.
+const marcas = Array.from({ length: 12 }, (_, k) => 24 + k * 6);
+---
+
+<g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Suporte universal e garra -->
+  <rect x="14" y="142" width="80" height="6" rx="2" class="fill-linha-forte stroke-tinta" />
+  <path d="M30 142 V8" class="stroke-tinta" stroke-width="4" />
+  <path d="M30 46 H70" class="stroke-tinta" stroke-width="3" />
+  <rect x="70" y="40" width="20" height="12" rx="3" class="fill-trilho stroke-tinta" />
+
+  <!-- Água dentro da bureta (do menisco até à ponta) -->
+  <path d={`M75 ${nivel - 2} Q 80 ${nivel + 2} 85 ${nivel - 2} V92 L82 98 V112 L80.8 116 H79.2 L78 112 V98 L75 92 Z`} fill={AGUA} />
+  <path d={`M75 ${nivel - 2} Q 80 ${nivel + 2} 85 ${nivel - 2}`} stroke={AGUA_TRACO} stroke-width="1.4" />
+
+  <!-- Tubo, torneira e ponta -->
+  <path d="M74 14 V92 L78 98 M86 14 V92 L82 98" class="stroke-tinta" />
+  <rect x="76" y="98" width="8" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
+  <path d="M84 102 H96" class="stroke-tinta" stroke-width="3.5" />
+  <path d="M78 106 V112 L79.2 116 M82 106 V112 L80.8 116" class="stroke-tinta" stroke-width="1.8" />
+  {marcas.map((y, k) => <path d={`M74 ${y} h${k % 5 === 0 ? 7 : 4}`} class="stroke-tinta" stroke-width="1.2" />)}
+
+  {funil && (
+    <g>
+      <path d="M62 0 H98 L83 14 V22 H77 V14 Z" class="fill-cartao stroke-tinta" />
+      <path d="M66 4 H94 L82 14 H78 Z" fill={AGUA} />
+    </g>
+  )}
+
+  {gota && <path d="M80 119 C 82.5 122.5, 83.5 124.5, 83.5 126 a3.5 3.5 0 0 1 -7 0 C 76.5 124.5, 77.5 122.5, 80 119 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.4" />}
+</g>
