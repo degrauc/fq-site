@@ -39,17 +39,17 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
   {cena === 'encher' && (
     <g>
       <!-- Montagem um pouco mais pequena e mais abaixo, para o esguicho caber por cima do funil -->
-      <g transform="translate(10 18) scale(0.88)">
+      <g transform="translate(14 26) scale(0.84)">
         <BuretaDesenho nivel={40} funil />
       </g>
       <!-- Esguicho cheio, deitado, com o bico por cima do funil (o mesmo desenho da montagem animada) -->
-      <g transform="translate(146.5 15.2) rotate(-80) scale(0.55)">
+      <g transform="translate(132.5 15.2) rotate(-80) scale(0.55)">
         <path d="M-15 -56 H15 V-5 a5 5 0 0 1 -5 5 H-10 a5 5 0 0 1 -5 -5 Z" fill={AGUA} class="stroke-tinta" stroke-width="3.6" />
         <rect x="-6" y="-64" width="12" height="8" rx="1" class="fill-cartao stroke-tinta" stroke-width="3.6" />
         <path d="M0 -64 V-74 C 0 -80, -5 -82, -12 -80" class="stroke-tinta" stroke-width="3.6" />
       </g>
-      <!-- Jato: cai do bico para dentro do funil -->
-      <path d="M102 14 C 96 15, 88 18, 84 27" stroke={AGUA_TRACO} stroke-width="2.5" />
+      <!-- Jato: um fio fino que cai do bico, quase a direito, até à água do funil -->
+      <path d="M88 15 C 88 20, 87.8 25, 87.6 29.5" stroke={AGUA_TRACO} stroke-width="1.6" />
     </g>
   )}
 

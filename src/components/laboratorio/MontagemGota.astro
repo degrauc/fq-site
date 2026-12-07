@@ -87,7 +87,7 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
       </g>
 
       <!-- Jato de água (do bico do esguicho para dentro do funil) -->
-      <path data-jato d="M262 36 C 256 40, 246 46, 238 62" stroke={AGUA_TRACO} stroke-width="3.5" stroke-dasharray="7 5" opacity="0" />
+      <path data-jato d="M246 31 C 246 38, 245.6 44, 245.2 51" stroke={AGUA_TRACO} stroke-width="2" opacity="0" />
 
       <!-- Esguicho com água destilada -->
       <g data-peca="esguicho" transform={t(530, BANCADA)}>
@@ -127,11 +127,6 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
     <span data-montar-texto>Clica para montar</span>
   </button>
 </div>
-
-<style>
-  [data-jato] { animation: correr 0.35s linear infinite; }
-  @keyframes correr { to { stroke-dashoffset: -12; } }
-</style>
 
 <script>
   // Motor da animação: cada passo muda atributos do SVG (transform, opacity) a cada fotograma.
@@ -231,7 +226,7 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
       if (!(await mover('funil', [SOLTO.funil, [455, 78], [230, 78], [230, 92]], [600, 900, 300]))) return;
 
       passo('3. Encher com água destilada');
-      if (!(await mover('esguicho', [SOLTO.esguicho, [530, 170, 0], [343, 38, -80]], [500, 900]))) return;
+      if (!(await mover('esguicho', [SOLTO.esguicho, [530, 170, 0], [327, 32, -80]], [500, 900]))) return;
       await Promise.all([opacidade('[data-jato]', 0, 1, 200), opacidade('[data-agua-funil]', 0, 1, 300)]);
       // Apertar o esguicho três vezes enquanto a água sobe na bureta.
       if (!(await tempo(2400, (p) => {
@@ -239,7 +234,7 @@ const t = (x: number, y: number) => `translate(${x} ${y})`;
         $('[data-agua-bureta]').setAttribute('transform', `translate(0 ${entre(200, 0, p)})`);
       }, curvas.linear))) return;
       await Promise.all([opacidade('[data-jato]', 1, 0, 200), opacidade('[data-agua-funil]', 1, 0, 500)]);
-      if (!(await mover('esguicho', [[343, 38, -80], [530, 170, 0], SOLTO.esguicho], [900, 500]))) return;
+      if (!(await mover('esguicho', [[327, 32, -80], [530, 170, 0], SOLTO.esguicho], [900, 500]))) return;
 
       passo('4. Retirar o funil');
       if (!(await mover('funil', [[230, 92], [230, 70], [455, 70], SOLTO.funil], [300, 900, 600]))) return;
