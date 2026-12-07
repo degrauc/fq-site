@@ -24,12 +24,12 @@ const cadeia = [
   { titulo: 'Número de moléculas', conta: linha('N = n × N<sub>A</sub>'), resultado: '= 1,66 × 10²¹' },
 ];
 
-const material: { cena: Cena; nome: string; nota: string }[] = [
-  { cena: 'mat-bureta', nome: 'Bureta', nota: 'Presa a um suporte universal com uma garra. Mede o volume.' },
-  { cena: 'mat-gobele', nome: 'Gobelé', nota: 'Pequeno e seco, para recolher as gotas.' },
-  { cena: 'mat-balanca', nome: 'Balança', nota: 'Mede a massa da água recolhida.' },
-  { cena: 'mat-agua', nome: 'Água destilada', nota: 'Num esguicho.' },
-  { cena: 'mat-funil', nome: 'Funil', nota: 'Para encher a bureta sem entornar.' },
+const material: { cena: Cena; nome: string }[] = [
+  { cena: 'mat-bureta', nome: 'Bureta e suporte' },
+  { cena: 'mat-gobele', nome: 'Gobelé' },
+  { cena: 'mat-balanca', nome: 'Balança' },
+  { cena: 'mat-agua', nome: 'Água destilada' },
+  { cena: 'mat-funil', nome: 'Funil' },
 ];
 
 const passos: { n: number; cena: Cena; titulo: string; texto: string }[] = [
@@ -82,7 +82,6 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
       <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
         <div class="mx-auto w-full max-w-[120px]"><CenaGota cena={m.cena} /></div>
         <p class="font-semibold leading-snug">{m.nome}</p>
-        <p class="text-sm leading-snug text-tinta-suave">{m.nota}</p>
       </li>
     ))}
   </ul>
