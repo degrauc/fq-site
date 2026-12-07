@@ -32,20 +32,14 @@ const grupos = anos
   .flatMap((ano) => componentes.map((componente) => ({ ano, componente })))
   .map((b) => ({ ...b, capitulos: comConteudo.filter((c) => c.ano === b.ano && c.componente === b.componente) }))
   .filter((g) => g.capitulos.length > 0);
-// O menu lateral: por ano, um item por bloco, com o número de capítulos
-// (o script troca por "X de Y feitos" quando o aluno já fez exercícios desse bloco).
+// O menu lateral: por ano, um item por bloco (só o nome: menos coisas para ler).
 const menu = anos.map((ano) => ({
   ano,
-  itens: componentes.map((componente) => {
-    const caps = comConteudo.filter((c) => c.ano === ano && c.componente === componente);
-    return {
-      ano,
-      componente,
-      nome: escolheComponente ? nomeComponente[componente] : `${ano}.º ano`,
-      resumo: caps.length === 0 ? 'Em breve' : caps.length === 1 ? '1 capítulo' : `${caps.length} capítulos`,
-      ids: [...new Set(caps.flatMap((c) => c.desafios.map((d) => d.id)))].join(' '),
-    };
-  }),
+  itens: componentes.map((componente) => ({
+    ano,
+    componente,
+    nome: escolheComponente ? nomeComponente[componente] : `${ano}.º ano`,
+  })),
 }));
 const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`);
 ---
@@ -85,12 +79,9 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
               <ul class="grid gap-1">
                 {grupo.itens.map((i) => (
                   <li>
-                    <button type="button" data-bloco data-ano={i.ano} data-componente={i.componente} data-desafios={i.ids} class={`bloco group cor-${i.componente}`}>
+                    <button type="button" data-bloco data-ano={i.ano} data-componente={i.componente} class={`bloco group cor-${i.componente}`}>
                       <span class="icone" aria-hidden="true"><span class="size-3.5 rounded-[3px] bg-(--cor)"></span></span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block truncate text-[17px] leading-tight font-semibold">{i.nome}</span>
-                        <span data-resumo class="mt-0.5 block truncate text-[13px] text-tinta-suave">{i.resumo}</span>
-                      </span>
+                      <span class="min-w-0 flex-1 truncate text-[17px] font-semibold">{i.nome}</span>
                     </button>
                   </li>
                 ))}
@@ -180,13 +171,6 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
       linha.querySelector<HTMLElement>('[data-trilho]')!.hidden = false;
       linha.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(feitos / ids.length) * 100}%`;
     }
-  });
-
-  // Menu: "X de Y feitos" em cada bloco onde o aluno já fez exercícios.
-  document.querySelectorAll<HTMLElement>('[data-bloco]').forEach((b) => {
-    const ids = idsDe(b);
-    const feitos = ids.filter((id) => concluidos[id]).length;
-    if (feitos > 0) b.querySelector('[data-resumo]')!.textContent = `${feitos} de ${ids.length} feitos`;
   });
 
   // Escolha do bloco (ano + componente). Vem do endereço, senão do browser,
