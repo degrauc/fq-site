@@ -38,14 +38,18 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
 <svg viewBox="0 0 160 150" class="h-auto w-full" role={descricao ? 'img' : undefined} aria-label={descricao} aria-hidden={descricao ? undefined : 'true'} fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
   {cena === 'encher' && (
     <g>
-      <BuretaDesenho nivel={40} funil />
-      <!-- Esguicho a deitar água no funil -->
-      <g transform="rotate(-35 132 30)">
-        <path d="M118 18 h28 v34 a4 4 0 0 1 -4 4 h-20 a4 4 0 0 1 -4 -4 z" class="fill-cartao stroke-tinta" />
-        <path d="M120 30 h24 v22 a3 3 0 0 1 -3 3 h-18 a3 3 0 0 1 -3 -3 z" fill={AGUA} />
-        <path d="M128 18 v-8 h8 v8" class="stroke-tinta" />
+      <!-- Montagem um pouco mais pequena e mais abaixo, para o esguicho caber por cima do funil -->
+      <g transform="translate(10 18) scale(0.88)">
+        <BuretaDesenho nivel={40} funil />
       </g>
-      <path d="M116 16 C 106 14, 96 12, 90 6" stroke={AGUA_TRACO} stroke-width="3" />
+      <!-- Esguicho cheio, deitado, com o bico por cima do funil (o mesmo desenho da montagem animada) -->
+      <g transform="translate(146.5 15.2) rotate(-80) scale(0.55)">
+        <path d="M-15 -56 H15 V-5 a5 5 0 0 1 -5 5 H-10 a5 5 0 0 1 -5 -5 Z" fill={AGUA} class="stroke-tinta" stroke-width="3.6" />
+        <rect x="-6" y="-64" width="12" height="8" rx="1" class="fill-cartao stroke-tinta" stroke-width="3.6" />
+        <path d="M0 -64 V-74 C 0 -80, -5 -82, -12 -80" class="stroke-tinta" stroke-width="3.6" />
+      </g>
+      <!-- Jato: cai do bico para dentro do funil -->
+      <path d="M102 14 C 96 15, 88 18, 84 27" stroke={AGUA_TRACO} stroke-width="2.5" />
     </g>
   )}
 
