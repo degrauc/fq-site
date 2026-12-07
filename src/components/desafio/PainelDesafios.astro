@@ -1,10 +1,11 @@
 ---
-// Painel de desafios de uma disciplina (usado em /desafios para FQ e em /matematica),
-// como o índice de um manual: um título por bloco (ano × componente, por ex. 10.º Física;
-// em Matemática A só o ano) e uma linha por capítulo, com o progresso. Cada linha abre
-// ali mesmo e mostra os exercícios do capítulo (um exercício pode estar em mais de um).
+// Painel de desafios de uma disciplina (usado em /desafios para FQ e em /matematica).
+// Poucas coisas de cada vez: o aluno escolhe o ano, depois a matéria (Física ou Química;
+// em Matemática A só o ano), e só então aparece o índice desse bloco: uma linha por
+// capítulo, com o progresso, que abre ali mesmo e mostra os exercícios do capítulo.
 // Os capítulos ainda sem exercícios ficam recolhidos em "Em breve".
-// O capítulo aberto fica no endereço (?capitulo=...).
+// A escolha fica no endereço (?ano=11&componente=quimica&capitulo=...) e no browser
+// (localStorage), para o aluno voltar diretamente à sua matéria.
 import { getDesafios, arrumacaoDe } from '../../lib/desafios';
 import { capitulos as todosCapitulos, nomeComponente, type Disciplina } from '../../lib/competencias';
 
@@ -44,13 +45,16 @@ const blocos = BLOCOS[disciplina].anos.flatMap((ano) =>
     n: contar(subtemas.filter((s) => s.ano === ano && s.componente === componente).map((s) => s.id)),
   })),
 );
-// Os capítulos com exercícios, arrumados por bloco (pela ordem dos blocos lá em cima).
+// Os capítulos com exercícios, arrumados por bloco.
 const grupos = blocos
   .map((b) => ({ ...b, capitulos: comExercicios.filter((s) => s.ano === b.ano && s.componente === b.componente) }))
   .filter((g) => g.capitulos.length > 0);
+const anos = BLOCOS[disciplina].anos;
+const componentes = BLOCOS[disciplina].componentes;
+const escolheComponente = componentes.length > 1;
 ---
 
-  <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
+  <main data-painel={disciplina} class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
     <!-- Por cima do título (por ex. o separador Desafios | Teoria de Matemática A) -->
     <slot />
     <div class="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
@@ -75,17 +79,28 @@ const grupos = blocos
       </button>
     </div>
 
-    <!-- Índice: um título por bloco (ano × componente) e uma linha por capítulo.
-         Cada linha abre ali mesmo e mostra os exercícios desse capítulo. -->
-    {grupos.length === 0 && (
-      <p class="mt-10 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">Ainda não há exercícios. Estamos a escrevê-los!</p>
-    )}
+    <!-- 1. Ano; 2. matéria (só FQ). -->
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <div class="escolha" role="group" aria-label="Ano">
+        {anos.map((ano) => <button type="button" data-escolha-ano={ano}>{ano}.º ano</button>)}
+      </div>
+      {escolheComponente && (
+        <div data-componentes hidden class="escolha" role="group" aria-label="Matéria">
+          {componentes.map((c) => (
+            <button type="button" data-escolha-componente={c} class={`cor-${c} flex items-center gap-2`}>
+              <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeComponente[c]}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- 3. Índice do bloco escolhido: uma linha por capítulo, que abre e mostra os exercícios. -->
+    <p data-vazio hidden class="mt-8 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">Ainda não há exercícios desta matéria. Estamos a escrevê-los!</p>
     {grupos.map((g) => (
-      <section class={`cor-${g.componente} mt-12`} aria-labelledby={`bloco-${g.ano}-${g.componente}`}>
-        <h2 id={`bloco-${g.ano}-${g.componente}`} class="flex items-center gap-2.5 text-[24px] font-semibold tracking-[-0.02em]">
-          <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{g.nome}
-        </h2>
-        <div class="mt-4 divide-y divide-linha overflow-hidden rounded-3xl bg-cartao ring-1 ring-linha">
+      <section data-grupo data-ano={g.ano} data-componente={g.componente} hidden class={`cor-${g.componente} mt-8`} aria-labelledby={`bloco-${g.ano}-${g.componente}`}>
+        <h2 id={`bloco-${g.ano}-${g.componente}`} class="sr-only">{g.nome}</h2>
+        <div class="divide-y divide-linha overflow-hidden rounded-3xl bg-cartao ring-1 ring-linha">
           {g.capitulos.map((s) => (
             <details data-capitulo={s.id} class="group/cap">
               <summary class="flex cursor-pointer list-none items-center gap-5 px-6 py-4 transition hover:bg-fundo/60 max-md:gap-3 max-md:px-4 [&::-webkit-details-marker]:hidden">
@@ -123,16 +138,30 @@ const grupos = blocos
     ))}
 
     {emBreve.length > 0 && (
-      <details class="group/breve mt-8 text-sm text-tinta-suave">
+      <details data-breve-caixa hidden class="group/breve mt-6 text-sm text-tinta-suave">
         <summary class="w-fit cursor-pointer list-none text-ligacao hover:underline">
-          {emBreve.length} capítulos em breve <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
+          <span data-n-breve></span> capítulos em breve <span class="inline-block transition group-open/breve:rotate-90" aria-hidden="true">›</span>
         </summary>
         <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-          {emBreve.map((s) => <li>{s.nome}</li>)}
+          {emBreve.map((s) => <li data-breve data-ano={s.ano} data-componente={s.componente}>{s.nome}</li>)}
         </ul>
       </details>
     )}
   </main>
+
+<style>
+  @reference "../../styles/global.css";
+  /* Escolha do ano e da matéria: seletor segmentado, como o separador Desafios | Teoria. */
+  .escolha {
+    @apply flex w-fit items-center gap-1 rounded-2xl bg-trilho p-1 text-[17px];
+  }
+  .escolha > button {
+    @apply rounded-xl px-5 py-2.5 transition hover:bg-cartao/60;
+  }
+  .escolha > button[aria-pressed='true'] {
+    @apply bg-cartao font-semibold shadow-[0_1px_4px_rgb(0_0_0/0.12)];
+  }
+</style>
 
 <script>
   import { lerProgresso } from '../../lib/progresso';
@@ -161,9 +190,83 @@ const grupos = blocos
     }
   });
 
-  // O capítulo aberto fica no endereço (?capitulo=...), para voltar a ele.
-  const inicial = new URL(location.href).searchParams.get('capitulo');
+  // Escolha do bloco: ano e (em FQ) componente. Vem do endereço, senão do browser.
+  const CHAVE = `degrau-painel-${document.querySelector<HTMLElement>('[data-painel]')!.dataset.painel}`;
+  const unico = document.querySelector('[data-componentes]') === null
+    ? document.querySelector<HTMLElement>('[data-grupo]')?.dataset.componente ?? 'matematica'
+    : '';
+  const url0 = new URL(location.href);
+  let guardado: { ano?: string; componente?: string } = {};
+  try {
+    guardado = JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
+  } catch {}
+  const estado = {
+    ano: url0.searchParams.get('ano') ?? guardado.ano ?? '',
+    componente: unico || (url0.searchParams.get('componente') ?? guardado.componente ?? ''),
+  };
+  // Um capítulo no endereço escolhe o seu bloco.
+  const inicial = url0.searchParams.get('capitulo');
   const aberto = capitulos.find((c) => c.dataset.capitulo === inicial);
+  if (aberto) {
+    const g = aberto.closest<HTMLElement>('[data-grupo]')!;
+    estado.ano = g.dataset.ano!;
+    estado.componente = g.dataset.componente!;
+  }
+
+  const noBloco = (el: HTMLElement) => el.dataset.ano === estado.ano && el.dataset.componente === estado.componente;
+
+  function aplicar() {
+    document.querySelectorAll<HTMLElement>('[data-escolha-ano]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.escolhaAno === estado.ano)),
+    );
+    document.querySelectorAll<HTMLElement>('[data-escolha-componente]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.escolhaComponente === estado.componente)),
+    );
+    const componentes = document.querySelector<HTMLElement>('[data-componentes]');
+    if (componentes) componentes.hidden = estado.ano === '';
+
+    const escolhido = estado.ano !== '' && estado.componente !== '';
+    let grupos = 0;
+    document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => {
+      g.hidden = !escolhido || !noBloco(g);
+      if (!g.hidden) grupos++;
+    });
+    document.querySelector<HTMLElement>('[data-vazio]')!.hidden = !escolhido || grupos > 0;
+    let breve = 0;
+    document.querySelectorAll<HTMLElement>('[data-breve]').forEach((li) => {
+      li.hidden = !noBloco(li);
+      if (!li.hidden) breve++;
+    });
+    const caixa = document.querySelector<HTMLElement>('[data-breve-caixa]');
+    if (caixa) {
+      caixa.hidden = !escolhido || breve === 0;
+      caixa.querySelector('[data-n-breve]')!.textContent = String(breve);
+    }
+
+    const url = new URL(location.href);
+    for (const k of ['ano', 'componente'] as const) {
+      if (estado[k] && !(k === 'componente' && unico)) url.searchParams.set(k, estado[k]);
+      else url.searchParams.delete(k);
+    }
+    history.replaceState(null, '', url);
+    if (escolhido) localStorage.setItem(CHAVE, JSON.stringify(estado));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-escolha-ano]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.ano = b.dataset.escolhaAno!;
+      aplicar();
+    }),
+  );
+  document.querySelectorAll<HTMLElement>('[data-escolha-componente]').forEach((b) =>
+    b.addEventListener('click', () => {
+      estado.componente = b.dataset.escolhaComponente!;
+      aplicar();
+    }),
+  );
+  aplicar();
+
+  // O capítulo aberto fica no endereço (?capitulo=...), para voltar a ele.
   if (aberto) {
     aberto.open = true;
     aberto.scrollIntoView({ block: 'center' });
@@ -177,9 +280,11 @@ const grupos = blocos
     }),
   );
 
-  // Aleatório: de preferência um exercício que ainda não fez.
+  // Aleatório: dentro da matéria escolhida (se houver), de preferência um exercício que ainda não fez.
   document.querySelector('[data-aleatorio]')!.addEventListener('click', () => {
-    const todos = [...new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-desafio-id]')].map((a) => [a.dataset.desafioId, a])).values()];
+    const visiveis = [...document.querySelectorAll<HTMLElement>('[data-grupo]:not([hidden]) [data-desafio-id]')];
+    const fonte = visiveis.length ? visiveis : [...document.querySelectorAll<HTMLElement>('[data-desafio-id]')];
+    const todos = [...new Map(fonte.map((a) => [a.dataset.desafioId, a as HTMLAnchorElement])).values()];
     const porFazer = todos.filter((a) => !concluidos[a.dataset.desafioId!]);
     const lista = porFazer.length ? porFazer : todos;
     if (lista.length) location.href = lista[Math.floor(Math.random() * lista.length)].href;
