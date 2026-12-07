@@ -32,6 +32,21 @@ const grupos = anos
   .flatMap((ano) => componentes.map((componente) => ({ ano, componente })))
   .map((b) => ({ ...b, capitulos: comConteudo.filter((c) => c.ano === b.ano && c.componente === b.componente) }))
   .filter((g) => g.capitulos.length > 0);
+// O menu lateral: por ano, um item por bloco, com o número de capítulos
+// (o script troca por "X de Y feitos" quando o aluno já fez exercícios desse bloco).
+const menu = anos.map((ano) => ({
+  ano,
+  itens: componentes.map((componente) => {
+    const caps = comConteudo.filter((c) => c.ano === ano && c.componente === componente);
+    return {
+      ano,
+      componente,
+      nome: escolheComponente ? nomeComponente[componente] : `${ano}.º ano`,
+      resumo: caps.length === 0 ? 'Em breve' : caps.length === 1 ? '1 capítulo' : `${caps.length} capítulos`,
+      ids: [...new Set(caps.flatMap((c) => c.desafios.map((d) => d.id)))].join(' '),
+    };
+  }),
+}));
 const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`);
 ---
 
@@ -60,35 +75,29 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
       </button>
     </div>
 
-    <div class="mt-10 grid grid-cols-[12rem_1fr] items-start gap-10 max-md:grid-cols-1 max-md:gap-6">
+    <div class="mt-10 grid grid-cols-[15.5rem_1fr] items-start gap-8 max-md:grid-cols-1 max-md:gap-6">
       <!-- Menu lateral: os blocos. -->
-      <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-6 max-md:static">
-        {escolheComponente ? (
-          <div class="grid gap-6 max-md:grid-cols-2 max-md:gap-3">
-            {anos.map((ano) => (
-              <div>
-                <p class="px-3 text-[13px] font-semibold text-tinta-suave">{ano}.º ano</p>
-                <ul class="mt-1.5 grid gap-0.5">
-                  {componentes.map((componente) => (
-                    <li>
-                      <button type="button" data-bloco data-ano={ano} data-componente={componente} class={`bloco cor-${componente}`}>
-                        <span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeComponente[componente]}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <ul class="grid gap-0.5 max-md:flex max-md:flex-wrap">
-            {anos.map((ano) => (
-              <li>
-                <button type="button" data-bloco data-ano={ano} data-componente={componentes[0]} class={`bloco cor-${componentes[0]}`}>{ano}.º ano</button>
-              </li>
-            ))}
-          </ul>
-        )}
+      <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-6 rounded-3xl bg-cartao p-2.5 ring-1 ring-linha max-md:static">
+        <div class:list={['grid', escolheComponente ? 'gap-2 max-md:grid-cols-2' : 'max-md:grid-cols-3']}>
+          {menu.map((grupo) => (
+            <div>
+              {escolheComponente && <p class="px-3 pt-2.5 pb-1.5 text-[13px] font-semibold tracking-wide text-tinta-suave uppercase">{grupo.ano}.º ano</p>}
+              <ul class="grid gap-1">
+                {grupo.itens.map((i) => (
+                  <li>
+                    <button type="button" data-bloco data-ano={i.ano} data-componente={i.componente} data-desafios={i.ids} class={`bloco group cor-${i.componente}`}>
+                      <span class="icone" aria-hidden="true"><span class="size-3.5 rounded-[3px] bg-(--cor)"></span></span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate text-[17px] leading-tight font-semibold">{i.nome}</span>
+                        <span data-resumo class="mt-0.5 block truncate text-[13px] text-tinta-suave">{i.resumo}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </nav>
 
       <!-- Capítulos do bloco escolhido: cada linha abre a página do capítulo. -->
@@ -140,12 +149,18 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
 
 <style>
   @reference "../../styles/global.css";
-  /* Menu lateral: o bloco escolhido fica branco, com uma sombra leve. */
+  /* Menu lateral: cada matéria com um ícone da sua cor; a escolhida fica com o fundo suave da cor. */
   .bloco {
-    @apply relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[16px] transition hover:bg-cartao/60;
+    @apply flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-fundo;
+  }
+  .bloco .icone {
+    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-(--cor-suave) transition;
   }
   .bloco[aria-pressed='true'] {
-    @apply bg-cartao font-semibold shadow-[0_1px_4px_rgb(0_0_0/0.10)];
+    @apply bg-(--cor-suave) text-(--cor-tinta);
+  }
+  .bloco[aria-pressed='true'] .icone {
+    @apply bg-cartao shadow-[0_1px_3px_rgb(0_0_0/0.12)];
   }
 </style>
 
@@ -165,6 +180,13 @@ const exercicios = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`
       linha.querySelector<HTMLElement>('[data-trilho]')!.hidden = false;
       linha.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(feitos / ids.length) * 100}%`;
     }
+  });
+
+  // Menu: "X de Y feitos" em cada bloco onde o aluno já fez exercícios.
+  document.querySelectorAll<HTMLElement>('[data-bloco]').forEach((b) => {
+    const ids = idsDe(b);
+    const feitos = ids.filter((id) => concluidos[id]).length;
+    if (feitos > 0) b.querySelector('[data-resumo]')!.textContent = `${feitos} de ${ids.length} feitos`;
   });
 
   // Escolha do bloco (ano + componente). Vem do endereço, senão do browser,
