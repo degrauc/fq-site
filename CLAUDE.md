@@ -10,6 +10,11 @@ The user may write in English or Portuguese; reply in the language they use. All
 Product vision, the reasons behind decisions, open questions and the product decision log
 live in `docs/visao-produto.md`. Read it before product-level changes, and follow its decision log.
 
+Design and page-organisation decisions (and why: research sources, rejected alternatives) live in
+`docs/decisoes-design.md`. Read it before changing how a page looks or is organised; when a
+decision changes, update it there. Core rule: **reduce the student's mental burden** (least
+information per screen, one choice at a time, no non-essential subtext; big and appealing but sparse).
+
 ## Audience and goals
 - Users: students aged 15–17. Payers: parents.
 - MVP goals: do students enjoy it and come back, and is there intention to pay?
