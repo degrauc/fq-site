@@ -88,6 +88,11 @@ No telemóvel, o menu passa para cima, com os dois anos lado a lado.
   primeira visita, o primeiro com capítulos. Assim nunca aparece um espaço vazio.
 - A escolha fica também no endereço (`?ano=10&componente=quimica`), para se poder partilhar.
 - O menu fica preso ao fazer scroll, logo abaixo da barra do topo (`top-24`).
+- **Largura: 16,5rem (~264px)**, para cada nome caber numa só linha ("Atividades laboratoriais"
+  incluído). **Porquê:** os sistemas de design usam menus laterais de ~220–320px (Apple: 320pt por
+  defeito; Adobe Spectrum: "largo o suficiente para não parecer apertado") e recomendam que os nomes
+  não passem para duas linhas (Material, Gestalt, Indigo, Apple: nomes curtos). Se um nome novo não
+  couber, primeiro encurta-se o nome; só depois se alarga o menu.
 - **Atividades laboratoriais** (só FQ, dez. 2026): um item próprio no fundo do menu, separado por
   uma linha, com um ícone de balão de laboratório e cores neutras (não é uma matéria). Mostra todas
   as AL, arrumadas por ano ("AL 1.2 Teste de chama"), cada uma abre a sua página. **Porquê:** as AL
@@ -171,3 +176,8 @@ fica limpa (secção 1) e o detalhe aparece quando o aluno já escolheu o capít
 - Victoria Government, *Main navigation*: https://www.vic.gov.au/main-navigation-digital-guide
 - Hennepin County, *Headers & navigation*: https://www.hennepincounty.gov/design-system/patterns/patterns-library/headers-navigation
 - Trimble Modus, *Navbar*: https://modus.trimble.com/components/in-field/navbar/styles
+- Adobe Spectrum, *Side navigation*: https://spectrum.adobe.com/page/side-navigation
+- Fluent UI, *Nav best practices*: https://cdn.jsdelivr.net/npm/@fluentui/react-examples@8.34.4/src/react/Nav/docs/NavBestPractices.md
+- Intelligence Community Design System, *Side navigation*: https://design.sis.gov.uk/components/navigation/side-navigation
+- Gestalt (Pinterest), *Side navigation*: https://deploy-preview-3511--gestalt.netlify.app/web/sidenavigation
+- Indigo, *Side nav*: https://indigo.universalservice.org/components/side-nav
