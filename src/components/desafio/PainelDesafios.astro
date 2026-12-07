@@ -68,7 +68,7 @@ const menu = anos.map((ano) => ({
       </button>
     </div>
 
-    <div class="mt-10 grid grid-cols-[15.5rem_1fr] items-start gap-8 max-md:grid-cols-1 max-md:gap-6">
+    <div class="mt-10 grid grid-cols-[14rem_1fr] items-start gap-8 max-md:grid-cols-1 max-md:gap-6">
       <!-- Menu lateral: os blocos. -->
       <nav aria-label={escolheComponente ? 'Ano e matéria' : 'Ano'} class="sticky top-6 rounded-3xl bg-cartao p-2.5 ring-1 ring-linha max-md:static">
         <div class:list={['grid', escolheComponente ? 'gap-2 max-md:grid-cols-2' : 'max-md:grid-cols-3']}>
@@ -79,8 +79,8 @@ const menu = anos.map((ano) => ({
                 {grupo.itens.map((i) => (
                   <li>
                     <button type="button" data-bloco data-ano={i.ano} data-componente={i.componente} class={`bloco group cor-${i.componente}`}>
-                      <span class="icone" aria-hidden="true"><span class="size-3.5 rounded-[3px] bg-(--cor)"></span></span>
-                      <span class="min-w-0 flex-1 truncate text-[17px] font-semibold">{i.nome}</span>
+                      <span class="icone" aria-hidden="true"><span class="size-3 rounded-[3px] bg-(--cor)"></span></span>
+                      <span class="min-w-0 flex-1 truncate text-[16px]">{i.nome}</span>
                     </button>
                   </li>
                 ))}
@@ -130,15 +130,16 @@ const menu = anos.map((ano) => ({
 
 <style>
   @reference "../../styles/global.css";
-  /* Menu lateral: cada matéria com um ícone da sua cor; a escolhida fica com o fundo suave da cor. */
+  /* Menu lateral: cada matéria com um ícone da sua cor; a escolhida fica com o fundo suave da cor.
+     O texto do menu é texto normal (16px), mais discreto que os capítulos (20px, o conteúdo principal). */
   .bloco {
-    @apply flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-fundo;
+    @apply flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition hover:bg-fundo;
   }
   .bloco .icone {
-    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-(--cor-suave) transition;
+    @apply grid size-8 shrink-0 place-items-center rounded-lg bg-(--cor-suave) transition;
   }
   .bloco[aria-pressed='true'] {
-    @apply bg-(--cor-suave) text-(--cor-tinta);
+    @apply bg-(--cor-suave) font-semibold text-(--cor-tinta);
   }
   .bloco[aria-pressed='true'] .icone {
     @apply bg-cartao shadow-[0_1px_3px_rgb(0_0_0/0.12)];
