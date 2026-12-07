@@ -1,0 +1,61 @@
+---
+// /laboratorio: lista das atividades laboratoriais (AL) de Física e Química A,
+// arrumadas por ano. Cada AL abre em /laboratorio/<id> (ver [id].astro).
+// É o terceiro separador de FQ: Desafios | Teoria | Laboratório.
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
+import Separadores from '../../components/teoria/Separadores.astro';
+import { getAtividades, atividadesDe, urlAtividade } from '../../lib/laboratorio';
+import { getDesafios } from '../../lib/desafios';
+import { getCompetencia, nomeComponente } from '../../lib/competencias';
+
+const atividades = await getAtividades();
+const desafios = await getDesafios('fq');
+
+const anos = [10, 11].map((ano) => ({ ano, atividades: atividades.filter((a) => a.data.ano === ano) })).filter((g) => g.atividades.length > 0);
+const nDesafios = (a: (typeof atividades)[number]) => desafios.filter((d) => atividadesDe(d, [a]).length > 0).length;
+const componenteDe = (a: (typeof atividades)[number]) => getCompetencia(a.data.competencia)?.componente ?? 'quimica';
+---
+
+<Base titulo="Laboratório · Física e Química A · deGRAU °C" descricao="As atividades laboratoriais de Física e Química A explicadas com desenhos: material, procedimento e resultados.">
+  <Cabecalho ativo="desafios" />
+  <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
+    <Separadores disciplina="fq" ativo="laboratorio" />
+    <h1 class="text-[56px] leading-tight font-bold tracking-[-0.035em] max-md:text-[40px]">Laboratório</h1>
+    <p class="mt-2 max-w-[60ch] text-[21px] leading-relaxed text-tinta max-md:text-[19px]">As atividades laboratoriais saem no exame. Vê o material, o procedimento e o que se mede, e depois pratica.</p>
+
+    {anos.length === 0 && (
+      <p class="mt-10 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">Ainda não há atividades laboratoriais. Estamos a prepará-las!</p>
+    )}
+
+    {anos.map((g) => (
+      <section class="mt-14">
+        <h2 class="text-[28px] font-semibold tracking-[-0.02em]">{g.ano}.º ano</h2>
+        <ul class="mt-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+          {g.atividades.map((a) => {
+            const n = nDesafios(a);
+            const comp = componenteDe(a);
+            return (
+              <li>
+                <a href={urlAtividade(a)} class="group flex h-full flex-col gap-2 rounded-3xl bg-cartao p-6 ring-1 ring-linha transition hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)]">
+                  <span class={`cor-${comp} flex items-center gap-2 text-[13px] text-tinta-suave`}>
+                    <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeComponente[comp]} · {a.data.codigo}
+                  </span>
+                  <span class="text-[21px] leading-snug font-semibold tracking-[-0.015em]">{a.data.titulo}</span>
+                  <span class="text-[15px] leading-relaxed text-tinta-suave">{a.data.resumo}</span>
+                  <span class="mt-auto flex items-center justify-between pt-2 text-[13px] text-tinta-suave">
+                    <span>{n === 0 ? 'Sem desafios ainda' : n === 1 ? '1 desafio para praticar' : `${n} desafios para praticar`}</span>
+                    <span class="text-ligacao group-hover:underline">Abrir ›</span>
+                  </span>
+                  {!a.data.revisto && <span class="text-xs font-semibold text-treinar-texto">Rascunho por rever</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </main>
+  <Rodape />
+</Base>

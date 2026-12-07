@@ -1,22 +1,23 @@
 ---
-// Separador "Desafios | Teoria" no topo das páginas de uma disciplina
+// Separador "Desafios | Teoria | Laboratório" (Laboratório só em FQ) no topo das páginas de uma disciplina
 // (seletor segmentado, como os blocos de /desafios).
 import type { Disciplina } from '../../lib/competencias';
 import { urlsDisciplina } from '../../lib/teoria';
 
 interface Props {
   disciplina: Disciplina;
-  ativo: 'desafios' | 'teoria';
+  ativo: 'desafios' | 'teoria' | 'laboratorio';
 }
 const { disciplina, ativo } = Astro.props;
 const urls = urlsDisciplina[disciplina];
 const itens = [
   { id: 'desafios', nome: 'Desafios', href: urls.desafios },
   { id: 'teoria', nome: 'Teoria', href: urls.teoria },
-] as const;
+  ...(urls.laboratorio ? [{ id: 'laboratorio', nome: 'Laboratório', href: urls.laboratorio }] : []),
+];
 ---
 
-<nav class="mb-8 flex w-fit items-center gap-1 rounded-2xl bg-trilho p-1 text-[15px]" aria-label="Desafios ou teoria">
+<nav class="mb-8 flex w-fit items-center gap-1 rounded-2xl bg-trilho p-1 text-[15px]" aria-label="Desafios, teoria ou laboratório">
   {itens.map((i) => (
     <a
       href={i.href}

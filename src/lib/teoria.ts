@@ -8,8 +8,9 @@ import { getCompetencia, type Disciplina } from './competencias';
 export type Teoria = CollectionEntry<'teoria'>;
 
 // Onde vivem os desafios e a teoria de cada disciplina.
-export const urlsDisciplina: Record<Disciplina, { desafios: string; teoria: string; nome: string }> = {
-  fq: { desafios: '/desafios', teoria: '/desafios/teoria', nome: 'Física e Química A' },
+// laboratorio: lista das atividades laboratoriais (só FQ).
+export const urlsDisciplina: Record<Disciplina, { desafios: string; teoria: string; laboratorio?: string; nome: string }> = {
+  fq: { desafios: '/desafios', teoria: '/desafios/teoria', laboratorio: '/laboratorio', nome: 'Física e Química A' },
   matematica: { desafios: '/matematica', teoria: '/matematica/teoria', nome: 'Matemática A' },
 };
 

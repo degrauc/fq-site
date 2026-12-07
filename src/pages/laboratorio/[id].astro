@@ -37,6 +37,7 @@ const Pagina = PAGINAS[atividade.id];
 <Base titulo={`${codigo} ${titulo} · deGRAU °C`} descricao={resumo}>
   <Cabecalho ativo="desafios" />
   <article class={`cor-${disciplina} mx-auto max-w-5xl px-6 pt-10 pb-24 max-md:px-5`}>
+    <a href="/laboratorio" class="mb-6 inline-block text-[15px] text-ligacao hover:underline">‹ Laboratório</a>
     {!revisto && (
       <p class="mb-8 rounded-2xl border border-treinar/40 bg-treinar/10 px-4 py-3 text-sm text-treinar-texto">
         <b>Rascunho por rever.</b> Esta página ainda não foi revista por um professor e só aparece em modo de desenvolvimento.
