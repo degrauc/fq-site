@@ -74,7 +74,8 @@ src/pages/pastas.astro      /pastas (folder grid; one folder at /pastas?p=<id>);
 src/content/laboratorio/     one page per lab activity (AL); linked to challenges by its laboratorial competência
 src/pages/laboratorio/       /laboratorio/<id>; a challenge with a step in that competência shows a link to it at the top
 src/components/laboratorio/ visual AL pages (GotaAgua, TesteChama, DensidadeRelativa) + drawings: Equipamento, CenaProcedimento,
-                            PicnometroDesenho, BalancaDesenho, CenaPicnometria, BuretaDesenho, CenaGota, AlvosErros (shared); material colours in cores-materiais.ts
+                            PicnometroDesenho, BalancaDesenho, CenaPicnometria, BuretaDesenho, CenaGota, AlvosErros (shared),
+                            MontagemGota (AL 1.1 material on a bench + "Clica para montar" animated assembly, Web Animations API); material colours in cores-materiais.ts
                             (map of AL id → page in src/pages/laboratorio/[id].astro)
 ```
 

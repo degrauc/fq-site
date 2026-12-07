@@ -1,156 +1,236 @@
 ---
-// Material da AL 1.1 + botão "Clica para montar": abre um palco onde as peças, lado a lado,
-// se montam sozinhas pela ordem do procedimento (bureta no suporte → funil → encher → tirar o funil
-// → gobelé por baixo → gotas a cair). Só CSS (animações com atrasos); o botão recomeça a animação.
-// Com "menos movimento" no sistema, mostra logo a montagem final, sem animação.
-// Desenhos em coordenadas da montagem final; no início, cada peça está deslocada para o seu lugar na fila.
-import CenaGota, { type Cena } from './CenaGota.astro';
+// Material da AL 1.1, pousado numa bancada, + botão "Clica para montar".
+// A montagem é uma sequência (Web Animations API, em <script>): cada peça é levantada, levada e pousada,
+// sempre dentro do palco, com uma legenda por passo:
+//   1. bureta na garra (a garra aperta) · 2. funil no topo · 3. encher (esguicho inclinado e apertado,
+//   jato, menisco a subir) · 4. tirar o funil · 5. gobelé por baixo · 6. abrir a torneira · 7. contar gotas.
+// Desenhos: cada peça em coordenadas locais com a origem no ponto onde assenta (base ao centro);
+// a posição é um translate(x, y). Bancada em y = 320.
+// Com "menos movimento" no sistema, mostra logo a montagem feita, sem animação.
 import { AGUA, AGUA_TRACO } from './cores-materiais';
 
-const material: { cena: Cena; nome: string }[] = [
-  { cena: 'mat-bureta', nome: 'Bureta e suporte' },
-  { cena: 'mat-gobele', nome: 'Gobelé' },
-  { cena: 'mat-balanca', nome: 'Balança' },
-  { cena: 'mat-agua', nome: 'Água destilada' },
-  { cena: 'mat-funil', nome: 'Funil' },
+const BANCADA = 320;
+// Onde cada peça está pousada na bancada (x) e o nome por baixo.
+const ROTULOS = [
+  { x: 145, nome: 'Suporte' },
+  { x: 310, nome: 'Bureta' },
+  { x: 385, nome: 'Gobelé' },
+  { x: 455, nome: 'Funil' },
+  { x: 530, nome: 'Esguicho' },
+  { x: 600, nome: 'Balança' },
 ];
-// Traços da escala da bureta (um a cada 8 px; os maiores a cada 5).
-const marcas = Array.from({ length: 21 }, (_, k) => ({ y: 30 + k * 8, longa: k % 5 === 0 }));
+// Traços da escala da bureta (21, de 7,5 em 7,5; os maiores a cada 5).
+const marcas = Array.from({ length: 21 }, (_, k) => ({ y: -190 + k * 7.5, longa: k % 5 === 0 }));
+const t = (x: number, y: number) => `transform: translate(${x}px, ${y}px)`;
 ---
 
-<div data-montagem>
-  <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
-    {material.map((m) => (
-      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
-        <div class="mx-auto w-full max-w-[120px]"><CenaGota cena={m.cena} /></div>
-        <p class="font-semibold leading-snug">{m.nome}</p>
-      </li>
-    ))}
-  </ul>
+<div data-montagem class="mt-6">
+  <div class="rounded-2xl bg-fundo px-4 pt-3 pb-2">
+    <p data-legenda aria-live="polite" class="min-h-8 text-center text-[18px] font-semibold text-tinta max-md:text-[16px]"></p>
+    <svg viewBox="0 0 640 356" class="mx-auto h-auto w-full max-w-[760px]" role="img" aria-label="Material sobre a bancada: suporte universal com garra, bureta, gobelé, funil, esguicho com água destilada e balança. A montagem prende a bureta na garra, enche-a pelo funil, retira o funil, põe o gobelé por baixo e abre a torneira." fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <clipPath id="montagem-tubo" clipPathUnits="userSpaceOnUse">
+          <path d="M-7 -198 H7 V-28 L3 -22 V-14 L1 0 H-1 L-3 -14 V-22 L-7 -28 Z" />
+        </clipPath>
+        <clipPath id="montagem-gobele" clipPathUnits="userSpaceOnUse">
+          <path d="M-20 -30 H20 V-3 a2 2 0 0 1 -2 2 H-18 a2 2 0 0 1 -2 -2 Z" />
+        </clipPath>
+      </defs>
+
+      <!-- Bancada -->
+      <path d={`M8 ${BANCADA} H632`} class="stroke-linha-forte" stroke-width="3" />
+
+      <!-- Suporte universal com garra (não se mexe) -->
+      <rect x="90" y={BANCADA - 8} width="110" height="8" rx="2" class="fill-linha-forte stroke-tinta" />
+      <path d={`M150 ${BANCADA - 8} V56`} class="stroke-tinta" stroke-width="5" />
+      <path d="M150 130 H215" class="stroke-tinta" stroke-width="3" />
+
+      <!-- Gobelé -->
+      <g data-peca="gobele" style={t(385, BANCADA)}>
+        <g clip-path="url(#montagem-gobele)">
+          <rect data-agua-gobele x="-20" y="-30" width="40" height="30" fill={AGUA} style="transform: translateY(27px)" />
+        </g>
+        <path d="M-24 -30 h3 V-3 a3 3 0 0 0 3 3 h36 a3 3 0 0 0 3 -3 V-30 h3" class="stroke-tinta" />
+        {[-10, -18, -26].map((y) => <path d={`M-21 ${y} h8`} class="stroke-tinta" stroke-width="1.3" />)}
+      </g>
+
+      <!-- Bureta -->
+      <g data-peca="bureta" style={t(310, BANCADA)}>
+        <g clip-path="url(#montagem-tubo)">
+          <g data-agua-bureta style="transform: translateY(200px)">
+            <path d="M-7 -186 Q 0 -180 7 -186 V2 H-7 Z" fill={AGUA} />
+            <path d="M-7 -186 Q 0 -180 7 -186" stroke={AGUA_TRACO} stroke-width="1.4" />
+          </g>
+        </g>
+        <path d="M-8 -198 V-28 L-4 -22 M8 -198 V-28 L4 -22" class="stroke-tinta" />
+        {marcas.map((m) => <path d={`M-8 ${m.y} h${m.longa ? 8 : 4}`} class="stroke-tinta" stroke-width="1.1" />)}
+        <path d="M-3 -14 L-1 0 M3 -14 L1 0" class="stroke-tinta" stroke-width="1.8" />
+        <rect x="-5" y="-22" width="10" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
+        <!-- Torneira: fechada = manípulo atravessado; aberta = manípulo ao longo do tubo -->
+        <path data-torneira-fechada d="M-13 -18 H13" class="stroke-tinta" stroke-width="3.5" />
+        <path data-torneira-aberta d="M0 -27 V-9" class="stroke-tinta" stroke-width="3.5" style="opacity: 0" />
+      </g>
+
+      <!-- Garra: dois mordentes que apertam a bureta (por cima dela) -->
+      <rect data-mordente="esq" x="215" y="123" width="6" height="14" rx="1.5" class="fill-trilho stroke-tinta" style="transform: translateX(-5px)" />
+      <g data-mordente="dir" style="transform: translateX(5px)">
+        <rect x="239" y="123" width="6" height="14" rx="1.5" class="fill-trilho stroke-tinta" />
+        <path d="M245 130 h8" class="stroke-tinta" stroke-width="3" />
+      </g>
+
+      <!-- Funil -->
+      <g data-peca="funil" style={t(455, BANCADA)}>
+        <path d="M-26 -44 H26 L4 -18 V0 H-4 V-18 Z" class="fill-cartao stroke-tinta" />
+        <path data-agua-funil d="M-21 -41 H21 L3 -22 H-3 Z" fill={AGUA} style="opacity: 0" />
+      </g>
+
+      <!-- Jato de água (do bico do esguicho para dentro do funil) -->
+      <path data-jato d="M262 36 C 256 40, 246 46, 238 62" stroke={AGUA_TRACO} stroke-width="3.5" stroke-dasharray="7 5" style="opacity: 0" />
+
+      <!-- Esguicho com água destilada -->
+      <g data-peca="esguicho" style={t(530, BANCADA)}>
+        <g data-aperto>
+          <path d="M-15 -56 H15 V-5 a5 5 0 0 1 -5 5 H-10 a5 5 0 0 1 -5 -5 Z" fill={AGUA} class="stroke-tinta" />
+          <rect x="-6" y="-64" width="12" height="8" rx="1" class="fill-cartao stroke-tinta" />
+          <path d="M0 -64 V-74 C 0 -80, -5 -82, -12 -80" class="stroke-tinta" />
+        </g>
+      </g>
+
+      <!-- Balança (usa-se depois, para pesar) -->
+      <g>
+        <rect x="570" y={BANCADA - 20} width="60" height="4" rx="2" class="fill-linha-forte stroke-tinta" />
+        <rect x="596" y={BANCADA - 16} width="8" height="4" class="fill-trilho stroke-tinta" />
+        <rect x="566" y={BANCADA - 12} width="68" height="12" rx="3" class="fill-trilho stroke-tinta" />
+        <rect x="580" y={BANCADA - 9.5} width="40" height="7" rx="1.5" class="fill-tinta" stroke="none" />
+        <text x="600" y={BANCADA - 3.8} text-anchor="middle" class="fill-white text-[6px] font-semibold" stroke="none">0,00 g</text>
+      </g>
+
+      <!-- Gota, onda na água e contador -->
+      <path data-gota d="M0 0 C 2.5 3.5, 3.5 5.5, 3.5 7 a3.5 3.5 0 0 1 -7 0 C -3.5 5.5, -2.5 3.5, 0 0 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.3" style="opacity: 0" />
+      <ellipse data-onda rx="9" ry="2.2" stroke={AGUA_TRACO} stroke-width="1.4" style="opacity: 0" />
+      <text data-contador x="262" y={BANCADA - 10} class="fill-tinta text-[15px] font-bold" stroke="none"></text>
+
+      <!-- Nomes das peças (só no computador; no telemóvel ficam por baixo, em texto) -->
+      <g data-rotulos class="max-md:hidden">
+        {ROTULOS.map((r) => <text x={r.x} y={BANCADA + 24} text-anchor="middle" class="fill-tinta-suave text-[13px] font-semibold" stroke="none">{r.nome}</text>)}
+      </g>
+    </svg>
+    <p class="hidden pb-2 text-center text-[14px] text-tinta-suave max-md:block">{ROTULOS.map((r) => r.nome).join(' · ')}</p>
+  </div>
 
   <button type="button" data-montar class="mt-5 inline-flex items-center gap-2.5 rounded-full bg-primaria px-6 py-3 text-[17px] text-white transition hover:bg-primaria/90">
     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
     <span data-montar-texto>Clica para montar</span>
   </button>
-
-  <div data-palco hidden class="mt-5 rounded-2xl bg-fundo p-4">
-    <svg viewBox="0 -30 680 330" class="palco h-auto w-full" role="img" aria-label="Montagem: a bureta é presa ao suporte, enche-se com água destilada através de um funil, retira-se o funil e coloca-se o gobelé por baixo da ponta, onde as gotas caem uma a uma." fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Suporte universal (fica sempre no sítio) -->
-      <rect x="100" y="282" width="120" height="8" rx="2" class="fill-linha-forte stroke-tinta" />
-      <path d="M130 282 V20" class="stroke-tinta" stroke-width="5" />
-      <path d="M130 100 H202" class="stroke-tinta" stroke-width="3" />
-
-      <!-- Gobelé -->
-      <g class="p-gobele">
-        <rect class="agua-gobele" x="191" y="270" width="38" height="11" rx="2" fill={AGUA} stroke="none" />
-        <path d="M187 240 h3 V279 a3 3 0 0 0 3 3 h34 a3 3 0 0 0 3 -3 V240 h3" class="stroke-tinta" />
-        {[250, 260, 270].map((y) => <path d={`M190 ${y} h9`} class="stroke-tinta" stroke-width="1.4" />)}
-      </g>
-
-      <!-- Bureta -->
-      <g class="p-bureta">
-        <path class="agua-bureta" d="M203 40 H217 V200 L213 206 V222 L211 228 H209 L207 222 V206 L203 200 Z" fill={AGUA} stroke="none" />
-        <path d="M202 22 V200 L206 206 M218 22 V200 L214 206" class="stroke-tinta" />
-        {marcas.map((m) => <path d={`M202 ${m.y} h${m.longa ? 8 : 4}`} class="stroke-tinta" stroke-width="1.2" />)}
-        <rect x="205" y="206" width="10" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
-        <path d="M215 210 H230" class="stroke-tinta" stroke-width="3.5" />
-        <path d="M207 214 V222 L209 228 M213 214 V222 L211 228" class="stroke-tinta" stroke-width="1.8" />
-      </g>
-      <!-- Garra (por cima da bureta) -->
-      <rect x="199" y="94" width="22" height="12" rx="3" class="fill-trilho stroke-tinta" />
-
-      <!-- Gota a cair -->
-      <path class="gota-cair" d="M210 230 C 212.5 233.5, 213.5 235.5, 213.5 237 a3.5 3.5 0 0 1 -7 0 C 206.5 235.5, 207.5 233.5, 210 230 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.4" />
-
-      <!-- Funil -->
-      <g class="p-funil">
-        <path d="M185 6 H235 L214 30 V46 H206 V30 Z" class="fill-cartao stroke-tinta" />
-        <path class="agua-funil" d="M190 9 H230 L213 28 H207 Z" fill={AGUA} stroke="none" />
-      </g>
-
-      <!-- Esguicho de água destilada e o jato -->
-      <path class="jato" d="M238 -2 C 232 0, 226 4, 222 12" stroke={AGUA_TRACO} stroke-width="3" />
-      <g class="p-esguicho">
-        <path d="M527 222 h36 v62 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6 z" class="fill-cartao stroke-tinta" />
-        <path d="M529 240 h32 v44 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill={AGUA} stroke="none" />
-        <rect x="539" y="212" width="12" height="10" class="fill-cartao stroke-tinta" />
-        <path d="M545 212 V198 C 545 192, 540 188, 531 188" class="stroke-tinta" />
-      </g>
-
-      <!-- Balança (não entra nesta montagem) -->
-      <g>
-        <rect x="588" y="266" width="84" height="4" rx="2" class="fill-linha-forte stroke-tinta" />
-        <rect x="625" y="270" width="10" height="6" class="fill-trilho stroke-tinta" />
-        <rect x="580" y="276" width="100" height="14" rx="3" class="fill-trilho stroke-tinta" />
-        <rect x="605" y="278.5" width="50" height="9" rx="1.5" class="fill-tinta" stroke="none" />
-        <text x="630" y="286" text-anchor="middle" class="fill-white text-[8px] font-semibold" stroke="none">0,00 g</text>
-      </g>
-    </svg>
-  </div>
 </div>
 
 <style>
-  /* Posição inicial (peças lado a lado); a classe .montar no <svg> põe a montagem a andar. */
-  .palco * { transform-box: view-box; }
-  .p-bureta { transform: translate(90px, 62px); }
-  .p-gobele { transform: translate(175px, 8px); }
-  .p-funil { transform: translate(255px, 244px); }
-  .p-esguicho { transform-origin: 545px 255px; }
-  .agua-bureta { transform-origin: 210px 228px; transform: scaleY(0); }
-  .agua-gobele { transform-origin: 210px 281px; opacity: 0; }
-  .agua-funil, .jato, .gota-cair { opacity: 0; }
-
-  /* Ordem: bureta 0–0,8 s · funil 0,8 s · esguicho 1,5 s · encher 2,3–3,8 s · tirar funil 4,5 s · gobelé 5,2 s · gotas 6,2 s */
-  .montar .p-bureta { animation: bureta 0.8s ease-in-out both; }
-  .montar .p-funil { animation: funil 4.4s ease-in-out 0.8s both; }
-  .montar .p-esguicho { animation: esguicho 3s ease-in-out 1.5s both; }
-  .montar .jato, .montar .agua-funil { animation: piscar 1.5s linear 2.3s both; }
-  .montar .agua-bureta { animation: encher 1.5s linear 2.3s both; }
-  .montar .p-gobele { animation: gobele 0.8s ease-in-out 5.2s both; }
-  .montar .agua-gobele { animation: juntar 8s linear 6.2s both; }
-  .montar .gota-cair { animation: cair 1.2s ease-in 6.2s infinite forwards; }
-
-  @keyframes bureta { from { transform: translate(90px, 62px); } to { transform: none; } }
-  @keyframes gobele { from { transform: translate(175px, 8px); } to { transform: none; } }
-  @keyframes funil {
-    0% { transform: translate(255px, 244px); }
-    16%, 84% { transform: none; }
-    100% { transform: translate(255px, 244px); }
-  }
-  @keyframes esguicho {
-    0%, 100% { transform: none; }
-    27%, 77% { transform: translate(-239px, -247px) rotate(-70deg); }
-  }
-  @keyframes piscar { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes encher { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @keyframes juntar { from { opacity: 1; transform: scaleY(0.15); } to { opacity: 1; transform: scaleY(1); } }
-  @keyframes cair {
-    0% { opacity: 1; transform: translateY(0); }
-    70% { opacity: 1; transform: translateY(38px); }
-    71%, 100% { opacity: 0; transform: translateY(38px); }
-  }
-
-  /* Menos movimento: a montagem aparece logo feita (gotas paradas). */
-  @media (prefers-reduced-motion: reduce) {
-    .montar * { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
-    .montar .p-funil, .montar .p-esguicho, .montar .jato, .montar .agua-funil { animation: none !important; }
-    .montar .p-funil { transform: translate(255px, 244px); }
-  }
+  [data-montagem] svg * { transform-box: view-box; transform-origin: 0 0; }
+  [data-jato] { animation: correr 0.35s linear infinite; }
+  @keyframes correr { to { stroke-dashoffset: -12; } }
 </style>
 
 <script>
+  type Ponto = [number, number, number?];
+  const BANCADA = 320;
+  // Posições na bancada e na montagem (x, y do ponto onde a peça assenta; rotação em graus).
+  const SOLTO: Record<string, Ponto> = { bureta: [310, BANCADA], gobele: [385, BANCADA], funil: [455, BANCADA], esguicho: [530, BANCADA] };
+  const PONTA: [number, number] = [230, 278]; // ponta da bureta montada
+  const GOTAS = 12; // gotas mostradas (no laboratório contam-se 100)
+
   document.querySelectorAll<HTMLElement>('[data-montagem]').forEach((raiz) => {
-    const botao = raiz.querySelector<HTMLButtonElement>('[data-montar]')!;
-    const texto = raiz.querySelector<HTMLElement>('[data-montar-texto]')!;
-    const palco = raiz.querySelector<HTMLElement>('[data-palco]')!;
-    const svg = palco.querySelector('svg')!;
-    botao.addEventListener('click', () => {
-      palco.hidden = false;
-      // Recomeçar: tirar a classe, forçar o navegador a redesenhar, e voltar a pô-la.
-      svg.classList.remove('montar');
-      void svg.getBoundingClientRect();
-      svg.classList.add('montar');
-      texto.textContent = 'Montar outra vez';
-    });
+    const $ = <T extends Element = SVGElement>(s: string) => raiz.querySelector<T>(s)!;
+    const peca = (nome: string) => $(`[data-peca="${nome}"]`);
+    const legenda = $<HTMLElement>('[data-legenda]');
+    const botao = $<HTMLButtonElement>('[data-montar]');
+    const textoBotao = $<HTMLElement>('[data-montar-texto]');
+    const svg = $('svg');
+    const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let corrida = 0;
+
+    const T = ([x, y, r = 0]: Ponto) => `translate(${x}px, ${y}px) rotate(${r}deg)`;
+    const animar = (el: Element, quadros: Keyframe[], ms: number, easing = 'ease-in-out') =>
+      el.animate(quadros, { duration: poucoMovimento ? 1 : ms, easing, fill: 'forwards' }).finished;
+    // Leva a peça por uma sequência de pontos (levantar, levar, pousar), um troço de cada vez.
+    async function mover(nome: string, pontos: Ponto[], tempos: number[], id: number) {
+      for (let i = 1; i < pontos.length; i++) {
+        if (id !== corrida) return;
+        await animar(peca(nome), [{ transform: T(pontos[i - 1]) }, { transform: T(pontos[i]) }], tempos[i - 1]);
+      }
+    }
+    const pausa = (ms: number) => new Promise((r) => setTimeout(r, poucoMovimento ? 0 : ms));
+    const mostrar = (s: string, v: boolean, ms = 250) => animar($(s), [{ opacity: v ? 1 : 0 }], ms);
+
+    async function montar() {
+      const id = ++corrida;
+      svg.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      $('[data-contador]').textContent = '';
+      const passo = (s: string) => { if (id === corrida) legenda.textContent = s; };
+      const vivo = () => id === corrida;
+      textoBotao.textContent = 'Montar outra vez';
+      mostrar('[data-rotulos]', false, 300);
+
+      passo('1. Prender a bureta na garra do suporte');
+      await mover('bureta', [SOLTO.bureta, [310, 278], [230, 278]], [500, 900], id);
+      if (!vivo()) return;
+      await Promise.all([
+        animar($('[data-mordente="esq"]'), [{ transform: 'translateX(-5px)' }, { transform: 'none' }], 350),
+        animar($('[data-mordente="dir"]'), [{ transform: 'translateX(5px)' }, { transform: 'none' }], 350),
+      ]);
+
+      passo('2. Pôr o funil no topo da bureta');
+      await mover('funil', [SOLTO.funil, [455, 78], [230, 78], [230, 92]], [600, 900, 300], id);
+
+      passo('3. Encher com água destilada');
+      await mover('esguicho', [SOLTO.esguicho, [530, 170, 0], [343, 38, -80]], [500, 900], id);
+      if (!vivo()) return;
+      await Promise.all([mostrar('[data-jato]', true, 200), mostrar('[data-agua-funil]', true, 300)]);
+      await Promise.all([
+        animar($('[data-aperto]'), [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.86)' }, { transform: 'scaleX(1)' }], 2400),
+        animar($('[data-agua-bureta]'), [{ transform: 'translateY(200px)' }, { transform: 'translateY(0px)' }], 2400, 'linear'),
+      ]);
+      if (!vivo()) return;
+      await Promise.all([mostrar('[data-jato]', false, 200), mostrar('[data-agua-funil]', false, 500)]);
+      await mover('esguicho', [[343, 38, -80], [530, 170, 0], SOLTO.esguicho], [900, 500], id);
+
+      passo('4. Retirar o funil');
+      await mover('funil', [[230, 92], [230, 70], [455, 70], SOLTO.funil], [300, 900, 600], id);
+
+      passo('5. Pôr o gobelé por baixo da ponta');
+      await mover('gobele', [SOLTO.gobele, [385, 314], [230, 314], [230, BANCADA]], [200, 900, 200], id);
+
+      passo('6. Abrir a torneira, devagar');
+      await Promise.all([mostrar('[data-torneira-fechada]', false, 300), mostrar('[data-torneira-aberta]', true, 300)]);
+      await pausa(300);
+
+      if (poucoMovimento) { passo('Montagem feita. Agora contam-se 100 gotas.'); return; }
+      passo('7. Contar as gotas, uma a uma');
+      const gota = $('[data-gota]');
+      const onda = $('[data-onda]');
+      const contador = $('[data-contador]');
+      for (let n = 1; n <= GOTAS && vivo(); n++) {
+        const superficie = BANCADA - 3 - n * 0.9; // a água sobe no gobelé a cada gota
+        await animar(gota, [
+          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px) scale(0.2)` },
+          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px) scale(1)` },
+        ], 380, 'ease-out');
+        if (!vivo()) return;
+        await animar(gota, [
+          { opacity: 1, transform: `translate(${PONTA[0]}px, ${PONTA[1]}px)` },
+          { opacity: 1, transform: `translate(${PONTA[0]}px, ${superficie - 7}px)`, offset: 0.92 },
+          { opacity: 0, transform: `translate(${PONTA[0]}px, ${superficie - 4}px)` },
+        ], 300, 'ease-in');
+        contador.textContent = n === 1 ? '1 gota' : `${n} gotas`;
+        animar(onda, [
+          { opacity: 1, transform: `translate(${PONTA[0]}px, ${superficie}px) scale(0.3)` },
+          { opacity: 0, transform: `translate(${PONTA[0]}px, ${superficie}px) scale(1.6)` },
+        ], 450, 'ease-out');
+        animar($('[data-agua-gobele]'), [{ transform: `translateY(${27 - n * 0.9}px)` }], 200);
+        animar($('[data-agua-bureta]'), [{ transform: `translateY(${n * 0.5}px)` }], 200);
+      }
+      passo('… e assim até 100 gotas.');
+    }
+
+    botao.addEventListener('click', montar);
   });
 </script>

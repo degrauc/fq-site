@@ -7,8 +7,7 @@ import { AGUA, AGUA_TRACO } from './cores-materiais';
 
 export type Cena =
   | 'encher' | 'ler-inicial' | 'tarar' | 'gotas' | 'ler-final' | 'pesar'
-  | 'uma-gota' | 'muitas-gotas' | 'paralaxe'
-  | 'mat-bureta' | 'mat-gobele' | 'mat-balanca' | 'mat-agua' | 'mat-funil';
+  | 'uma-gota' | 'muitas-gotas' | 'paralaxe';
 interface Props {
   cena: Cena;
   visor?: string; // texto no visor da balança (cenas com balança)
@@ -144,29 +143,4 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
     </g>
   )}
 
-  {cena === 'mat-bureta' && <BuretaDesenho nivel={30} />}
-  {cena === 'mat-gobele' && (() => {
-    const g = gobele(80, 136, 70, 90);
-    return (
-      <g>
-        <path d={g.vidro} class="fill-cartao stroke-tinta" />
-        {g.marcas.map((d) => <path d={d} class="stroke-tinta" stroke-width="1.4" />)}
-        <path d="M43 46 l-6 -6" class="stroke-tinta" />
-      </g>
-    );
-  })()}
-  {cena === 'mat-balanca' && <BalancaDesenho visor="0,00 g" />}
-  {cena === 'mat-agua' && (
-    <g>
-      <path d="M58 52 h44 v76 a6 6 0 0 1 -6 6 h-32 a6 6 0 0 1 -6 -6 z" class="fill-cartao stroke-tinta" />
-      <path d="M60 70 h40 v58 a4 4 0 0 1 -4 4 h-32 a4 4 0 0 1 -4 -4 z" fill={AGUA} />
-      <path d="M72 52 v-10 h16 v10 M80 42 C 80 26, 96 20, 110 22" class="stroke-tinta" />
-    </g>
-  )}
-  {cena === 'mat-funil' && (
-    <g>
-      <path d="M36 30 H124 L88 84 V130 H72 V84 Z" class="fill-cartao stroke-tinta" />
-      <path d="M72 130 l8 6 l8 -6" class="stroke-tinta" />
-    </g>
-  )}
 </svg>
