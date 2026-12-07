@@ -45,8 +45,10 @@ const blocos = BLOCOS[disciplina].anos.flatMap((ano) =>
     n: contar(subtemas.filter((s) => s.ano === ano && s.componente === componente).map((s) => s.id)),
   })),
 );
-const nomeCurto = (s: { ano: number; componente: keyof typeof nomeComponente }) =>
-  disciplina === 'matematica' ? `${s.ano}.º ano` : `${s.ano}.º ${nomeComponente[s.componente]}`;
+// Os capítulos com exercícios, arrumados por bloco (pela ordem dos blocos lá em cima).
+const grupos = blocos
+  .map((b) => ({ ...b, capitulos: comExercicios.filter((s) => s.ano === b.ano && s.componente === b.componente) }))
+  .filter((g) => g.capitulos.length > 0);
 ---
 
   <main class="mx-auto max-w-5xl px-6 pt-16 pb-24 max-md:px-5 max-md:pt-10">
@@ -90,25 +92,35 @@ const nomeCurto = (s: { ano: number; componente: keyof typeof nomeComponente }) 
 
     <!-- 2. Capítulos com exercícios -->
     <h2 class="mt-16 text-[28px] font-semibold tracking-[-0.02em]">Capítulos</h2>
-    <div class="mt-5 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
-      {comExercicios.map((s) => (
-        <button
-          type="button"
-          data-capitulo={s.id}
-          data-nome={s.nome}
-          data-ano={s.ano}
-          data-componente={s.componente}
-          class={`cor-${s.componente} group flex flex-col gap-2 rounded-3xl bg-cartao p-6 text-left ring-1 ring-linha transition hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)] aria-pressed:ring-2 aria-pressed:ring-primaria`}
-        >
-          <span class="flex items-center gap-2 text-[13px] text-tinta-suave"><span class="size-2.5 shrink-0 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{nomeCurto(s)} · {s.tema}</span>
-          <span class="text-[21px] leading-snug font-semibold tracking-[-0.015em]">{s.nome}</span>
-          <span class="mt-auto flex items-center justify-between gap-3 pt-3">
-            <span class="text-[13px] text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
-            <span class="text-xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
-          </span>
-          <span class="h-1 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-tinta transition-[width] duration-500"></i></span>
-        </button>
-      ))}
+    <div class="mt-5 grid gap-8">
+    {grupos.map((g) => (
+      <section data-grupo data-ano={g.ano} data-componente={g.componente} class={`cor-${g.componente}`}>
+        <h3 data-titulo-grupo class="flex items-center gap-2 text-[17px] font-semibold">
+          <span class="size-2.5 rounded-[2.5px] bg-(--cor)" aria-hidden="true"></span>{g.nome}
+          <span class="text-[13px] font-normal text-tinta-suave">{g.capitulos.length === 1 ? '1 capítulo' : `${g.capitulos.length} capítulos`}</span>
+        </h3>
+        <div class="mt-3 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+          {g.capitulos.map((s) => (
+            <button
+              type="button"
+              data-capitulo={s.id}
+              data-nome={s.nome}
+              data-ano={s.ano}
+              data-componente={s.componente}
+              class="group flex flex-col gap-1.5 rounded-3xl bg-cartao p-5 text-left ring-1 ring-linha transition hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)] aria-pressed:ring-2 aria-pressed:ring-primaria"
+            >
+              <span class="truncate text-[13px] text-tinta-suave" title={s.tema}>{s.tema}</span>
+              <span class="text-[19px] leading-snug font-semibold tracking-[-0.015em]">{s.nome}</span>
+              <span class="mt-auto flex items-center justify-between gap-3 pt-2">
+                <span class="text-[13px] text-tinta-suave" data-texto-progresso>{s.n === 1 ? '1 exercício' : `${s.n} exercícios`}</span>
+                <span class="text-xl leading-none text-tinta-suave transition group-hover:translate-x-0.5" aria-hidden="true">›</span>
+              </span>
+              <span class="h-1 overflow-hidden rounded-full bg-trilho"><i data-barra class="block h-full w-0 rounded-full bg-tinta transition-[width] duration-500"></i></span>
+            </button>
+          ))}
+        </div>
+      </section>
+    ))}
     </div>
     <p data-sem-capitulos hidden class="mt-5 rounded-3xl bg-cartao p-8 text-center text-tinta-suave">
       Ainda não há exercícios deste bloco. Estamos a escrevê-los!
@@ -192,6 +204,12 @@ const nomeCurto = (s: { ano: number; componente: keyof typeof nomeComponente }) 
     blocos.forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.ano === estado.ano && b.dataset.componente === estado.componente)),
     );
+
+    // Grupos de capítulos: só os do bloco escolhido; o título do grupo só em "Tudo".
+    document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => {
+      g.hidden = !noBloco(g);
+      g.querySelector<HTMLElement>('[data-titulo-grupo]')!.hidden = estado.ano !== '';
+    });
 
     let capVisiveis = 0;
     capitulos.forEach((c) => {
