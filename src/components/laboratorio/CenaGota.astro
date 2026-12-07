@@ -120,14 +120,14 @@ const g2 = gobele(80, 118, 40, 30, 10); // com a água recolhida
   )}
 
   {cena === 'gotas' && (() => {
-    const g = gobele(80, 142, 36, 20, 5);
+    // Gobelé pousado na base do suporte, por baixo da ponta; torneira aberta (BuretaDesenho com gota).
+    const g = gobele(80, 142, 28, 22, 6);
     return (
       <g>
         <BuretaDesenho nivel={60} gota />
         <path d={g.agua} fill={AGUA} />
         <path d={g.vidro} class="stroke-tinta" />
-        <text x="104" y="128" class="fill-tinta text-[12px] font-semibold" stroke="none">1, 2, 3…</text>
-        <text x="104" y="144" class="fill-tinta text-[14px] font-bold" stroke="none">100</text>
+        {g.marcas.map((d) => <path d={d} class="stroke-tinta" stroke-width="1.2" />)}
       </g>
     );
   })()}

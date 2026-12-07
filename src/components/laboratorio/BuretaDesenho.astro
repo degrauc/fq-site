@@ -1,15 +1,18 @@
 ---
 // Bureta presa a um suporte universal, para usar DENTRO de um <svg> (devolve um <g>), numa cena de 160 × 150.
 // A ponta da bureta acaba em (80, 116): um gobelé por baixo deve ter a boca abaixo de y = 120.
-// "nivel" = y da base do menisco (entre 24 e 90); "funil" põe um funil no topo; "gota" desenha uma gota a cair.
+// "nivel" = y da base do menisco (entre 24 e 90); "funil" põe um funil no topo; "gota" desenha uma gota a cair
+// "aberta": torneira aberta = manípulo ao longo do tubo (fechada = atravessado, como na montagem animada);
+// por omissão está aberta quando há gota.
 import { AGUA, AGUA_TRACO } from './cores-materiais';
 
 interface Props {
   nivel?: number;
   funil?: boolean;
   gota?: boolean;
+  aberta?: boolean;
 }
-const { nivel = 34, funil = false, gota = false } = Astro.props;
+const { nivel = 34, funil = false, gota = false, aberta = gota } = Astro.props;
 // Traços da escala: um a cada 6 px; os maiores a cada 5.
 const marcas = Array.from({ length: 12 }, (_, k) => 24 + k * 6);
 ---
@@ -28,7 +31,9 @@ const marcas = Array.from({ length: 12 }, (_, k) => 24 + k * 6);
   <!-- Tubo, torneira e ponta -->
   <path d="M74 14 V92 L78 98 M86 14 V92 L82 98" class="stroke-tinta" />
   <rect x="76" y="98" width="8" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
-  <path d="M84 102 H96" class="stroke-tinta" stroke-width="3.5" />
+  {aberta
+    ? <path d="M80 94 V110" class="stroke-tinta" stroke-width="3.5" />
+    : <path d="M84 102 H96" class="stroke-tinta" stroke-width="3.5" />}
   <path d="M78 106 V112 L79.2 116 M82 106 V112 L80.8 116" class="stroke-tinta" stroke-width="1.8" />
   {marcas.map((y, k) => <path d={`M74 ${y} h${k % 5 === 0 ? 7 : 4}`} class="stroke-tinta" stroke-width="1.2" />)}
 
