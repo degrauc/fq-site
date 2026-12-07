@@ -167,6 +167,16 @@ expoentes negativos, como no manual.
 Os valores com potências de dez não se partem a meio entre duas linhas: envolver em
 `junto(...)` (mesmo ficheiro), por ex. «2,76 × 10⁻³ mol».
 
+**Arrumação das contas:**
+- Uma conta com frações monta-se com `linha(...)`: cada parte fica centrada na vertical, para o
+  «=» ficar à altura do traço da fração.
+- Nunca deixar um «=» sozinho no fim da linha. Se a conta não cabe, o resultado vai **numa linha
+  própria**, a começar por «=» (por ex. nas caixas lado a lado do topo da AL 1.1).
+- Caixas de contas lado a lado ficam com a mesma altura e o conteúdo **alinhado**: os resultados
+  na mesma linha horizontal, ou as contas centradas na vertical.
+- Uma só letra para as contas (a do texto, em semi-negrito, com algarismos de largura igual,
+  `tabular-nums`). Não misturar com a letra de máquina (`font-formula`) na mesma secção.
+
 **Porquê:** a autora prefere-a assim; é a forma que os alunos veem no manual e escrevem no
 exame, por isso reconhecem a fórmula logo à primeira (menos carga mental).
 
