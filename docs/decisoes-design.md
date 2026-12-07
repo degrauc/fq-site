@@ -76,8 +76,8 @@ Também se propôs (sugestão 1 da pesquisa, não escolhida por agora) um cartã
 
 ## 3. Menu lateral (ano × matéria)
 
-**Decisão (dez. 2026):** à esquerda, um cartão branco com "10.º ANO" e "11.º ANO" como pequenos
-títulos e, por baixo de cada um, Física e Química. À direita, só os capítulos do bloco escolhido.
+**Decisão (dez. 2026):** à esquerda, um cartão branco com "10.º ano" e "11.º ano" como títulos bem visíveis (17px, negrito, cor escura; em cinzento pequeno e maiúsculas eram pouco visíveis)
+e, por baixo de cada um, Física e Química. À direita, só os capítulos do bloco escolhido.
 No telemóvel, o menu passa para cima, com os dois anos lado a lado.
 
 **Pormenores e porquê:**
