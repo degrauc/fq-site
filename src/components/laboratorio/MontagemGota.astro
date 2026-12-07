@@ -1,0 +1,156 @@
+---
+// Material da AL 1.1 + botão "Clica para montar": abre um palco onde as peças, lado a lado,
+// se montam sozinhas pela ordem do procedimento (bureta no suporte → funil → encher → tirar o funil
+// → gobelé por baixo → gotas a cair). Só CSS (animações com atrasos); o botão recomeça a animação.
+// Com "menos movimento" no sistema, mostra logo a montagem final, sem animação.
+// Desenhos em coordenadas da montagem final; no início, cada peça está deslocada para o seu lugar na fila.
+import CenaGota, { type Cena } from './CenaGota.astro';
+import { AGUA, AGUA_TRACO } from './cores-materiais';
+
+const material: { cena: Cena; nome: string }[] = [
+  { cena: 'mat-bureta', nome: 'Bureta e suporte' },
+  { cena: 'mat-gobele', nome: 'Gobelé' },
+  { cena: 'mat-balanca', nome: 'Balança' },
+  { cena: 'mat-agua', nome: 'Água destilada' },
+  { cena: 'mat-funil', nome: 'Funil' },
+];
+// Traços da escala da bureta (um a cada 8 px; os maiores a cada 5).
+const marcas = Array.from({ length: 21 }, (_, k) => ({ y: 30 + k * 8, longa: k % 5 === 0 }));
+---
+
+<div data-montagem>
+  <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
+    {material.map((m) => (
+      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+        <div class="mx-auto w-full max-w-[120px]"><CenaGota cena={m.cena} /></div>
+        <p class="font-semibold leading-snug">{m.nome}</p>
+      </li>
+    ))}
+  </ul>
+
+  <button type="button" data-montar class="mt-5 inline-flex items-center gap-2.5 rounded-full bg-primaria px-6 py-3 text-[17px] text-white transition hover:bg-primaria/90">
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+    <span data-montar-texto>Clica para montar</span>
+  </button>
+
+  <div data-palco hidden class="mt-5 rounded-2xl bg-fundo p-4">
+    <svg viewBox="0 -30 680 330" class="palco h-auto w-full" role="img" aria-label="Montagem: a bureta é presa ao suporte, enche-se com água destilada através de um funil, retira-se o funil e coloca-se o gobelé por baixo da ponta, onde as gotas caem uma a uma." fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Suporte universal (fica sempre no sítio) -->
+      <rect x="100" y="282" width="120" height="8" rx="2" class="fill-linha-forte stroke-tinta" />
+      <path d="M130 282 V20" class="stroke-tinta" stroke-width="5" />
+      <path d="M130 100 H202" class="stroke-tinta" stroke-width="3" />
+
+      <!-- Gobelé -->
+      <g class="p-gobele">
+        <rect class="agua-gobele" x="191" y="270" width="38" height="11" rx="2" fill={AGUA} stroke="none" />
+        <path d="M187 240 h3 V279 a3 3 0 0 0 3 3 h34 a3 3 0 0 0 3 -3 V240 h3" class="stroke-tinta" />
+        {[250, 260, 270].map((y) => <path d={`M190 ${y} h9`} class="stroke-tinta" stroke-width="1.4" />)}
+      </g>
+
+      <!-- Bureta -->
+      <g class="p-bureta">
+        <path class="agua-bureta" d="M203 40 H217 V200 L213 206 V222 L211 228 H209 L207 222 V206 L203 200 Z" fill={AGUA} stroke="none" />
+        <path d="M202 22 V200 L206 206 M218 22 V200 L214 206" class="stroke-tinta" />
+        {marcas.map((m) => <path d={`M202 ${m.y} h${m.longa ? 8 : 4}`} class="stroke-tinta" stroke-width="1.2" />)}
+        <rect x="205" y="206" width="10" height="8" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
+        <path d="M215 210 H230" class="stroke-tinta" stroke-width="3.5" />
+        <path d="M207 214 V222 L209 228 M213 214 V222 L211 228" class="stroke-tinta" stroke-width="1.8" />
+      </g>
+      <!-- Garra (por cima da bureta) -->
+      <rect x="199" y="94" width="22" height="12" rx="3" class="fill-trilho stroke-tinta" />
+
+      <!-- Gota a cair -->
+      <path class="gota-cair" d="M210 230 C 212.5 233.5, 213.5 235.5, 213.5 237 a3.5 3.5 0 0 1 -7 0 C 206.5 235.5, 207.5 233.5, 210 230 z" fill={AGUA} stroke={AGUA_TRACO} stroke-width="1.4" />
+
+      <!-- Funil -->
+      <g class="p-funil">
+        <path d="M185 6 H235 L214 30 V46 H206 V30 Z" class="fill-cartao stroke-tinta" />
+        <path class="agua-funil" d="M190 9 H230 L213 28 H207 Z" fill={AGUA} stroke="none" />
+      </g>
+
+      <!-- Esguicho de água destilada e o jato -->
+      <path class="jato" d="M238 -2 C 232 0, 226 4, 222 12" stroke={AGUA_TRACO} stroke-width="3" />
+      <g class="p-esguicho">
+        <path d="M527 222 h36 v62 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6 z" class="fill-cartao stroke-tinta" />
+        <path d="M529 240 h32 v44 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill={AGUA} stroke="none" />
+        <rect x="539" y="212" width="12" height="10" class="fill-cartao stroke-tinta" />
+        <path d="M545 212 V198 C 545 192, 540 188, 531 188" class="stroke-tinta" />
+      </g>
+
+      <!-- Balança (não entra nesta montagem) -->
+      <g>
+        <rect x="588" y="266" width="84" height="4" rx="2" class="fill-linha-forte stroke-tinta" />
+        <rect x="625" y="270" width="10" height="6" class="fill-trilho stroke-tinta" />
+        <rect x="580" y="276" width="100" height="14" rx="3" class="fill-trilho stroke-tinta" />
+        <rect x="605" y="278.5" width="50" height="9" rx="1.5" class="fill-tinta" stroke="none" />
+        <text x="630" y="286" text-anchor="middle" class="fill-white text-[8px] font-semibold" stroke="none">0,00 g</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  /* Posição inicial (peças lado a lado); a classe .montar no <svg> põe a montagem a andar. */
+  .palco * { transform-box: view-box; }
+  .p-bureta { transform: translate(90px, 62px); }
+  .p-gobele { transform: translate(175px, 8px); }
+  .p-funil { transform: translate(255px, 244px); }
+  .p-esguicho { transform-origin: 545px 255px; }
+  .agua-bureta { transform-origin: 210px 228px; transform: scaleY(0); }
+  .agua-gobele { transform-origin: 210px 281px; opacity: 0; }
+  .agua-funil, .jato, .gota-cair { opacity: 0; }
+
+  /* Ordem: bureta 0–0,8 s · funil 0,8 s · esguicho 1,5 s · encher 2,3–3,8 s · tirar funil 4,5 s · gobelé 5,2 s · gotas 6,2 s */
+  .montar .p-bureta { animation: bureta 0.8s ease-in-out both; }
+  .montar .p-funil { animation: funil 4.4s ease-in-out 0.8s both; }
+  .montar .p-esguicho { animation: esguicho 3s ease-in-out 1.5s both; }
+  .montar .jato, .montar .agua-funil { animation: piscar 1.5s linear 2.3s both; }
+  .montar .agua-bureta { animation: encher 1.5s linear 2.3s both; }
+  .montar .p-gobele { animation: gobele 0.8s ease-in-out 5.2s both; }
+  .montar .agua-gobele { animation: juntar 8s linear 6.2s both; }
+  .montar .gota-cair { animation: cair 1.2s ease-in 6.2s infinite forwards; }
+
+  @keyframes bureta { from { transform: translate(90px, 62px); } to { transform: none; } }
+  @keyframes gobele { from { transform: translate(175px, 8px); } to { transform: none; } }
+  @keyframes funil {
+    0% { transform: translate(255px, 244px); }
+    16%, 84% { transform: none; }
+    100% { transform: translate(255px, 244px); }
+  }
+  @keyframes esguicho {
+    0%, 100% { transform: none; }
+    27%, 77% { transform: translate(-239px, -247px) rotate(-70deg); }
+  }
+  @keyframes piscar { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes encher { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes juntar { from { opacity: 1; transform: scaleY(0.15); } to { opacity: 1; transform: scaleY(1); } }
+  @keyframes cair {
+    0% { opacity: 1; transform: translateY(0); }
+    70% { opacity: 1; transform: translateY(38px); }
+    71%, 100% { opacity: 0; transform: translateY(38px); }
+  }
+
+  /* Menos movimento: a montagem aparece logo feita (gotas paradas). */
+  @media (prefers-reduced-motion: reduce) {
+    .montar * { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+    .montar .p-funil, .montar .p-esguicho, .montar .jato, .montar .agua-funil { animation: none !important; }
+    .montar .p-funil { transform: translate(255px, 244px); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-montagem]').forEach((raiz) => {
+    const botao = raiz.querySelector<HTMLButtonElement>('[data-montar]')!;
+    const texto = raiz.querySelector<HTMLElement>('[data-montar-texto]')!;
+    const palco = raiz.querySelector<HTMLElement>('[data-palco]')!;
+    const svg = palco.querySelector('svg')!;
+    botao.addEventListener('click', () => {
+      palco.hidden = false;
+      // Recomeçar: tirar a classe, forçar o navegador a redesenhar, e voltar a pô-la.
+      svg.classList.remove('montar');
+      void svg.getBoundingClientRect();
+      svg.classList.add('montar');
+      texto.textContent = 'Montar outra vez';
+    });
+  });
+</script>

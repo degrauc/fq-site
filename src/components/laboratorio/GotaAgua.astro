@@ -7,6 +7,7 @@
 import { fracao, junto, linha } from '../../lib/fracao';
 import CenaGota, { type Cena } from './CenaGota.astro';
 import AlvosErros from './AlvosErros.astro';
+import MontagemGota from './MontagemGota.astro';
 
 const cartao = 'rounded-[28px] bg-cartao p-8 max-md:p-5';
 const titulo2 = 'text-[28px] leading-tight font-semibold tracking-[-0.02em] max-md:text-2xl';
@@ -22,14 +23,6 @@ const cadeia = [
   { titulo: '1 gota', conta: linha('m =', fracao('4,98 g', '100')), resultado: '= 0,0498 g' },
   { titulo: 'Quantidade de matéria', conta: linha('n =', fracao('m', 'M')), resultado: '= 2,76 × 10⁻³ mol' },
   { titulo: 'Número de moléculas', conta: linha('N = n × N<sub>A</sub>'), resultado: '= 1,66 × 10²¹' },
-];
-
-const material: { cena: Cena; nome: string }[] = [
-  { cena: 'mat-bureta', nome: 'Bureta e suporte' },
-  { cena: 'mat-gobele', nome: 'Gobelé' },
-  { cena: 'mat-balanca', nome: 'Balança' },
-  { cena: 'mat-agua', nome: 'Água destilada' },
-  { cena: 'mat-funil', nome: 'Funil' },
 ];
 
 const passos: { n: number; cena: Cena; titulo: string; texto: string }[] = [
@@ -77,14 +70,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
 <!-- 2. Material -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Material</h2>
-  <ul class="mt-6 grid grid-cols-5 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
-    {material.map((m) => (
-      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
-        <div class="mx-auto w-full max-w-[120px]"><CenaGota cena={m.cena} /></div>
-        <p class="font-semibold leading-snug">{m.nome}</p>
-      </li>
-    ))}
-  </ul>
+  <MontagemGota />
 </section>
 
 <!-- 3. Procedimento -->
