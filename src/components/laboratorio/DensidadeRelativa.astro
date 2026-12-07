@@ -5,6 +5,7 @@
 // Escrito com IA, por rever (revisto: false em src/content/laboratorio/densidade-relativa-metais.md).
 import CenaPicnometria, { type Cena } from './CenaPicnometria.astro';
 import PicnometroDesenho from './PicnometroDesenho.astro';
+import AlvosErros from './AlvosErros.astro';
 import { AGUA, AGUA_TRACO, ALUMINIO, ALUMINIO_TRACO, METAL, METAL_TRACO } from './cores-materiais';
 
 const cartao = 'rounded-[28px] bg-cartao p-8 max-md:p-5';
@@ -53,12 +54,6 @@ const erros: { titulo: string; efeito: '↓' | '↑' | '↑↓'; texto: string }
   { titulo: 'Oscilações da temperatura', efeito: '↑↓', texto: 'A massa volúmica da água muda com a temperatura. Se oscila sempre no mesmo sentido, o desvio repete-se em todos os ensaios.' },
 ];
 
-// Alvos: o centro é o valor de referência. Cada ponto é um resultado de um grupo.
-const ALVOS = [
-  { titulo: 'Exato e preciso', texto: 'Resultados perto do valor de referência e perto uns dos outros.', pontos: [[2, -3], [-3, 2], [3, 3], [-2, -2], [0, 4]] },
-  { titulo: 'Erro sistemático', texto: 'Todos afastados para o mesmo lado: precisos, mas pouco exatos. Repetir não resolve.', pontos: [[24, -20], [28, -16], [21, -14], [26, -24], [30, -19]] },
-  { titulo: 'Erros aleatórios', texto: 'Espalhados para todos os lados: pouco precisos. A média de vários ensaios aproxima-se do valor certo.', pontos: [[-26, 10], [18, 24], [22, -20], [-14, -28], [4, 30]] },
-];
 ---
 
 <!-- 1. A ideia -->
@@ -235,19 +230,7 @@ const ALVOS = [
 
   <h3 class="mt-8 text-[19px] font-semibold">Sistemáticos ou aleatórios?</h3>
   <p class="mt-1 text-[15px] text-tinta-suave">O centro do alvo é o valor de referência; cada ponto é o resultado de um grupo.</p>
-  <ul class="mt-4 grid grid-cols-3 gap-3 max-md:grid-cols-1">
-    {ALVOS.map((a) => (
-      <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
-        <svg viewBox="-60 -60 120 120" class="mx-auto w-36" aria-hidden="true">
-          {[52, 36, 20].map((r, k) => <circle r={r} class={k === 2 ? 'fill-(--cor-suave) stroke-(--cor-tinta)' : 'fill-cartao stroke-linha-forte'} stroke-width="1.5" />)}
-          <circle r="3" class="fill-(--cor-tinta)" />
-          {a.pontos.map(([x, y]) => <circle cx={x} cy={y} r="4.5" class="fill-tinta" />)}
-        </svg>
-        <p class="font-semibold">{a.titulo}</p>
-        <p class="text-[14px] leading-snug text-tinta-suave">{a.texto}</p>
-      </li>
-    ))}
-  </ul>
+  <AlvosErros />
   <ul class="mt-3 grid grid-cols-2 gap-3 text-[15px] max-md:grid-cols-1">
     <li class="rounded-2xl bg-fundo px-4 py-3"><b>Sistemático</b>, por exemplo: oscilações da temperatura da água e do metal <b>sempre no mesmo sentido</b>; balança mal calibrada.</li>
     <li class="rounded-2xl bg-fundo px-4 py-3"><b>Aleatório</b>, por exemplo: acertar o nível da água pelo traço <b>de forma pouco cuidadosa</b>.</li>

@@ -1,0 +1,23 @@
+---
+// Três alvos: exato e preciso, erro sistemático, erros aleatórios. Partilhado pelas páginas das AL.
+// O centro é o valor de referência; cada ponto é o resultado de um grupo (ou de um ensaio).
+const ALVOS = [
+  { titulo: 'Exato e preciso', texto: 'Resultados perto do valor de referência e perto uns dos outros.', pontos: [[2, -3], [-3, 2], [3, 3], [-2, -2], [0, 4]] },
+  { titulo: 'Erro sistemático', texto: 'Todos afastados para o mesmo lado: precisos, mas pouco exatos. Repetir não resolve.', pontos: [[24, -20], [28, -16], [21, -14], [26, -24], [30, -19]] },
+  { titulo: 'Erros aleatórios', texto: 'Espalhados para todos os lados: pouco precisos. A média de vários ensaios aproxima-se do valor certo.', pontos: [[-26, 10], [18, 24], [22, -20], [-14, -28], [4, 30]] },
+];
+---
+
+<ul class="mt-4 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+  {ALVOS.map((a) => (
+    <li class="grid content-start gap-2 rounded-2xl bg-fundo p-4">
+      <svg viewBox="-60 -60 120 120" class="mx-auto w-36" aria-hidden="true">
+        {[52, 36, 20].map((r, k) => <circle r={r} class={k === 2 ? 'fill-(--cor-suave) stroke-(--cor-tinta)' : 'fill-cartao stroke-linha-forte'} stroke-width="1.5" />)}
+        <circle r="3" class="fill-(--cor-tinta)" />
+        {a.pontos.map(([x, y]) => <circle cx={x} cy={y} r="4.5" class="fill-tinta" />)}
+      </svg>
+      <p class="font-semibold">{a.titulo}</p>
+      <p class="text-[14px] leading-snug text-tinta-suave">{a.texto}</p>
+    </li>
+  ))}
+</ul>
