@@ -18,11 +18,10 @@ const marcas = Array.from({ length: 12 }, (_, k) => 24 + k * 6);
 ---
 
 <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Suporte universal e garra -->
+  <!-- Suporte universal (a garra vem depois do tubo, para ficar por cima dele) -->
   <rect x="14" y="142" width="80" height="6" rx="2" class="fill-linha-forte stroke-tinta" />
   <path d="M30 142 V8" class="stroke-tinta" stroke-width="4" />
-  <path d="M30 46 H70" class="stroke-tinta" stroke-width="3" />
-  <rect x="70" y="40" width="20" height="12" rx="3" class="fill-trilho stroke-tinta" />
+  <path d="M30 46 H69" class="stroke-tinta" stroke-width="3" />
 
   <!-- Água dentro da bureta (do menisco até à ponta) -->
   <path d={`M75 ${nivel - 2} Q 80 ${nivel + 2} 85 ${nivel - 2} V92 L82 98 V112 L80.8 116 H79.2 L78 112 V98 L75 92 Z`} fill={AGUA} />
@@ -36,6 +35,11 @@ const marcas = Array.from({ length: 12 }, (_, k) => 24 + k * 6);
     : <path d="M84 102 H96" class="stroke-tinta" stroke-width="3.5" />}
   <path d="M78 106 V112 L79.2 116 M82 106 V112 L80.8 116" class="stroke-tinta" stroke-width="1.8" />
   {marcas.map((y, k) => <path d={`M74 ${y} h${k % 5 === 0 ? 7 : 4}`} class="stroke-tinta" stroke-width="1.2" />)}
+
+  <!-- Garra: dois mordentes que apertam o tubo, um de cada lado (como na montagem animada) -->
+  <rect x="68" y="39" width="5" height="14" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
+  <rect x="87" y="39" width="5" height="14" rx="1.5" class="fill-trilho stroke-tinta" stroke-width="1.8" />
+  <path d="M92 46 h5" class="stroke-tinta" stroke-width="2.5" />
 
   {funil && (
     <g>
