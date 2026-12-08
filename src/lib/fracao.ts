@@ -2,9 +2,10 @@
 // Devolvem HTML para usar com set:html (por ex. dentro de uma fórmula).
 // Regra de design: docs/decisoes-design.md, "Fórmulas: divisões na vertical".
 
-// Fração: fracao('m', 'M') → m sobre M. O traço fica a meio da caixa (num e den com o mesmo espaço).
+// Fração: fracao('m', 'M') → m sobre M. O traço fica a meio da caixa (num e den com o mesmo espaço)
+// e tem a largura da parte maior (items-stretch: num e den ocupam a largura toda, centrados).
 export const fracao = (num: string, den: string) =>
-  `<span class="inline-flex flex-col items-center align-middle leading-[1.15]">` +
+  `<span class="inline-flex flex-col items-stretch text-center align-middle leading-[1.15]">` +
   `<span class="px-1 pb-0.5">${num}</span>` +
   `<span class="border-t-2 border-current px-1 pt-0.5">${den}</span></span>`;
 
