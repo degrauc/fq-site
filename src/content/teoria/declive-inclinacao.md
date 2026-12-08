@@ -9,7 +9,7 @@ competencias:
 ordem: 1
 interativo: declive-inclinacao
 autoria: ia
-revisto: false
+revisto: true
 notas_internas: "Rascunho escrito com IA a 23 nov. 2026, a partir dos tópicos do manual (pp. 144–154). As competências m11-geo-* são provisórias (confirmar com as AE). Rever exemplos e terminologia antes de publicar."
 ---
 
