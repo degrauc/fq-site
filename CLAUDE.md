@@ -79,6 +79,8 @@ src/components/laboratorio/ visual AL pages (GotaAgua, TesteChama, DensidadeRela
                             moving SVG parts: animate the SVG `transform`/`opacity` ATTRIBUTES (requestAnimationFrame),
                             not CSS transforms: Safari with page zoom misplaces CSS transforms inside SVG material colours in cores-materiais.ts
                             (map of AL id → page in src/pages/laboratorio/[id].astro)
+src/lib/gotaAgua.ts         AL 1.1 «Exemplo resolvido» calculations: the student types their own measurements (or
+                            "Valores aleatórios"); same code renders on the server and updates in the browser
 ```
 
 ### Theory (FQ and Matemática A)

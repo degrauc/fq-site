@@ -4,7 +4,8 @@
 // (revisto: false em src/content/laboratorio/volume-gota-agua.md).
 // Exemplo usado em toda a página: 3 ensaios de 100 gotas, m médio = 4,98 g → N = 1,66 × 10²¹ moléculas por gota.
 // As divisões escrevem-se na vertical (fracao), nunca com "/": ver docs/decisoes-design.md.
-import { fracao, junto, linha } from '../../lib/fracao';
+import { fracao, linha } from '../../lib/fracao';
+import { calcular, ENSAIOS_EXEMPLO, GOTAS_EXEMPLO } from '../../lib/gotaAgua';
 import CenaGota, { type Cena } from './CenaGota.astro';
 import AlvosErros from './AlvosErros.astro';
 import CaixaInfo from '../CaixaInfo.astro';
@@ -27,12 +28,13 @@ const passos: { n: number; cena: Cena; titulo: string; texto: string; info?: { i
   { n: 7, cena: 'pesar', titulo: 'Pesar a água, m', texto: 'Registar a massa das 100 gotas. Repetir tudo mais duas vezes.' },
 ];
 
-// Três ensaios de 100 gotas (o mesmo exemplo em toda a página).
-const ensaios = [
-  { vi: '0,30', vf: '5,30', dv: '5,00', m: '4,98', desvio: '0,00' },
-  { vi: '5,30', vf: '10,40', dv: '5,10', m: '5,04', desvio: '0,06' },
-  { vi: '10,40', vf: '15,30', dv: '4,90', m: '4,92', desvio: '0,06' },
-];
+// Exemplo resolvido (caixa): valores do exemplo, que o aluno pode trocar pelos seus (contas em src/lib/gotaAgua.ts).
+const exemplo = calcular(GOTAS_EXEMPLO, ENSAIOS_EXEMPLO);
+const slots: Record<string, string> = exemplo.ok ? exemplo.slots : {};
+const maiores = exemplo.ok ? exemplo.maiores : [];
+const destaque = 'bg-(--cor-suave) font-semibold';
+// Campo do quadro: 16px no mínimo, para o iPhone não aumentar o zoom ao escrever.
+const campo = 'w-[5.5rem] rounded-lg border border-trilho bg-cartao px-2 py-1.5 text-center text-[16px] tabular-nums outline-none transition focus:border-primaria aria-invalid:border-errado aria-invalid:bg-errado-suave';
 
 // As fórmulas, pela ordem em que se usam (com os nomes do quadro do procedimento).
 const formulas: { titulo: string; nota?: string; conta: string }[] = [
@@ -201,61 +203,134 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
 </CaixaInfo>
 
 <!-- Fora da página, numa caixa aberta pelo botão no fim de «As fórmulas, por ordem».
-     Os números são um exemplo inventado (plausível), não medições reais. -->
+     O aluno pode escrever os valores que mediu, ou pedir valores aleatórios; as contas estão em src/lib/gotaAgua.ts.
+     Os valores com que abre são um exemplo inventado (plausível), não medições reais. -->
 <CaixaInfo id="exemplo-resolvido" titulo="Exemplo resolvido">
-    <p class="text-[17px] leading-relaxed text-tinta">Os volumes e as massas são <b class="text-tinta">medições diretas</b> (lidas no instrumento). A massa de uma gota e o número de moléculas são <b class="text-tinta">medições indiretas</b> (calculadas).</p>
-    <div class="mt-6 overflow-x-auto">
+  <div data-exemplo>
+    <p class="text-[17px] leading-relaxed text-tinta">Os volumes e as massas são <b class="text-tinta">medições diretas</b> (lidas no instrumento). A massa de uma gota e o número de moléculas são <b class="text-tinta">medições indiretas</b> (calculadas). Se fizeste a atividade, <b class="text-tinta">escreve os teus valores</b> no quadro.</p>
+
+    <div class="mt-5 flex flex-wrap items-center gap-3">
+      <label class="flex items-center gap-2 text-[16px] font-semibold whitespace-nowrap">
+        Número de gotas
+        <input data-campo="gotas" value={GOTAS_EXEMPLO} inputmode="numeric" autocomplete="off" class={`${campo} w-20!`} />
+      </label>
+      <div class="ml-auto flex flex-wrap gap-2 max-sm:ml-0">
+        <button type="button" data-aleatorios class="inline-flex items-center gap-2 rounded-full bg-primaria-suave px-4 py-2 text-[15px] font-semibold text-primaria transition hover:bg-primaria/15">
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" /><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none" /><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" /></svg>
+          Valores aleatórios
+        </button>
+        <button type="button" data-limpar class="rounded-full bg-fundo px-4 py-2 text-[15px] font-semibold text-tinta-suave transition hover:bg-trilho hover:text-tinta">Limpar</button>
+      </div>
+    </div>
+
+    <div class="mt-4 overflow-x-auto">
       <table class="w-full min-w-[520px] border-separate border-spacing-1 text-center text-[16px] tabular-nums">
         <thead class="font-texto">
-          <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'V / mL', 'm / g', '|m − m̄| / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold" set:html={c} />)}</tr>
+          <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'V / mL', 'm / g', '|m − m̄| / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold whitespace-nowrap" set:html={c} />)}</tr>
         </thead>
         <tbody>
-          {ensaios.map((e, k) => (
+          {ENSAIOS_EXEMPLO.map((e, k) => (
             <tr>
               <td class="rounded-xl bg-fundo px-3 py-2 font-texto font-semibold">{k + 1}</td>
-              <td class="rounded-xl bg-fundo px-3 py-2">{e.vi}</td>
-              <td class="rounded-xl bg-fundo px-3 py-2">{e.vf}</td>
-              <td class="rounded-xl bg-fundo px-3 py-2">{e.dv}</td>
-              <td class="rounded-xl bg-fundo px-3 py-2">{e.m}</td>
-              <td class:list={['rounded-xl px-3 py-2', e.desvio === '0,06' ? 'bg-(--cor-suave) font-semibold' : 'bg-fundo']}>{e.desvio}</td>
+              <td class="rounded-xl bg-fundo p-1"><input data-campo={`vi-${k}`} value={e.vi} inputmode="decimal" autocomplete="off" aria-label={`Ensaio ${k + 1}: volume inicial, em mL`} class={campo} /></td>
+              <td class="rounded-xl bg-fundo p-1"><input data-campo={`vf-${k}`} value={e.vf} inputmode="decimal" autocomplete="off" aria-label={`Ensaio ${k + 1}: volume final, em mL`} class={campo} /></td>
+              <td class="rounded-xl bg-fundo px-3 py-2" data-slot={`v-${k}`}>{slots[`v-${k}`]}</td>
+              <td class="rounded-xl bg-fundo p-1"><input data-campo={`m-${k}`} value={e.m} inputmode="decimal" autocomplete="off" aria-label={`Ensaio ${k + 1}: massa, em g`} class={campo} /></td>
+              <td data-desvio={k} data-slot={`d-${k}`} class:list={['rounded-xl px-3 py-2', maiores[k] ? destaque : 'bg-fundo']}>{slots[`d-${k}`]}</td>
             </tr>
           ))}
           <tr class="font-semibold">
             <td class="rounded-xl bg-trilho px-3 py-2 font-texto">Média</td>
             <td class="rounded-xl bg-trilho px-3 py-2" colspan="2"></td>
-            <td class="rounded-xl bg-trilho px-3 py-2">5,00</td>
-            <td class="rounded-xl bg-trilho px-3 py-2">4,98</td>
+            <td class="rounded-xl bg-trilho px-3 py-2" data-slot="v-med">{slots['v-med']}</td>
+            <td class="rounded-xl bg-trilho px-3 py-2" data-slot="m-med">{slots['m-med']}</td>
             <td class="rounded-xl bg-trilho px-3 py-2"></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="mt-6 grid grid-cols-3 gap-3 max-md:grid-cols-1">
-      <div class="rounded-2xl bg-fundo p-4">
-        <p class="text-[14px] font-semibold text-tinta-suave">Valor mais provável</p>
-        <p class="mt-1 text-[16px] leading-snug">a <b>média</b> dos ensaios</p>
-        <p class="mt-2 text-[17px] font-semibold tabular-nums">m̄ = 4,98 g</p>
-      </div>
-      <div class="rounded-2xl bg-fundo p-4">
-        <p class="text-[14px] font-semibold text-tinta-suave">Incerteza absoluta</p>
-        <p class="mt-1 text-[16px] leading-snug">o <b>maior desvio</b> em relação à média</p>
-        <p class="mt-2 text-[17px] font-semibold tabular-nums">|5,04 − 4,98| = 0,06 g</p>
-      </div>
-      <div class="rounded-2xl bg-fundo p-4">
-        <p class="text-[14px] font-semibold text-tinta-suave">Incerteza relativa</p>
-        <p class="mt-1 text-[16px] leading-snug">a incerteza absoluta <b>a dividir pela média</b></p>
-        <p class="mt-2 text-[17px] font-semibold tabular-nums" set:html={linha(fracao('0,06', '4,98'), '× 100 = 1,2 %')} />
-      </div>
-    </div>
-    <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (100 gotas) = (4,98 ± 0,06) g</p>
+    <!-- Quando falta um valor ou há um erro (por ex. V_f menor do que V_i) -->
+    <p data-erro role="status" hidden class="mt-3 rounded-2xl px-4 py-3 text-[16px] font-semibold"></p>
 
-    <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
-    <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
-      <p class={conta} set:html={linha('V =', fracao('5,00 mL', '100'), '= 0,0500 mL')} />
-      <p class={conta} set:html={linha('m =', fracao('4,98 g', '100'), '= 0,0498 g')} />
-      <p class={conta} set:html={linha('n =', fracao('0,0498 g', '18,02 g mol⁻¹'), junto('= 2,76 × 10⁻³ mol'))} />
-      <p class={`${conta} bg-(--cor-suave)`} set:html={linha('N = 2,76 × 10⁻³ × 6,02 × 10²³', junto('= 1,66 × 10²¹'))} />
+    <div data-resultados class="transition-opacity">
+      <div class="mt-6 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+        <div class="rounded-2xl bg-fundo p-4">
+          <p class="text-[14px] font-semibold text-tinta-suave">Valor mais provável</p>
+          <p class="mt-1 text-[16px] leading-snug">a <b>média</b> dos ensaios</p>
+          <p class="mt-2 text-[17px] font-semibold tabular-nums" data-slot="media" set:html={slots.media} />
+        </div>
+        <div class="rounded-2xl bg-fundo p-4">
+          <p class="text-[14px] font-semibold text-tinta-suave">Incerteza absoluta</p>
+          <p class="mt-1 text-[16px] leading-snug">o <b>maior desvio</b> em relação à média</p>
+          <p class="mt-2 text-[17px] font-semibold tabular-nums" data-slot="incerteza" set:html={slots.incerteza} />
+        </div>
+        <div class="rounded-2xl bg-fundo p-4">
+          <p class="text-[14px] font-semibold text-tinta-suave">Incerteza relativa</p>
+          <p class="mt-1 text-[16px] leading-snug">a incerteza absoluta <b>a dividir pela média</b></p>
+          <p class="mt-2 text-[17px] font-semibold tabular-nums" data-slot="relativa" set:html={slots.relativa} />
+        </div>
+      </div>
+      <p class={`${formula} mt-3 bg-(--cor-suave)`} data-slot="resultado" set:html={slots.resultado} />
+
+      <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
+      <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+        <p class={conta} data-slot="conta-v" set:html={slots['conta-v']} />
+        <p class={conta} data-slot="conta-m" set:html={slots['conta-m']} />
+        <p class={conta} data-slot="conta-n" set:html={slots['conta-n']} />
+        <p class={`${conta} bg-(--cor-suave)`} data-slot="conta-nn" set:html={slots['conta-nn']} />
+      </div>
+      <p class="mt-3 text-[15px] text-tinta-suave" data-slot="frase" set:html={slots.frase} />
     </div>
-    <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 100 gotas, um número contado, não os altera).</p>
+  </div>
 </CaixaInfo>
+
+<script>
+  import { aleatorios, calcular } from '../../lib/gotaAgua';
+
+  const raiz = document.querySelector<HTMLElement>('[data-exemplo]');
+  if (raiz) {
+    const campo = (nome: string) => raiz.querySelector<HTMLInputElement>(`[data-campo="${nome}"]`)!;
+    const campos = [...raiz.querySelectorAll<HTMLInputElement>('[data-campo]')];
+    const erro = raiz.querySelector<HTMLElement>('[data-erro]')!;
+    const resultados = raiz.querySelector<HTMLElement>('[data-resultados]')!;
+    const destaque = ['bg-(--cor-suave)', 'font-semibold'];
+    const k3 = [0, 1, 2];
+
+    const atualizar = () => {
+      const r = calcular(campo('gotas').value, k3.map((k) => ({ vi: campo(`vi-${k}`).value, vf: campo(`vf-${k}`).value, m: campo(`m-${k}`).value })));
+      campos.forEach((c) => c.removeAttribute('aria-invalid'));
+      if (!r.ok) {
+        // Só fica a vermelho o que está mal escrito; um campo ainda vazio não é um erro.
+        const errados = r.invalidos.filter((n) => campo(n).value.trim() !== '');
+        errados.forEach((n) => campo(n).setAttribute('aria-invalid', 'true'));
+        erro.innerHTML = r.erro;
+        erro.className = `mt-3 rounded-2xl px-4 py-3 text-[16px] font-semibold ${errados.length ? 'bg-errado-suave text-errado-texto' : 'bg-fundo text-tinta-suave'}`;
+        erro.hidden = false;
+        resultados.classList.add('opacity-30');
+        raiz.querySelectorAll<HTMLElement>('table [data-slot]').forEach((s) => (s.textContent = '—'));
+        raiz.querySelectorAll<HTMLElement>('[data-desvio]').forEach((s) => { s.classList.remove(...destaque); s.classList.add('bg-fundo'); });
+        return;
+      }
+      erro.hidden = true;
+      resultados.classList.remove('opacity-30');
+      raiz.querySelectorAll<HTMLElement>('[data-slot]').forEach((s) => (s.innerHTML = r.slots[s.dataset.slot!] ?? ''));
+      raiz.querySelectorAll<HTMLElement>('[data-desvio]').forEach((s) => {
+        const maior = r.maiores[Number(s.dataset.desvio)];
+        s.classList.toggle('bg-fundo', !maior);
+        destaque.forEach((c) => s.classList.toggle(c, maior));
+      });
+    };
+
+    raiz.addEventListener('input', atualizar);
+    raiz.querySelector('[data-aleatorios]')!.addEventListener('click', () => {
+      aleatorios(campo('gotas').value).forEach((e, k) => { campo(`vi-${k}`).value = e.vi; campo(`vf-${k}`).value = e.vf; campo(`m-${k}`).value = e.m; });
+      atualizar();
+    });
+    raiz.querySelector('[data-limpar]')!.addEventListener('click', () => {
+      campos.filter((c) => c.dataset.campo !== 'gotas').forEach((c) => (c.value = ''));
+      atualizar();
+      campo('vi-0').focus();
+    });
+  }
+</script>
