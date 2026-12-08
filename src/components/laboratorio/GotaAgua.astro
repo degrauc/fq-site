@@ -120,6 +120,10 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
       </li>
     ))}
   </ol>
+  <button type="button" data-abrir-info="exemplo-resolvido" class="mt-5 inline-flex items-center gap-2 rounded-full bg-primaria-suave px-5 py-2.5 text-[16px] font-semibold text-primaria transition hover:bg-primaria/15">
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
+    Ver um exemplo resolvido
+  </button>
 </section>
 
 <!-- 5. Uma gota ou 100? -->
@@ -144,67 +148,7 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
   </div>
 </section>
 
-<!-- 6. Cálculos -->
-<section class={`${cartao} mt-6`}>
-  <h2 class={titulo2}>Dos ensaios ao resultado</h2>
-  <p class={intro}>Os volumes e as massas são <b class="text-tinta">medições diretas</b> (lidas no instrumento). A massa de uma gota e o número de moléculas são <b class="text-tinta">medições indiretas</b> (calculadas).</p>
-  <div class="mt-6 overflow-x-auto">
-    <table class="w-full min-w-[520px] border-separate border-spacing-1 text-center text-[16px] tabular-nums">
-      <thead class="font-texto">
-        <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'V / mL', 'm / g', '|m − m̄| / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold" set:html={c} />)}</tr>
-      </thead>
-      <tbody>
-        {ensaios.map((e, k) => (
-          <tr>
-            <td class="rounded-xl bg-fundo px-3 py-2 font-texto font-semibold">{k + 1}</td>
-            <td class="rounded-xl bg-fundo px-3 py-2">{e.vi}</td>
-            <td class="rounded-xl bg-fundo px-3 py-2">{e.vf}</td>
-            <td class="rounded-xl bg-fundo px-3 py-2">{e.dv}</td>
-            <td class="rounded-xl bg-fundo px-3 py-2">{e.m}</td>
-            <td class:list={['rounded-xl px-3 py-2', e.desvio === '0,06' ? 'bg-(--cor-suave) font-semibold' : 'bg-fundo']}>{e.desvio}</td>
-          </tr>
-        ))}
-        <tr class="font-semibold">
-          <td class="rounded-xl bg-trilho px-3 py-2 font-texto">Média</td>
-          <td class="rounded-xl bg-trilho px-3 py-2" colspan="2"></td>
-          <td class="rounded-xl bg-trilho px-3 py-2">5,00</td>
-          <td class="rounded-xl bg-trilho px-3 py-2">4,98</td>
-          <td class="rounded-xl bg-trilho px-3 py-2"></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="mt-6 grid grid-cols-3 gap-3 max-md:grid-cols-1">
-    <div class="rounded-2xl bg-fundo p-4">
-      <p class="text-[14px] font-semibold text-tinta-suave">Valor mais provável</p>
-      <p class="mt-1 text-[16px] leading-snug">a <b>média</b> dos ensaios</p>
-      <p class="mt-2 text-[17px] font-semibold tabular-nums">m̄ = 4,98 g</p>
-    </div>
-    <div class="rounded-2xl bg-fundo p-4">
-      <p class="text-[14px] font-semibold text-tinta-suave">Incerteza absoluta</p>
-      <p class="mt-1 text-[16px] leading-snug">o <b>maior desvio</b> em relação à média</p>
-      <p class="mt-2 text-[17px] font-semibold tabular-nums">|5,04 − 4,98| = 0,06 g</p>
-    </div>
-    <div class="rounded-2xl bg-fundo p-4">
-      <p class="text-[14px] font-semibold text-tinta-suave">Incerteza relativa</p>
-      <p class="mt-1 text-[16px] leading-snug">a incerteza absoluta <b>a dividir pela média</b></p>
-      <p class="mt-2 text-[17px] font-semibold tabular-nums" set:html={linha(fracao('0,06', '4,98'), '× 100 = 1,2 %')} />
-    </div>
-  </div>
-  <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (100 gotas) = (4,98 ± 0,06) g</p>
-
-  <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
-  <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
-    <p class={conta} set:html={linha('V =', fracao('5,00 mL', '100'), '= 0,0500 mL')} />
-    <p class={conta} set:html={linha('m =', fracao('4,98 g', '100'), '= 0,0498 g')} />
-    <p class={conta} set:html={linha('n =', fracao('0,0498 g', '18,02 g mol⁻¹'), junto('= 2,76 × 10⁻³ mol'))} />
-    <p class={`${conta} bg-(--cor-suave)`} set:html={linha('N = 2,76 × 10⁻³ × 6,02 × 10²³', junto('= 1,66 × 10²¹'))} />
-  </div>
-  <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 100 gotas, um número contado, não os altera).</p>
-</section>
-
-<!-- 7. Erros -->
+<!-- 6. Erros -->
 <section class={`${cartao} mt-6`}>
   <h2 class={titulo2}>Erros: o resultado sobe ou desce?</h2>
   <p class={intro}>N vem da massa (<span set:html={`N = ${fracao('m', 'M')} × N<sub>A</sub>`} />, por gota); o volume de uma gota vem das leituras na bureta.</p>
@@ -254,4 +198,64 @@ const erros: { titulo: string; efeito: string; sobe: boolean | null; texto: stri
         <p class="rounded-2xl bg-fundo px-4 py-3 text-[16px] leading-snug">O último algarismo é o <b>incerto</b> e fica na casa da incerteza: escreve-se <b>0,30 mL</b> (dois algarismos significativos), não 0,3 mL. O zero no fim também foi lido.</p>
       </div>
     </div>
+</CaixaInfo>
+
+<!-- Fora da página, numa caixa aberta pelo botão no fim de «As fórmulas, por ordem».
+     Os números são um exemplo inventado (plausível), não medições reais. -->
+<CaixaInfo id="exemplo-resolvido" titulo="Exemplo resolvido">
+    <p class="text-[17px] leading-relaxed text-tinta">Os volumes e as massas são <b class="text-tinta">medições diretas</b> (lidas no instrumento). A massa de uma gota e o número de moléculas são <b class="text-tinta">medições indiretas</b> (calculadas).</p>
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[520px] border-separate border-spacing-1 text-center text-[16px] tabular-nums">
+        <thead class="font-texto">
+          <tr>{['Ensaio', 'Vᵢ / mL', 'V<sub>f</sub> / mL', 'V / mL', 'm / g', '|m − m̄| / g'].map((c) => <th class="rounded-xl bg-(--cor-suave) px-3 py-2 font-semibold" set:html={c} />)}</tr>
+        </thead>
+        <tbody>
+          {ensaios.map((e, k) => (
+            <tr>
+              <td class="rounded-xl bg-fundo px-3 py-2 font-texto font-semibold">{k + 1}</td>
+              <td class="rounded-xl bg-fundo px-3 py-2">{e.vi}</td>
+              <td class="rounded-xl bg-fundo px-3 py-2">{e.vf}</td>
+              <td class="rounded-xl bg-fundo px-3 py-2">{e.dv}</td>
+              <td class="rounded-xl bg-fundo px-3 py-2">{e.m}</td>
+              <td class:list={['rounded-xl px-3 py-2', e.desvio === '0,06' ? 'bg-(--cor-suave) font-semibold' : 'bg-fundo']}>{e.desvio}</td>
+            </tr>
+          ))}
+          <tr class="font-semibold">
+            <td class="rounded-xl bg-trilho px-3 py-2 font-texto">Média</td>
+            <td class="rounded-xl bg-trilho px-3 py-2" colspan="2"></td>
+            <td class="rounded-xl bg-trilho px-3 py-2">5,00</td>
+            <td class="rounded-xl bg-trilho px-3 py-2">4,98</td>
+            <td class="rounded-xl bg-trilho px-3 py-2"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 grid grid-cols-3 gap-3 max-md:grid-cols-1">
+      <div class="rounded-2xl bg-fundo p-4">
+        <p class="text-[14px] font-semibold text-tinta-suave">Valor mais provável</p>
+        <p class="mt-1 text-[16px] leading-snug">a <b>média</b> dos ensaios</p>
+        <p class="mt-2 text-[17px] font-semibold tabular-nums">m̄ = 4,98 g</p>
+      </div>
+      <div class="rounded-2xl bg-fundo p-4">
+        <p class="text-[14px] font-semibold text-tinta-suave">Incerteza absoluta</p>
+        <p class="mt-1 text-[16px] leading-snug">o <b>maior desvio</b> em relação à média</p>
+        <p class="mt-2 text-[17px] font-semibold tabular-nums">|5,04 − 4,98| = 0,06 g</p>
+      </div>
+      <div class="rounded-2xl bg-fundo p-4">
+        <p class="text-[14px] font-semibold text-tinta-suave">Incerteza relativa</p>
+        <p class="mt-1 text-[16px] leading-snug">a incerteza absoluta <b>a dividir pela média</b></p>
+        <p class="mt-2 text-[17px] font-semibold tabular-nums" set:html={linha(fracao('0,06', '4,98'), '× 100 = 1,2 %')} />
+      </div>
+    </div>
+    <p class={`${formula} mt-3 bg-(--cor-suave)`}>m (100 gotas) = (4,98 ± 0,06) g</p>
+
+    <h3 class="mt-8 text-[19px] font-semibold">Para uma gota</h3>
+    <div class="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+      <p class={conta} set:html={linha('V =', fracao('5,00 mL', '100'), '= 0,0500 mL')} />
+      <p class={conta} set:html={linha('m =', fracao('4,98 g', '100'), '= 0,0498 g')} />
+      <p class={conta} set:html={linha('n =', fracao('0,0498 g', '18,02 g mol⁻¹'), junto('= 2,76 × 10⁻³ mol'))} />
+      <p class={`${conta} bg-(--cor-suave)`} set:html={linha('N = 2,76 × 10⁻³ × 6,02 × 10²³', junto('= 1,66 × 10²¹'))} />
+    </div>
+    <p class="mt-3 text-[15px] text-tinta-suave">Uma gota tem cerca de <b class="text-tinta">1,66 × 10²¹ moléculas</b> de água. O resultado fica com <b class="text-tinta">três algarismos significativos</b>, como as massas medidas (dividir por 100 gotas, um número contado, não os altera).</p>
 </CaixaInfo>
